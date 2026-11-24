@@ -2,7 +2,7 @@
 
 Decision support for clinicians seeing an unwell returning traveller. Two parts:
 
-* **Part A – outbreak alert collector** (`src/outbreak_collector/`): every 6 hours reads official outbreak alerts and stores them in `data/alerts.db`.
+* **Part A – outbreak alert collector** (`src/outbreak_collector/`): roughly every 6 hours reads official outbreak alerts and stores them in `data/alerts.db`.
 * **Part B – clinician web app** (`streamlit_app.py`, `src/travel_triage/`): the clinician enters the patient's route and symptoms during the consultation; the app flags possible travel-related infections with the reasons, asks the questions that are often missed (stopovers!), and draws the route and nearby outbreaks on a map.
 
 > **Decision support only.** The app prompts clinicians; it does not diagnose or decide. Only synthetic patients are used in this repository.
@@ -148,7 +148,7 @@ Dates are stored as "days before today" so the demos keep matching the live aler
 
 ## Part A – outbreak alert collector
 
-A program that, every 6 hours, reads official outbreak alerts (WHO, CDC, ECDC, UK FCDO), works out **which disease** and **where** (country, region or city, with coordinates), and stores them in a database used by the map and the risk rules.
+A program that, roughly every 6 hours, reads official outbreak alerts (WHO, CDC, ECDC, UK FCDO), works out **which disease** and **where** (country, region or city, with coordinates), and stores them in a database used by the map and the risk rules.
 
 Everything is free: sources need no API key, GeoNames and spaCy are open source, SQLite is a single file, and GitHub Actions is free for public repositories (2,000 min/month for private ones; this job uses about 2 minutes per run).
 
@@ -186,18 +186,45 @@ The first run takes about 10 minutes because it reads the detail page of every n
 | Place | `enrich/geo.py` | GeoNames (countries, regions, cities over 15,000 people) + spaCy named-entity recognition. Rules below. |
 | Storage | `storage/repository.py` | SQLAlchemy: SQLite today, PostgreSQL tomorrow by changing only `TT_DATABASE_URL`. |
 | Orchestration | `pipeline.py`, `cli.py` | Runs each source; if one fails, the others carry on and the error is recorded. |
-| Scheduling | `.github/workflows/collect.yml` | Every 6 h: tests, collection, and a commit of `data/alerts.db` and `data/alerts.geojson`. |
+| Scheduling | `.github/workflows/collect.yml` | About every 6 h (see "Schedule" below): tests, collection, and a commit of `data/alerts.db` and `data/alerts.geojson` only. |
 
 #### Sources
 
-| Connector | Source | Access | Licence | Confidence |
-|---|---|---|---|---|
-| `who_don` | WHO Disease Outbreak News | JSON API (latest 50) | © WHO, cite source | high (official) |
-| `cdc_notices` | CDC Travel Health Notices | HTML (the RSS feed stopped in Jan 2026) + each notice's page | US public domain | high, with **level 1-4** |
-| `ecdc` | ECDC public health events (daily) + 5 topic RSS feeds | HTML + RSS + each event's page | CC BY 4.0 | high |
-| `fcdo` | UK foreign travel advice (GOV.UK Content API) | JSON API | OGL v3 | high; only changes that name a disease are kept |
+| Connector | Source | Access | Licence | `source_authority` | `alert_kind` | `alert_level` | Status from source |
+|---|---|---|---|---|---|---|---|
+| `who_don` | WHO Disease Outbreak News | JSON API (latest 50) | © WHO, cite source | `official_agency` | `outbreak_report` | – | no |
+| `cdc_notices` | CDC Travel Health Notices | HTML (RSS stopped Jan 2026) + each notice's page | US public domain | `official_agency` | `travel_notice` | Level 1-4 | yes: listed = active |
+| `ecdc` | ECDC public health events (daily) + 5 topic RSS feeds | HTML + RSS + each event's page | CC BY 4.0 | `official_agency` | `outbreak_report` | Outbreaks / Periodic monitoring | yes: Active / Not active |
+| `fcdo` | UK foreign travel advice (GOV.UK Content API) | JSON API | OGL v3 | `government_advisory` | `travel_advice` | – | latest update = active; older = historical |
 
-Adding a source (ReliefWeb, BEACON, news) means writing one `Connector` class and adding one line to `connectors/__init__.py`. Secondary or news sources use `source_type = SECONDARY` or `NEWS`, and their confidence automatically drops to "medium" or "low".
+Adding a source (ReliefWeb, BEACON, news) means writing one `Connector` class and adding one line to `connectors/__init__.py`, declaring its `source_authority` (`secondary`, `news`...) and `alert_kind`.
+
+### Who says it vs how serious it is
+
+Two things that are easy to mix up are stored separately:
+
+- **`source_authority`** says who publishes: a public-health agency (WHO, CDC, ECDC), a government travel advisory (FCDO), a secondary aggregator or the news. It describes the reliability of the publisher.
+- **`alert_level`** is the source's *own* classification, when it has one, and **`alert_level_scale`** explains it. CDC levels 1-4 are **travel advisory levels**, not the probability that a patient is infected, and they cannot be compared with another source's categories.
+
+**FCDO is complementary.** It publishes travel and safety advice, not epidemiological reports. Its alerts are `alert_kind = travel_advice`, and an FCDO update is kept only if it names a disease **and** uses outbreak language (outbreak, cases, screening, epidemic...). "Health risks you may face in Chad, including dengue" is generic advice and is not stored as an alert.
+
+### Is the alert still current?
+
+Each alert records:
+
+| Field | Meaning |
+|---|---|
+| `published_at` | Publication date given by the source |
+| `source_updated_at` | Last modification according to the source (WHO `LastModified`, CDC "Updated" date, ECDC update date, FCDO `public_updated_at`) |
+| `first_seen_at` / `last_seen_at` | First and last collector run in which the source listed it |
+| `status` | `active`, `closed`, `historical` or `unknown` |
+| `status_reason` | Plain-language reason for the status |
+| `ends_at` | End date, only when the source states one |
+| `listed_by_source` | `false` once the item no longer appears in the source's listing |
+
+Rules: the status comes from the source when it states one (CDC lists only current notices; ECDC marks events Active / Not active). Otherwise it is `unknown`, and becomes `historical` once the report is more than 365 days old.
+
+**Nothing is deleted when it disappears from a source.** Only CDC and FCDO publish a *complete* list of what is current, so only there does absence mean anything. Even then the row is kept and flagged: a CDC notice that disappears becomes `unknown` ("no longer listed; CDC does not state an end date"), and an older FCDO update becomes `historical` ("superseded by a newer update"). As a safety net, if a listing suddenly shows less than half of what it showed before, the collector assumes the page broke and flags nothing. WHO and ECDC are read as a window of the latest items, so an item leaving that window says nothing about the outbreak.
 
 #### Geolocation rules
 
@@ -205,14 +232,27 @@ Adding a source (ReliefWeb, BEACON, news) means writing one `Connector` class an
 2. **Regions and cities** are searched **only inside those countries**, so "Santa Catarina" (Brazil) is not confused with a Mexican town of the same name. Two methods: spaCy NER and a scan of GeoNames region names (spaCy's small model misses names such as "Haut-Uélé").
 3. **Region vs city ambiguity**: when a name is both, the region wins unless the city has at least 1 million people ("Oregon" → state; "Nairobi" → city) or the text says "province/state/region".
 4. **Fallback**: if nothing finer is found, the country is stored with `precision = "country"`, so the map can shade the country instead of placing a pin.
-5. Region and country coordinates are the population-weighted centre of their cities (approximate; the `precision` field says so).
+5. Region and country coordinates are the population-weighted centre of their cities. They are **not** the location of the outbreak and are flagged `coords_approximate = true`.
+
+Automatic place extraction can be wrong, so every location says how it was found. The app should show this to the user:
+
+| `precision` | `location_basis` | Show as |
+|---|---|---|
+| `country` | `stated_by_source` | Country confirmed by the source |
+| `country` | `found_in_text` | Country identified in the text |
+| `admin1` | `found_in_text` | Region identified in the text (approximate area) |
+| `city` | `found_in_text` | City identified in the text |
+| `none` | `none` | Location not identified |
+
+`method` gives the detail (`source_field`, `title`, `ner`, `gazetteer`).
 
 #### Database
 
-- `alerts`: one row per (source notice × disease). `alert_key` is a hash of source + notice id + disease, so **running twice never duplicates**. If the source edits a notice, the row is updated (`updated_at`), and diseases it no longer mentions are removed.
-- `alert_locations`: one or more places per alert (e.g. 4 provinces of DR Congo).
+- `alerts`: one row per (source notice × disease). `alert_key` is a hash of source + notice id + disease, so **running twice never duplicates**. If the source edits a notice, the row is updated (`updated_at`). ECDC weekly updates of one event share the event code, so they update one alert instead of creating a new one each week.
+- `alert_locations`: one or more places per alert (e.g. 4 provinces of DR Congo), each with its precision (see below).
 - `source_runs`: last attempt and last success per source, with the error if any. The dashboard can show "CDC data updated 3 h ago".
-- View `alerts_flat`: the flat record the design asks for (source, confidence, disease, country, region, city, lat, lon, date, URL, text).
+- View `alerts_flat`: one row per alert and place with every field above, ready for the app and the GeoJSON export.
+- `schema_meta`: schema version. The database is derived data, so after a schema change the collector stops with a clear message: delete `data/alerts.db` and run `collect` again.
 - `event_key` (disease:country) lets the dashboard **group the same outbreak reported by several agencies** without deleting any of them: each report stays as evidence.
 
 #### Configuration (environment variables)
@@ -224,6 +264,18 @@ Adding a source (ReliefWeb, BEACON, news) means writing one `Connector` class an
 | `TT_WHO_MAX_ITEMS` | `50` |
 | `TT_ECDC_EVENT_PAGES` | `4` (25 events per page) |
 | `TT_SPACY_MODEL` | `en_core_web_sm` |
+
+### Schedule
+
+GitHub Actions runs the job at about 00:17, 06:17, 12:17 and 18:17 UTC, but **scheduled jobs can start late or occasionally be skipped** when GitHub is busy (and the schedule of a new repository can take a while to start). The app should therefore never promise "updated every 6 hours"; it should show each source's real `last_success_at` from `source_runs` (e.g. "CDC data last updated 3 h ago").
+
+### Privacy: no clinical data here
+
+The collector only handles public information published by health agencies. It never receives patient or clinician input.
+
+- The scheduled job commits **only** `data/alerts.db` and `data/alerts.geojson`, and fails without committing if any other file changed.
+- Logs contain only source URLs, counts and errors.
+- `.gitignore` excludes common locations for local clinical data (`data/clinical/`, `data/patients/`, `*.patient.*`, `.streamlit/secrets.toml`). Data entered by clinicians in the app must never be written to this repository, the database or the Actions logs.
 
 ### Known limitations
 

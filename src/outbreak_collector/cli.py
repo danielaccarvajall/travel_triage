@@ -39,7 +39,8 @@ def _build_runtime(settings, sources: list[str] | None):
     diseases = DiseaseMatcher.from_files(settings.disease_table, settings.disease_aliases)
     gazetteer = Gazetteer.load(settings.geonames_dir)
     geo = GeoResolver.with_spacy(gazetteer, settings.spacy_model, is_disease_name=diseases.mentions)
-    http = PoliteHttpClient(settings.user_agent, settings.http_timeout_s, settings.min_delay_s)
+    http = PoliteHttpClient(settings.user_agent, settings.http_timeout_s, settings.min_delay_s,
+                            host_delays=settings.host_delays)
     return connectors, http, Enricher(diseases, geo)
 
 

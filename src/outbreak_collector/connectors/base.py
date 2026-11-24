@@ -20,7 +20,7 @@ from typing import Any
 from bs4 import BeautifulSoup
 
 from ..http import PoliteHttpClient
-from ..models import RawItem, SourceType
+from ..models import AlertKind, AlertStatus, RawItem, SourceAuthority, SourceType
 
 
 class Connector(ABC):
@@ -29,10 +29,25 @@ class Connector(ABC):
     #: human readable name for the dashboard
     label: str
     source_type: SourceType = SourceType.OFFICIAL
+    #: who publishes it (reliability of the publisher)
+    source_authority: SourceAuthority = SourceAuthority.OFFICIAL_AGENCY
+    #: what kind of document it is
+    alert_kind: AlertKind = AlertKind.OUTBREAK_REPORT
+    #: explains ``alert_level`` values, or None if the source has no levels
+    alert_level_scale: str | None = None
     #: licence / terms summary, shown next to the data
     licence: str = ""
     #: keep items where no disease from our table was recognised?
     keep_unmatched: bool = True
+
+    #: True if one run sees *everything the source currently lists* (CDC
+    #: notices page, FCDO index). Only then does "no longer listed" mean
+    #: something. WHO (latest 50) and ECDC (first pages) are partial windows,
+    #: so an item dropping out of them says nothing about the outbreak.
+    listing_is_complete: bool = False
+    #: what an item becomes when it disappears from a complete listing
+    delisted_status: AlertStatus = AlertStatus.UNKNOWN
+    delisted_reason: str = "No longer listed by the source; the source does not say whether it has ended."
 
     #: does this source have per-item pages worth reading (more place names)?
     has_details: bool = False
@@ -59,6 +74,11 @@ class Connector(ABC):
 
     def parse_detail(self, html: str) -> str:
         return ""
+
+    def accept(self, item: RawItem, disease_ids: list[str]) -> bool:
+        """Should this item become alerts? Default: if a disease was found,
+        or if the source keeps unmatched items (``keep_unmatched``)."""
+        return bool(disease_ids) or self.keep_unmatched
 
 
 _WS = re.compile(r"\s+")
