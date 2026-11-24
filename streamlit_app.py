@@ -79,7 +79,16 @@ def gazetteer():
 
 @st.cache_data(ttl=900, show_spinner=False)
 def alerts_and_status():
-    return load_alerts(load_settings().database_url)
+    """Outbreak alerts and source status, and whether the database could be read.
+
+    A missing, empty or unreadable database must not take the page down: the
+    assessment still runs on the endemic reference, and a banner says so.
+    """
+    try:
+        alerts, statuses = load_alerts(load_settings().database_url)
+    except Exception:
+        return [], [], False
+    return alerts, statuses, True
 
 
 @st.cache_data(ttl=900, show_spinner=False)
@@ -92,7 +101,7 @@ def data_health():
 
 
 ref, gaz = reference(), gazetteer()
-alerts, statuses = alerts_and_status()
+alerts, statuses, alerts_ok = alerts_and_status()
 health = data_health()
 COUNTRIES = gaz.country_options()  # [(code, name)]
 NAME_TO_CODE = {name: code for code, name in COUNTRIES}
@@ -590,7 +599,13 @@ st.markdown(
 
 # Data freshness: the collector should update the database about every 6 hours.
 # If no update has succeeded for a day, say so clearly before anything else.
-if health is not None and health.stale:
+if not alerts_ok:
+    st.markdown(
+        f"<div class='tt-stale' id='tt-stale'><div class='tt-stale-head'>{icon('alert-triangle')}"
+        f"{esc(t('stale.unavailable_title'))}</div>{md_inline(t('stale.unavailable_body'))}</div>",
+        unsafe_allow_html=True,
+    )
+elif health is not None and health.stale:
     oldest = health.oldest_success_at
     age = (datetime.now(oldest.tzinfo) - oldest).total_seconds() / 3600 if oldest else None
     if age is None:

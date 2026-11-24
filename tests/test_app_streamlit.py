@@ -174,6 +174,31 @@ def test_fresh_data_shows_no_warning(tmp_path, monkeypatch):
     assert _stale_banner(at) == []
 
 
+@pytest.mark.parametrize("db", ["empty.db", "missing/alerts.db"])
+def test_missing_or_empty_database_does_not_break_the_page(tmp_path, monkeypatch, db):
+    pytest.importorskip("streamlit_folium")
+    import sqlite3
+
+    import streamlit as st
+    from streamlit.testing.v1 import AppTest
+
+    if db == "empty.db":
+        sqlite3.connect(tmp_path / db).close()  # a file with no tables
+    monkeypatch.setenv("TT_DATABASE_URL", f"sqlite:///{tmp_path / db}")
+    st.cache_data.clear()
+    try:
+        at = AppTest.from_file(str(APP), default_timeout=120).run()
+        assert not at.exception
+        assert "Outbreak data could not be loaded" in _stale_banner(at)[0]
+        _load_demo(at, "dengue_delayed")
+        at.button(key="assess").click().run()
+        assert not at.exception and _cards(at)  # endemic areas still assessed
+        at.sidebar.radio(key="view").set_value("world").run()
+        assert not at.exception
+    finally:
+        st.cache_data.clear()
+
+
 def test_results_use_categories_not_probabilities():
     at = _app()
     at.sidebar.button(key="tour_start").click().run()

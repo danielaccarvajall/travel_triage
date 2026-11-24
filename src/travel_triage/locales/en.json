@@ -299,5 +299,7 @@
   "tour.6.body": "Numbered pins show Lagos and the Cairo transit (dashed line). Outbreak reports near the route are coloured by who published them; a report placed only at country level shades the country instead of pretending to know the city.",
   "tour.7.title": "7. A note for the patient record",
   "tour.7.body": "The assessment becomes a clean note: patient, route, results with their reasons, suggested tests and dated sources. Copy it into the record or download a PDF. Nothing is stored.",
-  "route.read_as": "Places read as: {places}. Check these are the places the patient meant."
+  "route.read_as": "Places read as: {places}. Check these are the places the patient meant.",
+  "stale.unavailable_title": "Outbreak data could not be loaded",
+  "stale.unavailable_body": "The outbreak database is missing or could not be read, so no outbreak reports are shown. Endemic areas are still used; check the official sources directly for current outbreaks."
 }
