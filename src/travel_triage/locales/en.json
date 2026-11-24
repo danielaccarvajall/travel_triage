@@ -281,5 +281,7 @@
   "stale.title": "Outbreak data may be out of date",
   "stale.body": "At least one outbreak source has not updated successfully for more than a day (oldest update: {age} ago). Recent outbreaks may be missing, so check the official sources directly before relying on the outbreak links.",
   "stale.body_days": "At least one outbreak source has not updated successfully for more than a day (oldest update: {days} days ago). Recent outbreaks may be missing, so check the official sources directly before relying on the outbreak links.",
-  "stale.body_never": "No successful update of the outbreak sources has been recorded. Outbreak links may be missing, so check the official sources directly; endemic areas are still used."
+  "stale.body_never": "No successful update of the outbreak sources has been recorded. Outbreak links may be missing, so check the official sources directly; endemic areas are still used.",
+  "reason.local_no_risk": "{stop}: {reason}. Source: {source}.",
+  "reason.local_risk": "{stop}: {reason}. Source: {source}."
 }

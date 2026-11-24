@@ -139,20 +139,20 @@ Streamlit Cloud installs `requirements.txt` (the app's packages only) and reads 
 | Public Sans typeface | interface font | SIL Open Font Licence 1.1 |
 | Tabler Icons | interface icons | MIT |
 
-Incubation periods, symptoms, tests and red flags come from `config/disease_reference.csv`, which was checked against CDC and WHO. Endemic areas (`config/endemic_areas.toml`) are a provisional, country-level simplification of CDC Yellow Book and WHO information.
+Incubation periods, symptoms, tests and red flags come from `config/disease_reference.csv`, which was checked against CDC and WHO. Endemic areas (`config/endemic_areas.toml`) are a provisional, country-level simplification of CDC Yellow Book and WHO information; `config/local_areas.toml` adds city-level exceptions and transmission areas (altitude, CDC "none in ..." city lists), also provisional.
 
 ## Limitations and future work
 
 **Limitations**
 - The rules are deliberately simple and have **not been clinically validated**.
-- Endemic areas are country-level and provisional. Risk inside a country varies a lot, and the app says "endemic in parts of the country" where this applies.
+- Endemic areas are country-level and provisional, refined for about 40 frequently visited cities (`config/local_areas.toml`): for example, no malaria or dengue in Bogotá (about 2,600 m), but malaria on the Pacific coast around Buenaventura. Elsewhere, the app says "endemic in parts of the country".
 - Places are extracted from the report text automatically and can be wrong. The app always shows how each place was found.
 - All current sources are in English.
 - Scheduled GitHub runs can start late, so the app shows the real time of each source's last check.
 
 **Future work**
 - More sources: ReliefWeb, BEACON, ProMED and national health agencies, labelled by publisher.
-- Sub-national endemic maps (for example, malaria by region).
+- Full sub-national endemic maps (for example, malaria by region), beyond the city list.
 - Clinical review of the rules with infectious-disease specialists.
 - More interface languages. Adding one is a translation of a single JSON file.
 - A hospital-hosted deployment linked to local guidelines (UKHSA, NaTHNaC).
