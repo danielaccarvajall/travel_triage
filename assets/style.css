@@ -127,7 +127,8 @@ p, li, .stMarkdown { line-height: 1.55; }
 .tt-muted { color: var(--tt-muted); font-size: .9rem; }
 
 /* ---------- form: submit and missing fields ---------- */
-[data-testid="stFormSubmitButton"] button { font-size: 1.1rem !important; font-weight: 700 !important; padding: .7rem 1.4rem !important;
+[data-testid="stFormSubmitButton"] button p { white-space: nowrap; overflow: visible; font-size: 1.15rem !important; }
+[data-testid="stFormSubmitButton"] button { min-height: 3.4rem; font-size: 1.1rem !important; font-weight: 700 !important; padding: .7rem 1.4rem !important;
   border-radius: 12px !important; box-shadow: 0 8px 20px rgba(29,95,168,.28); }
 [data-testid="stForm"] { padding: 0 !important; border: none !important; }
 .tt-errors { background: #fdecea; border: 1px solid #f4bdb6; border-left: 7px solid var(--tt-coral); border-radius: 14px;
