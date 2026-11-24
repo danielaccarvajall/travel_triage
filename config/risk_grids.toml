@@ -28,6 +28,7 @@ fetch = "map_wcs"                       # Malaria Atlas Project GeoServer (WCS)
 match = "Global_Pf_Parasite_Rate$"      # newest coverage whose name matches this
 unit = "fraction"                       # 0.12 means 12 % of children carry the parasite
 colour = "#b91c1c"
+max_shown = 0.5                         # darkest colour on the map at this value or more
 
 [layers.pv]
 title = "P. vivax parasite rate, age 1-99"
@@ -38,13 +39,14 @@ fetch = "map_wcs"
 match = "Global_Pv_Parasite_Rate$"
 unit = "fraction"
 colour = "#7c3aed"
+max_shown = 0.1                         # vivax rates are lower: 10 % is already very high
 
 [layers.aegypti]
 title = "Aedes aegypti, probability of occurrence"
 source = "Kraemer et al. 2015, eLife"
-url = "https://malariaatlas.org"
+url = "https://doi.org/10.7554/eLife.08347"
 licence = "CC BY 4.0"
-fetch = "map_wcs"
+fetch = "manual"                        # no public download found yet: put the GeoTIFF at data/grids/aegypti.tif
 match = "aegypti"
 unit = "probability"
 colour = "#0f766e"
@@ -52,9 +54,9 @@ colour = "#0f766e"
 [layers.albopictus]
 title = "Aedes albopictus, probability of occurrence"
 source = "Kraemer et al. 2015, eLife"
-url = "https://malariaatlas.org"
+url = "https://doi.org/10.7554/eLife.08347"
 licence = "CC BY 4.0"
-fetch = "map_wcs"
+fetch = "manual"                        # no public download found yet: put the GeoTIFF at data/grids/albopictus.tif
 match = "albopictus"
 unit = "probability"
 colour = "#0369a1"

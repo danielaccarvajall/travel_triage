@@ -229,6 +229,10 @@ def main(argv: list[str] | None = None) -> int:
                 version = tif.name
             elif layer["fetch"] == "map_wcs":
                 version = fetch_map_wcs(layer["match"], tif)
+            elif layer["fetch"] == "manual":
+                if not tif.exists():
+                    raise FileNotFoundError(f"no download set up: put the GeoTIFF at {tif.relative_to(ROOT)}")
+                version = tif.name
             elif layer["fetch"] == "dryad":
                 version = fetch_dryad(layer["doi"], layer["match"], tif)
             else:
@@ -238,6 +242,7 @@ def main(argv: list[str] | None = None) -> int:
             # Fractions (parasite rates) are drawn up to 50 %, probabilities up to 1.
             # Values too low to mean local transmission are left transparent.
             vmax, vmin = (0.5, 0.001) if layer["unit"] == "fraction" else (1.0, 0.05)
+            vmax = layer.get("max_shown", vmax)
             render(tif, LAYER_DIR / f"{lid}.png", layer["colour"], vmax, vmin)
         except Exception as exc:  # one failed layer must not stop the others
             print(f"  FAILED: {type(exc).__name__}: {exc}")

@@ -205,12 +205,12 @@ p, li, .stMarkdown { line-height: 1.55; }
 
 /* ---------- details panel: key facts and questions ---------- */
 .tt-panel { border: 1px solid var(--tt-line); border-radius: 12px; background: #f8fafc; padding: .8rem 1rem .6rem; margin-top: .4rem; }
-.tt-panel-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 1.4rem; }
-@media (max-width: 760px) { .tt-panel-grid { grid-template-columns: 1fr; gap: .8rem; } }
+.tt-panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .9rem 1.6rem; }
 .tt-panel-h { font-size: .78rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #5a6470; margin: .2rem 0 .45rem; }
-.tt-facts { display: grid; grid-template-columns: max-content 1fr; gap: .35rem .9rem; margin: 0; }
-.tt-facts dt { font-weight: 700; color: #33404d; }
-.tt-facts dd { margin: 0; color: #1f2a36; }
+.tt-facts { margin: 0; }
+.tt-facts dt { font-size: .8rem; font-weight: 700; color: #5a6470; margin-top: .45rem; }
+.tt-facts dt:first-child { margin-top: 0; }
+.tt-facts dd { margin: .05rem 0 0 0; color: #1f2a36; line-height: 1.4; }
 .tt-checks { list-style: none; padding: 0; margin: 0; }
 .tt-checks li { position: relative; padding: .3rem 0 .3rem 1.6rem; border-bottom: 1px dashed var(--tt-line); }
 .tt-checks li:last-child { border-bottom: 0; }
@@ -221,3 +221,9 @@ p, li, .stMarkdown { line-height: 1.55; }
 .tt-ref { font-weight: 700; text-decoration: none; border: 1px solid #c9d6e3; border-radius: 999px; padding: .1rem .6rem; background: #fff; }
 .tt-prov { margin-left: auto; font-weight: 700; color: #8a5a00; background: #fff6e0; border: 1px solid #f1d48a; border-radius: 999px;
            padding: .1rem .6rem; }
+
+/* ---------- world risk layer legend ---------- */
+.tt-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; font-size: .85rem; color: #33404d; margin: -.2rem 0 .5rem; }
+.tt-legend-bar { width: 140px; height: 10px; border-radius: 5px; border: 1px solid var(--tt-line);
+                 background: linear-gradient(90deg, color-mix(in srgb, var(--c) 18%, transparent), var(--c)); }
+.tt-legend-src { color: var(--tt-muted); flex-basis: 100%; }

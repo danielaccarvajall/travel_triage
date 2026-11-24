@@ -161,6 +161,8 @@ EVIDENCE_BLOCKS: dict[str, tuple[str, ...]] = {
         "local_risk",
         "local_no_risk",
         "altitude_no_risk",
+        "grid_risk",
+        "grid_no_risk",
         "context_advice",
         "in_season",
         "out_of_season",
@@ -207,7 +209,13 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 def _no_risk_code(params: dict) -> str:
+    if "layer" in params:
+        return "grid_no_risk"
     return "altitude_no_risk" if "elevation" in params else "local_no_risk"
+
+
+def _risk_code(params: dict) -> str:
+    return "grid_risk" if "layer" in params else "local_risk"
 
 
 def check_timing(stop: Stop, onset: date | None, disease: Disease, margin_days: int) -> tuple[Timing, Reason]:
@@ -359,6 +367,23 @@ def assess(
             if endemic and not local and limit and stop.elevation_m is not None and stop.elevation_m >= limit:
                 local = LocalArea(stop.country_code, label, (), frozenset({did}), "none", "", "")
                 local_params = {"stop": label, "elevation": f"{stop.elevation_m:,}", "limit": f"{limit:,}"}
+            # World risk maps, town by town (config/risk_grids.toml), where neither a
+            # hand-checked entry nor the altitude rule above applies.
+            grid = (
+                ref.grid_estimate(did, stop.country_code, stop.lat, stop.lon, stop.place_found)
+                if endemic
+                else None
+            )
+            if endemic and not local and grid:
+                local = LocalArea(
+                    stop.country_code, label, (), frozenset({did}), "none" if grid.no_risk else "risk", "", ""
+                )
+                local_params = {
+                    "stop": label,
+                    "value": grid.shown,
+                    "layer": grid.title,
+                    "source": grid.source,
+                }
             if local and local.effect == "none":
                 endemic = partial = False
             elif local:
@@ -419,7 +444,7 @@ def assess(
             if local and local.effect == "none":
                 reasons.append(Reason(_no_risk_code(local_params), "info", local_params))
             if endemic and local:
-                reasons.append(Reason("local_risk", "for", local_params))
+                reasons.append(Reason(_risk_code(local_params), "for", local_params))
             elif endemic:
                 reasons.append(
                     Reason("link_endemic_partial" if partial else "link_endemic", "for", {"country": cname})

@@ -311,5 +311,17 @@
   "facts.season": "Season",
   "assess.provisional_short": "Provisional reference values, awaiting clinical review",
   "sidebar.margin_caption": "Example: dengue incubates for up to 10 days. With 7 extra days, symptoms that began up to 17 days after leaving still count.",
-  "facts.regions": "Where"
+  "facts.regions": "Where",
+  "reason.grid_risk": "{stop}: local transmission estimated on a ~5 km map ({layer}: {value} around the town). Source: {source}.",
+  "reason.grid_no_risk": "{stop}: no measurable local transmission on a ~5 km map ({layer}: {value} around the town). Not counted as an endemic area; an outbreak report there would still count. Source: {source}.",
+  "world.risk_layer": "Local risk map (about 5 km detail)",
+  "world.risk_none": "None",
+  "world.risk_help": "Estimates from world risk maps, shown under the outbreak reports. They make the risk vary within a country: for example the coast and the highlands of the same country. The assessment uses the value at each town of the patient's route.",
+  "layer.pf": "Malaria (P. falciparum)",
+  "layer.pv": "Malaria (P. vivax)",
+  "layer.aegypti": "Aedes aegypti (dengue, Zika, chikungunya)",
+  "layer.albopictus": "Aedes albopictus",
+  "world.risk_low": "Low",
+  "world.risk_high": "High",
+  "world.risk_res": "Areas with no colour: no measurable transmission, or no data"
 }

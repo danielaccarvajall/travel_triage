@@ -32,6 +32,7 @@ from outbreak_collector.health import check_health  # noqa: E402
 from travel_triage.alerts import load_alerts  # noqa: E402
 from travel_triage.demo import load_demo_cases, to_patient  # noqa: E402
 from travel_triage.followup import follow_ups  # noqa: E402
+from travel_triage.grids import LAYERS_FILE  # noqa: E402
 from travel_triage.i18n import Translator, available_languages  # noqa: E402
 from travel_triage.mapview import build_map, build_world_map, filter_alerts  # noqa: E402
 from travel_triage.patient import Patient, Stop, StopKind  # noqa: E402
@@ -508,7 +509,7 @@ def details_panel(d: DiseaseAssessment, t) -> str:
         (t("facts.incubation"), incubation),
         (t("facts.transmission"), dis.transmission),
         (t("facts.regions"), dis.endemic_regions),
-        (t("facts.season"), dis.seasonality),
+        (t("facts.season"), _clean_ref_text(dis.seasonality)),
     ]
     rows = "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in facts if v)
     qs = dis.followup_list()
@@ -538,6 +539,14 @@ def details_panel(d: DiseaseAssessment, t) -> str:
         f"<div class='tt-panel'><div class='tt-panel-grid'><div><div class='tt-panel-h'>{esc(t('facts.header'))}</div>"
         f"<dl class='tt-facts'>{rows}</dl></div>{questions}</div>{foot}</div>"
     )
+
+
+def _clean_ref_text(text: str) -> str:
+    """Reference-table text without working notes: '(CDC)' tags and 'not stated' remarks."""
+    parts = [p.strip() for p in (text or "").split(";")]
+    parts = [re.sub(r"\s*\((CDC|WHO)\)", "", p) for p in parts if p and "not stated" not in p.lower()]
+    text = "; ".join(parts)
+    return text[:1].upper() + text[1:]
 
 
 def _n(x: float) -> str:
@@ -660,6 +669,7 @@ elif health is not None and health.stale:
 
 
 # ---- worldwide outbreak map (no patient) ----------------------------------------------------------
+LAYER_DIR = LAYERS_FILE.parent
 SHORT_SOURCE = {"who_don": "WHO", "cdc_notices": "CDC", "ecdc": "ECDC", "fcdo": "UK FCDO"}
 
 
@@ -720,9 +730,36 @@ def render_world() -> None:
     )
     from streamlit_folium import st_folium
 
-    tiles = st.toggle(t("map.tiles"), value=False, help=t("map.tiles_help"), key="world_tiles")
+    layers = ref.grid.layers if ref.grid else {}
+    m1, m2 = st.columns([3, 1.2], vertical_alignment="bottom")
+    with m1:
+        choice = st.segmented_control(
+            t("world.risk_layer"),
+            [None, *layers],
+            default=None,
+            key="world_layer",
+            format_func=lambda lid: t("world.risk_none") if lid is None else t(f"layer.{lid}"),
+            help=t("world.risk_help"),
+        )
+    with m2:
+        tiles = st.toggle(t("map.tiles"), value=False, help=t("map.tiles_help"), key="world_tiles")
+    risk_layer = (
+        (t(f"layer.{choice}"), layers[choice], LAYER_DIR / f"{choice}.png") if choice in layers else None
+    )
+    if risk_layer:
+        meta = layers[choice]
+        st.markdown(
+            f"<div class='tt-legend'><span>{esc(t('world.risk_low'))}</span>"
+            f"<span class='tt-legend-bar' style='--c:{esc(meta['colour'])}'></span><span>{esc(t('world.risk_high'))}</span>"
+            f"<span class='tt-legend-src'>{esc(meta['title'])} · {esc(meta['source'])} "
+            f"({esc(meta['version'].split('_')[2][:4] if meta['version'].count('_') >= 2 else meta['downloaded'][:4])}, "
+            f"{esc(meta['licence'])}) · {esc(t('world.risk_res'))}</span></div>",
+            unsafe_allow_html=True,
+        )
     st_folium(
-        build_world_map(shown, ref, t, country_name=gaz.country_name, tiles=tiles, today=today),
+        build_world_map(
+            shown, ref, t, country_name=gaz.country_name, tiles=tiles, today=today, risk_layer=risk_layer
+        ),
         height=620,
         use_container_width=True,
         returned_objects=[],

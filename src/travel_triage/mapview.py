@@ -29,6 +29,7 @@ import itertools
 import json
 from datetime import date, timedelta
 from functools import lru_cache
+from pathlib import Path
 
 import folium
 
@@ -128,7 +129,9 @@ def build_map(
     show_all: bool = False,
     tiles: bool = False,
     recent_days: int = 120,
+    risk_layer: tuple[str, dict, Path] | None = None,
 ) -> folium.Map:
+    """``risk_layer``: (name, metadata, png) of a world risk map to draw under the reports."""
     fmap = folium.Map(location=[20, 10], zoom_start=2, tiles=None, control_scale=True, world_copy_jump=True)
     if tiles:
         folium.TileLayer(
@@ -143,6 +146,9 @@ def build_map(
             control=False,
         ).add_to(fmap)
     world = world_geojson()
+    # Draw order: background (offline borders) < risk layer < reports and route.
+    folium.map.CustomPane("tt-base", z_index=250, pointer_events=True).add_to(fmap)
+    folium.map.CustomPane("tt-risk", z_index=300, pointer_events=False).add_to(fmap)
     if not tiles:
         folium.GeoJson(
             world,
@@ -155,6 +161,19 @@ def build_map(
             },
             tooltip=folium.GeoJsonTooltip(fields=["name"], labels=False, sticky=True),
             control=False,
+            pane="tt-base",
+        ).add_to(fmap)
+
+    if risk_layer is not None:
+        name, meta, png = risk_layer
+        folium.raster_layers.ImageOverlay(
+            str(png),
+            bounds=meta["bounds"],
+            name=name,
+            opacity=0.85,
+            interactive=False,
+            pane="tt-risk",
+            attr=f"{meta['source']} ({meta['licence']})",
         ).add_to(fmap)
 
     shown = alerts_for_map(patient, alerts, ref, show_all, recent_days)
@@ -195,11 +214,12 @@ def build_map(
         if is_city:
             folium.CircleMarker(
                 [lat, lon],
-                radius=6,
-                color=colour,
-                weight=3.5 if used else 1.5,
+                radius=8,
+                color="#ffffff",
+                weight=3.5 if used else 2,
                 fill=True,
-                fill_opacity=0.85,
+                fill_color=colour,
+                fill_opacity=0.95,
                 tooltip=tooltip,
                 popup=popup,
             ).add_to(precise_layer)
@@ -238,8 +258,9 @@ def build_map(
                 style_function=lambda f, c=colour: {
                     "fillColor": c,
                     "color": c,
-                    "weight": 1,
-                    "fillOpacity": 0.25,
+                    "weight": 0.8,
+                    "dashArray": "4 3",
+                    "fillOpacity": 0.12 if show_all else 0.22,
                 },
                 tooltip=tooltip,
                 popup=folium.Popup(body, max_width=340),
@@ -336,6 +357,7 @@ def build_world_map(
     country_name=lambda c: c,
     tiles: bool = False,
     today: date | None = None,
+    risk_layer: tuple[str, dict, Path] | None = None,
 ) -> folium.Map:
     """The same visual grammar as the patient map, for already-filtered reports."""
     today = today or date.today()
@@ -351,4 +373,5 @@ def build_world_map(
         show_all=True,
         tiles=tiles,
         recent_days=(today - oldest).days + 1,
+        risk_layer=risk_layer,
     )
