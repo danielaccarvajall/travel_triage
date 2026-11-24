@@ -67,7 +67,8 @@ def test_app_in_spanish():
     _load_demo(at, "dengue_delayed")
     at.button(key="assess").click().run()
     assert not at.exception
-    assert any("Exposición potencial identificada" in c and "Dengue" in c for c in _cards(at))
+    assert any("Dengue" in c for c in _cards(at, "high"))
+    assert any("Exposición potencial identificada" in m.value for m in at.markdown if "tt-group" in m.value)
 
 
 def test_guided_demo_walks_through_the_story():
@@ -207,7 +208,9 @@ def test_results_use_categories_not_probabilities():
     assert not at.exception
     cards = _cards(at)
     malaria = next(c for c in cards if "falciparum" in c)
-    assert "Potential exposure identified" in malaria
+    assert "tt-card high" in malaria  # under the "Potential exposure identified" heading
+    assert any("Potential exposure identified" in m.value for m in at.markdown if "tt-group" in m.value)
+    assert "tt-badge" not in malaria  # the category is the heading, not repeated in each card
     assert "Must not miss · act today" in malaria  # separate warning, not a probability
     assert "Dates and incubation" in malaria and "Symptoms" in malaria  # evidence in blocks
     assert not any(">HIGH<" in c or ">LOW<" in c for c in cards)

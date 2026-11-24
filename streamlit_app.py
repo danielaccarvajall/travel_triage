@@ -17,6 +17,7 @@ logged, or sent to another service.
 from __future__ import annotations
 
 import html
+import re
 import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -52,7 +53,6 @@ from travel_triage.version import code_version, refresh_if_changed  # noqa: E402
 
 st.set_page_config(page_title="Travel Triage", page_icon=":material/travel_explore:", layout="wide")
 
-KIND_ICON = {"for": "▲", "against": "▼", "info": "•"}
 ASSETS = Path(__file__).parent / "assets"
 CSS = (ASSETS / "style.css").read_text(encoding="utf-8")
 # Line icons from Tabler Icons (MIT licence, assets/icons/LICENSE-tabler.txt), inlined as SVG.
@@ -444,31 +444,36 @@ def render_disease(d: DiseaseAssessment, t) -> None:
     )
     st.markdown(
         f"<div class='tt-card {lvl}'><div class='tt-card-head'>"
-        f"<span class='tt-badge'>{esc(t('level.' + LEVEL_KEY[d.category]))}</span>"
         f"<span class='tt-name'>{esc(dis.name)}</span>{act}"
         + "".join(f"<span class='tt-tag'>{esc(x)}</span>" for x in tags)
         + f"</div><div class='tt-card-body'>{card_blocks(d, t)}{flag}{tests}</div></div>",
         unsafe_allow_html=True,
     )
 
-    with st.expander(t("assess.details")):
-        shown = [f for f in d.findings if f.level == d.level] or d.findings
-        lines = []
-        for f in shown:
-            lines += ["", f"**{t('assess.at_stop', stop=f.stop_label)}**", ""]
-            lines += [f"- {KIND_ICON[r.kind]} {t.reason(r)}" for r in f.reasons]
-        if d.modifiers:
-            lines.append("")
-            lines += [f"- {KIND_ICON[r.kind]} {t.reason(r)}" for r in d.modifiers]
-        st.markdown("\n".join(lines))
+    with st.expander(t("assess.details"), icon=":material/menu_book:"):
+        # Other stops that also matched (the card above shows the strongest one).
+        best = next((f for f in d.findings if f.level == d.level), d.findings[0])
+        others = [f for f in d.findings if f is not best and f.level == d.level]
+        if others:
+            st.markdown(
+                f"<div class='tt-panel-h'>{esc(t('assess.other_stops'))}</div><ul class='tt-why'>"
+                + "".join(
+                    f"<li class='{r.kind}'>{esc(t.reason(r))}</li>"
+                    for f in others
+                    for r in f.reasons
+                    if evidence_block(r.code) in ("alert", "timing")
+                )
+                + "</ul>",
+                unsafe_allow_html=True,
+            )
 
         table = evidence_rows(d, t, advice=False)
         if table is not None:
-            st.markdown(f"**{t('assess.evidence')}**")
+            st.markdown(f"<div class='tt-panel-h'>{esc(t('assess.evidence'))}</div>", unsafe_allow_html=True)
             st.dataframe(
                 table.head(8),
                 hide_index=True,
-                column_config={t("evidence.link"): st.column_config.LinkColumn(display_text="open ↗")},
+                column_config={t("evidence.link"): st.column_config.LinkColumn(display_text=t("world.open"))},
             )
             notes = [t("evidence.level_note")]
             scales = sorted(
@@ -480,38 +485,59 @@ def render_disease(d: DiseaseAssessment, t) -> None:
             st.caption(" · ".join(notes))
         advice = evidence_rows(d, t, advice=True)
         if advice is not None:
-            st.markdown(f"**{t('assess.advice')}**")
+            st.markdown(f"<div class='tt-panel-h'>{esc(t('assess.advice'))}</div>", unsafe_allow_html=True)
             st.caption(t("assess.advice_note"))
             st.dataframe(
                 advice[
                     [t("evidence.source"), t("evidence.published"), t("evidence.place"), t("evidence.link")]
                 ].head(5),
                 hide_index=True,
-                column_config={t("evidence.link"): st.column_config.LinkColumn(display_text="open ↗")},
+                column_config={t("evidence.link"): st.column_config.LinkColumn(display_text=t("world.open"))},
             )
+        st.markdown(details_panel(d, t), unsafe_allow_html=True)
 
-        c1, c2 = st.columns(2)
-        with c1:
-            st.caption(
-                t(
-                    "assess.incubation",
-                    min=_n(dis.incubation_min_days),
-                    max=_n(dis.incubation_max_days),
-                    typical=dis.incubation_typical or "—",
-                )
-            )
-            st.caption(t("assess.transmission", text=dis.transmission))
-        with c2:
-            qs = dis.followup_list()
-            if qs:
-                st.markdown(f"**{t('assess.questions')}**\n\n" + "\n".join(f"- {q}" for q in qs))
-            links = " · ".join(
-                f"[{name}]({url})" for name, url in (("CDC", dis.source_cdc), ("WHO", dis.source_who)) if url
-            )
-            if links:
-                st.caption(f"{t('assess.references')}: {links}")
-        if dis.provisional:
-            st.caption(t("assess.provisional", notes=dis.verification_notes))
+
+def details_panel(d: DiseaseAssessment, t) -> str:
+    """Reference facts and the questions to ask, side by side, with sources underneath."""
+    dis = d.disease
+    typical = re.sub(r"\s*\(.*\)\s*$", "", dis.incubation_typical or "").strip()
+    incubation = t("facts.incubation_value", min=_n(dis.incubation_min_days), max=_n(dis.incubation_max_days))
+    if typical:
+        incubation += " · " + t("facts.typical", typical=typical)
+    facts = [
+        (t("facts.incubation"), incubation),
+        (t("facts.transmission"), dis.transmission),
+        (t("facts.regions"), dis.endemic_regions),
+        (t("facts.season"), dis.seasonality),
+    ]
+    rows = "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in facts if v)
+    qs = dis.followup_list()
+    questions = (
+        f"<div><div class='tt-panel-h'>{esc(t('assess.questions'))}</div><ul class='tt-checks'>"
+        + "".join(f"<li>{esc(q)}</li>" for q in qs)
+        + "</ul></div>"
+        if qs
+        else ""
+    )
+    links = "".join(
+        f"<a class='tt-ref' href='{esc(url)}' target='_blank' rel='noopener'>{name}</a>"
+        for name, url in (("CDC", dis.source_cdc), ("WHO", dis.source_who))
+        if url
+    )
+    prov = (
+        f"<span class='tt-prov' title='{esc(dis.verification_notes)}'>{esc(t('assess.provisional_short'))}</span>"
+        if dis.provisional
+        else ""
+    )
+    foot = (
+        f"<div class='tt-panel-foot'><span>{esc(t('assess.references'))}</span>{links}{prov}</div>"
+        if links or prov
+        else ""
+    )
+    return (
+        f"<div class='tt-panel'><div class='tt-panel-grid'><div><div class='tt-panel-h'>{esc(t('facts.header'))}</div>"
+        f"<dl class='tt-facts'>{rows}</dl></div>{questions}</div>{foot}</div>"
+    )
 
 
 def _n(x: float) -> str:
@@ -567,15 +593,16 @@ with st.sidebar:
     )
     b2.button(t("sidebar.clear"), on_click=on_clear, width="stretch")
 
-    st.subheader(t("sidebar.settings"))
-    margin = st.slider(
-        t("sidebar.margin"),
-        0,
-        21,
-        ref.settings["timing"]["incubation_margin_days"],
-        help=t("sidebar.margin_help"),
-        key="margin",
-    )
+    with st.expander(t("sidebar.settings"), icon=":material/tune:"):
+        margin = st.slider(
+            t("sidebar.margin"),
+            0,
+            21,
+            ref.settings["timing"]["incubation_margin_days"],
+            help=t("sidebar.margin_help"),
+            key="margin",
+        )
+        st.caption(t("sidebar.margin_caption"))
 
     st.subheader(t("sidebar.data"))
     st.caption(t("sidebar.schedule"))

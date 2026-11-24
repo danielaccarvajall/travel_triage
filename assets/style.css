@@ -189,3 +189,35 @@ p, li, .stMarkdown { line-height: 1.55; }
 .tt-act { display: inline-block; background: #b3261e; color: #fff; font-weight: 800; font-size: .78rem; border-radius: 999px;
           padding: .15rem .6rem; margin-left: .4rem; letter-spacing: .02em; }
 .tt-act-help { font-size: .9rem; margin: .2rem 0 .3rem; }
+
+/* ---------- card evidence: tidy markers and block headers ---------- */
+.tt-card-body .tt-block { padding: .35rem 0 .45rem; border-bottom: 1px solid var(--tt-line); margin: 0; }
+.tt-card-body .tt-block:last-of-type { border-bottom: 0; }
+.tt-block-h { display: flex; align-items: center; gap: .4rem; }
+.tt-block-h::before { content: ""; width: 4px; height: .85rem; border-radius: 2px; background: #8a9aab; }
+.tt-card.high .tt-block-h::before { background: #d64545; } .tt-card.low .tt-block-h::before { background: #e8a317; }
+.tt-why { list-style: none; padding-left: 0; }
+.tt-why li { position: relative; padding-left: 1.05rem; }
+.tt-why li::before { content: ""; position: absolute; left: .15rem; top: .58em; width: .42rem; height: .42rem; border-radius: 50%;
+                     background: #1d5fa8; }
+.tt-why li.against::before { background: transparent; border: 2px solid #8a9aab; width: .38rem; height: .38rem; }
+.tt-why li.info::before { background: #b7c2cd; }
+
+/* ---------- details panel: key facts and questions ---------- */
+.tt-panel { border: 1px solid var(--tt-line); border-radius: 12px; background: #f8fafc; padding: .8rem 1rem .6rem; margin-top: .4rem; }
+.tt-panel-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 1.4rem; }
+@media (max-width: 760px) { .tt-panel-grid { grid-template-columns: 1fr; gap: .8rem; } }
+.tt-panel-h { font-size: .78rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #5a6470; margin: .2rem 0 .45rem; }
+.tt-facts { display: grid; grid-template-columns: max-content 1fr; gap: .35rem .9rem; margin: 0; }
+.tt-facts dt { font-weight: 700; color: #33404d; }
+.tt-facts dd { margin: 0; color: #1f2a36; }
+.tt-checks { list-style: none; padding: 0; margin: 0; }
+.tt-checks li { position: relative; padding: .3rem 0 .3rem 1.6rem; border-bottom: 1px dashed var(--tt-line); }
+.tt-checks li:last-child { border-bottom: 0; }
+.tt-checks li::before { content: ""; position: absolute; left: 0; top: .48rem; width: .95rem; height: .95rem; border: 2px solid #1d5fa8;
+                        border-radius: 4px; background: #fff; }
+.tt-panel-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .7rem; padding-top: .55rem;
+                 border-top: 1px solid var(--tt-line); font-size: .85rem; color: #5a6470; }
+.tt-ref { font-weight: 700; text-decoration: none; border: 1px solid #c9d6e3; border-radius: 999px; padding: .1rem .6rem; background: #fff; }
+.tt-prov { margin-left: auto; font-weight: 700; color: #8a5a00; background: #fff6e0; border: 1px solid #f1d48a; border-radius: 999px;
+           padding: .1rem .6rem; }

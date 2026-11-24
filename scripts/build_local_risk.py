@@ -55,7 +55,7 @@ LAT_MIN, LAT_MAX = -60.0, 75.0
 
 
 def fetch_map_wcs(match: str, dest: Path) -> str:
-    """Newest Malaria Atlas Project coverage whose id ends with ``match``. Returns its id."""
+    """Newest Malaria Atlas Project coverage whose id matches the regex ``match``. Returns its id."""
     caps = requests.get(
         MAP_WCS,
         params={"service": "WCS", "version": "2.0.1", "request": "GetCapabilities"},
@@ -64,7 +64,10 @@ def fetch_map_wcs(match: str, dest: Path) -> str:
     )
     caps.raise_for_status()
     ids = sorted(set(re.findall(r"<wcs:CoverageId>([^<]+)</wcs:CoverageId>", caps.text)))
-    found = [c for c in ids if c.endswith(match)]
+    if not getattr(fetch_map_wcs, "listed", False):  # once per run, to help choose layers
+        print("  all coverages: " + ", ".join(ids))
+        fetch_map_wcs.listed = True
+    found = [c for c in ids if re.search(match, c, re.I)]
     print(f"  {len(ids)} coverages; matching {match}: {found}")
     if not found:
         raise RuntimeError(f"no coverage ending with {match}")
@@ -126,7 +129,8 @@ def read_places() -> list[dict]:
 
 
 def sample(tif: Path, points: list[tuple[float, float]]) -> list[float | None]:
-    """Highest valid value in the 3 x 3 pixels around each point (None if none)."""
+    """Value of the pixel holding each point. If that pixel has no value (often sea,
+    for a coastal town), the highest valid value of the 3 x 3 pixels around it."""
     out: list[float | None] = []
     with rasterio.open(tif) as src:
         data = src.read(1, masked=True)
@@ -139,8 +143,11 @@ def sample(tif: Path, points: list[tuple[float, float]]) -> list[float | None]:
             if r0 >= r1 or c0 >= c1:
                 out.append(None)
                 continue
-            block = data[r0:r1, c0:c1]
-            v = block.max() if block.count() else None
+            if 0 <= r < h and 0 <= c < w and data[r, c] is not np.ma.masked:
+                v = data[r, c]
+            else:
+                block = data[r0:r1, c0:c1]
+                v = block.max() if block.count() else None
             out.append(None if v is None or v is np.ma.masked or not np.isfinite(v) or v < 0 else float(v))
     return out
 
