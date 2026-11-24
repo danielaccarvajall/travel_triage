@@ -41,7 +41,7 @@ jobs:
           python -m spacy download en_core_web_sm
 
       - name: Cache GeoNames files (downloaded once, ~3 MB)
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: data/geonames
           key: geonames-v1
