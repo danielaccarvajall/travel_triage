@@ -1,0 +1,11 @@
+# Streamlit settings for Travel Triage.
+
+[browser]
+# Do not send usage statistics to Streamlit: part of "no data leaves the app".
+gatherUsageStats = false
+
+[server]
+headless = true
+
+[theme]
+primaryColor = "#1f5fa8"
