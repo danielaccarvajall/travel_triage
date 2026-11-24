@@ -179,3 +179,13 @@ p, li, .stMarkdown { line-height: 1.55; }
 .tt-tour-dots { display: inline-flex; gap: .35rem; }
 .tt-dot-step { width: 1.6rem; height: .35rem; border-radius: 4px; background: rgba(255,255,255,.25); }
 .tt-dot-step.on { background: #f6c453; }
+
+/* ---------- result cards: evidence blocks and the "act today" label ---------- */
+.tt-block { margin: .15rem 0 .55rem; }
+.tt-block-h { font-size: .78rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #5a6470; margin-bottom: .1rem; }
+.tt-block .tt-why { margin: 0; }
+.tt-why li.against { color: #6b4a1d; }
+.tt-why li.info { color: #4a5563; }
+.tt-act { display: inline-block; background: #b3261e; color: #fff; font-weight: 800; font-size: .78rem; border-radius: 999px;
+          padding: .15rem .6rem; margin-left: .4rem; letter-spacing: .02em; }
+.tt-act-help { font-size: .9rem; margin: .2rem 0 .3rem; }

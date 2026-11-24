@@ -135,6 +135,53 @@ class DiseaseAssessment:
     def evidence(self) -> list[Evidence]:
         return [e for f in self.findings for e in f.evidence]
 
+    @property
+    def category(self) -> str:
+        """How the travel history matches, as shown to the clinician (not a probability):
+        "potential_exposure" (HIGH), "possible_match" (LOW), "no_match" (set aside) or
+        "insufficient" (flagged, but the timing could not be checked: dates or onset missing)."""
+        if self.level != Level.NOT_FLAGGED and all(f.timing == Timing.UNKNOWN for f in self.findings):
+            return "insufficient"
+        return {Level.HIGH: "potential_exposure", Level.LOW: "possible_match"}.get(self.level, "no_match")
+
+    @property
+    def act_today(self) -> bool:
+        """A must-not-miss disease with a potential exposure: same-day action. A warning,
+        separate from the category, never a probability."""
+        return self.must_not_miss and self.level == Level.HIGH
+
+
+# Which block of the card each reason belongs to.
+EVIDENCE_BLOCKS: dict[str, tuple[str, ...]] = {
+    "alert": (
+        "link_outbreak",
+        "link_outbreak_far",
+        "link_endemic",
+        "link_endemic_partial",
+        "local_risk",
+        "local_no_risk",
+        "context_advice",
+        "in_season",
+        "out_of_season",
+    ),
+    "timing": (
+        "timing_ok",
+        "timing_too_late",
+        "timing_too_early",
+        "timing_unknown_onset",
+        "timing_unknown_dates",
+    ),
+    "symptoms": ("symptoms_match", "symptoms_none", "unspecific_only", "must_not_miss"),
+}
+
+
+def evidence_block(code: str) -> str:
+    """ "alert", "timing", "symptoms" or "exposure" (exposures, vaccines, prophylaxis, transits)."""
+    for block, codes in EVIDENCE_BLOCKS.items():
+        if code in codes:
+            return block
+    return "exposure"
+
 
 @dataclass
 class Assessment:

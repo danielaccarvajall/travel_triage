@@ -14,7 +14,7 @@ Nothing is assessed until **Assess risk** is pressed. The required fields (marke
 
 After a complete form is submitted:
 
-4. **At a glance**: counts of HIGH, LOW and *considered but not flagged*, and the red flags.
+4. **At a glance**: counts of *potential exposure identified*, *possible epidemiological match* and *no match found*, and the **Must not miss · act today** items.
 5. **Ask the patient**: follow-up questions that remain (for example older travel).
 6. **Results**: one card per disease with its key reasons, suggested tests and a *Details* panel listing every reason, the reports used and disease-specific questions.
 7. **Map**: the route, with outbreak reports around it.
@@ -46,11 +46,11 @@ Dates are stored as "days before today" so the demos keep matching the live aler
 | Demo | Shows |
 |---|---|
 | Fever and rash after Thailand and Bali | dengue missed in primary care (given ibuprofen); Zika alert in Indonesia, pregnancy question |
-| Fever after visiting family in Lagos, stopover in Cairo | **incomplete on purpose**: Assess risk lists what is missing ("did they leave the airport in Cairo?", exposures). Once filled in: falciparum malaria HIGH with no prophylaxis; yellow fever lowered by vaccination |
-| Healthcare worker back from North Kivu | Ebola HIGH from WHO/CDC reports + exposure, "isolate first" red flag; airport transit in Addis Ababa |
+| Fever after visiting family in Lagos, stopover in Cairo | **incomplete on purpose**: Assess risk lists what is missing ("did they leave the airport in Cairo?", exposures). Once filled in: potential exposure to falciparum malaria (act today) with no prophylaxis; yellow fever lowered by vaccination |
+| Healthcare worker back from North Kivu | potential exposure to Ebola from WHO/CDC reports + exposure, "isolate first" red flag; airport transit in Addis Ababa |
 | Cough four months after Spain | everything set aside by timing, "consider causes unrelated to travel" |
-| Fever weeks after swimming in Lake Malawi | **incomplete on purpose** (Zanzibar departure date, vaccine check). Once filled in: schistosomiasis (Katayama) HIGH; Ebola in Kenya excluded by timing |
-| Pneumonia after Umrah | MERS HIGH from outbreak reports + camel contact |
+| Fever weeks after swimming in Lake Malawi | **incomplete on purpose** (Zanzibar departure date, vaccine check). Once filled in: potential exposure to schistosomiasis (Katayama); Ebola in Kenya excluded by timing |
+| Pneumonia after Umrah | potential exposure to MERS from outbreak reports + camel contact |
 
 ## Files
 
