@@ -241,5 +241,6 @@
   "basis.country_text": "país encontrado en el texto",
   "basis.region_text": "región encontrada en el texto (zona aproximada)",
   "basis.city_text": "ciudad encontrada en el texto",
-  "basis.none": "sin localizar"
+  "basis.none": "sin localizar",
+  "assess.summary_title": "Resumen"
 }

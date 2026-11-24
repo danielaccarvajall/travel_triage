@@ -1,7 +1,7 @@
 # Packages for the clinician web app on Streamlit Community Cloud.
 # (The collector has its own dependencies in pyproject.toml; it runs in
 # GitHub Actions, not on Streamlit Cloud.)
-streamlit>=1.40
+streamlit>=1.46
 folium>=0.17
 streamlit-folium>=0.22
 SQLAlchemy>=2.0

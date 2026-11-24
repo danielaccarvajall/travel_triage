@@ -41,13 +41,6 @@ st.set_page_config(page_title="Travel Triage", page_icon="🧭", layout="wide")
 
 KIND_ICON = {"for": "▲", "against": "▼", "info": "•"}
 CSS = (Path(__file__).parent / "assets" / "style.css").read_text(encoding="utf-8")
-LOGO = """<svg class="tt-logo" viewBox="0 0 64 64" aria-hidden="true">
-<circle cx="32" cy="32" r="29" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="3"/>
-<path d="M32 9v8M32 47v8M9 32h8M47 32h8" stroke="#bfe9ea" stroke-width="3" stroke-linecap="round"/>
-<path d="M41 23 35.5 35.5 23 41l5.5-12.5z" fill="#fff"/><circle cx="32" cy="32" r="3" fill="#0f8b8d"/>
-<path d="M44 44c3 0 5 2 5 5h-3v6h-4v-6h-3c0-3 2-5 5-5z" fill="#ff8a7a"/></svg>"""
-
-
 # --------------------------------------------------------------------------
 # cached data (shared by all sessions; contains no patient data)
 # --------------------------------------------------------------------------
@@ -178,9 +171,12 @@ def esc(text) -> str:
     return html.escape(str(text))
 
 
-def section(step: str, title: str, hint: str = "") -> None:
-    st.markdown(f"<div class='tt-section'><span class='tt-step'>{esc(step)}</span><h2>{esc(title)}</h2></div>"
-                + (f"<div class='tt-hint'>{esc(hint)}</div>" if hint else ""), unsafe_allow_html=True)
+def section(icon: str, title: str, colour: str, num: str = "", hint: str = "") -> None:
+    """A bold coloured band that opens each part of the page."""
+    st.markdown(
+        f"<div class='tt-section {colour}'><span class='tt-ico'>{icon}</span><h2>{esc(title)}</h2>"
+        f"<span class='tt-num'>{esc(num)}</span></div>"
+        + (f"<div class='tt-hint'>{esc(hint)}</div>" if hint else ""), unsafe_allow_html=True)
 
 
 def md_inline(text: str) -> str:
@@ -252,9 +248,9 @@ def render_disease(d: DiseaseAssessment, t) -> None:
              if d.level != Level.NOT_FLAGGED and dis.suggested_tests else "")
     st.markdown(
         f"<div class='tt-card {lvl}'><div class='tt-card-head'>"
-        f"<span class='tt-badge {lvl}'>{esc(t('level.' + lvl))}</span><span class='tt-name'>{esc(dis.name)}</span>"
+        f"<span class='tt-badge'>{esc(t('level.' + lvl))}</span><span class='tt-name'>{esc(dis.name)}</span>"
         + "".join(f"<span class='tt-tag'>{esc(x)}</span>" for x in tags)
-        + f"</div><ul class='tt-why'>{why}</ul>{flag}{tests}</div>",
+        + f"</div><div class='tt-card-body'><ul class='tt-why'>{why}</ul>{flag}{tests}</div></div>",
         unsafe_allow_html=True)
 
     with st.expander(t("assess.details")):
@@ -366,67 +362,75 @@ with st.sidebar:
 
 # ---- header ---------------------------------------------------------------------------
 st.markdown(
-    f"<div class='tt-banner'><div class='tt-brand'>{LOGO}<div><h1>{esc(t('app.title'))}</h1>"
-    f"<div class='tt-sub'>{esc(t('app.tagline'))}</div></div></div>"
+    f"<div class='tt-banner'><h1>Travel <span>Triage</span></h1>"
+    f"<div class='tt-sub'>{esc(t('app.tagline'))}</div>"
     f"<div class='tt-chips'><span class='tt-chip'>🛰️ {esc(t('chip.sources'))}</span>"
     f"<span class='tt-chip'>🔒 {esc(t('chip.privacy'))}</span>"
-    f"<span class='tt-chip'>🧭 {esc(t('chip.explainable'))}</span></div></div>"
+    f"<span class='tt-chip'>🔎 {esc(t('chip.explainable'))}</span></div></div>"
+    "<div class='tt-stripe'><span style='background:#1d5fa8'></span><span style='background:#0e8a8c'></span>"
+    "<span style='background:#2e8b57'></span><span style='background:#e8a317'></span>"
+    "<span style='background:#d64545'></span><span style='background:#6a3fa0'></span></div>"
     f"<div class='tt-disclaimer'>{md_inline(t('app.disclaimer'))}</div>",
     unsafe_allow_html=True)
 
-# ---- 1. patient --------------------------------------------------------------------------
-section("1", t("patient.header"), t("app.privacy_short"))
-with st.container(border=True):
-    c1, c2, c3 = st.columns([1, 1, 1.3])
-    c1.number_input(t("patient.age"), min_value=0, max_value=120, step=1, key="age")
-    c2.selectbox(t("patient.sex"), ["female", "male", "unknown"], key="sex",
-                 format_func=lambda v: t(f"sex.{v}"))
-    if st.session_state.sex == "female":
-        c3.radio(t("patient.pregnant"), [None, True, False], key="pregnant", horizontal=True,
-                 format_func=lambda v: t({None: "yesno.unknown", True: "yesno.yes", False: "yesno.no"}[v]))
-    c1, c2 = st.columns([2.2, 1])
-    c1.multiselect(t("patient.symptoms"), list(ref.symptoms), key="symptoms",
-                   format_func=lambda s: t.label("symptom", s, ref.symptoms[s].label))
-    c2.date_input(t("patient.onset"), key="onset", value=None, max_value=date.today(), format="DD/MM/YYYY")
-    c1, c2 = st.columns(2)
-    c1.text_area(t("patient.history"), key="history", help=t("patient.history_help"), height=90)
-    c2.text_area(t("patient.other_symptoms"), key="other_symptoms", height=90)
+# Wide screens: the form on the left, what to ask and the summary on the right.
+# Narrow screens: Streamlit stacks the two columns.
+left, right = st.columns([1.35, 1], gap="large")
 
-# ---- 2. travel -----------------------------------------------------------------------------
-section("2", t("route.header"), t("route.help"))
-with st.container(border=True):
-    edited = st.data_editor(
-        st.session_state.route_df, num_rows="dynamic", hide_index=True, width="stretch",
-        key=f"route_editor_{st.session_state.route_version}",
-        column_config={
-            "country": st.column_config.SelectboxColumn(t("route.country"), options=[n for _, n in COUNTRIES],
-                                                        required=True, width="medium"),
-            "place": st.column_config.TextColumn(t("route.place"), width="medium"),
-            "kind": st.column_config.SelectboxColumn(t("route.kind"), options=["stay", "transit"], default="stay",
-                                                     format_func=lambda v: t(f"route.{v}")),
-            "arrived": st.column_config.DateColumn(t("route.arrived"), format="DD/MM/YYYY"),
-            "left": st.column_config.DateColumn(t("route.left"), format="DD/MM/YYYY"),
-            "left_airport": st.column_config.SelectboxColumn(
-                t("route.left_airport"), options=["", "yes", "no"],
-                format_func=lambda v: {"": "—", "yes": t("yesno.yes"), "no": t("yesno.no")}[v]),
-        },
-    )
-    st.checkbox(f"✈️ {t('route.transits_asked')}", key="transits_asked")
+with left:
+    # ---- 1. patient ----------------------------------------------------------------------
+    section("🧑‍⚕️", t("patient.header"), "blue", "1", t("app.privacy_short"))
+    with st.container(border=True):
+        c1, c2, c3 = st.columns([1, 1, 1.3])
+        c1.number_input(t("patient.age"), min_value=0, max_value=120, step=1, key="age")
+        c2.selectbox(t("patient.sex"), ["female", "male", "unknown"], key="sex",
+                     format_func=lambda v: t(f"sex.{v}"))
+        if st.session_state.sex == "female":
+            c3.radio(t("patient.pregnant"), [None, True, False], key="pregnant", horizontal=True,
+                     format_func=lambda v: t({None: "yesno.unknown", True: "yesno.yes", False: "yesno.no"}[v]))
+        c1, c2 = st.columns([2, 1])
+        c1.multiselect(t("patient.symptoms"), list(ref.symptoms), key="symptoms",
+                       format_func=lambda s: t.label("symptom", s, ref.symptoms[s].label))
+        c2.date_input(t("patient.onset"), key="onset", value=None, max_value=date.today(), format="DD/MM/YYYY")
+        c1, c2 = st.columns(2)
+        c1.text_area(t("patient.history"), key="history", help=t("patient.history_help"), height=90)
+        c2.text_area(t("patient.other_symptoms"), key="other_symptoms", height=90)
 
-# ---- 3. prevention and exposures ---------------------------------------------------------------
-section("3", t("history.header"))
-with st.container(border=True):
-    c1, c2 = st.columns(2)
-    with c1:
-        st.multiselect(f"💉 {t('history.vaccines')}", list(ref.vaccines), key="vaccines",
-                       format_func=lambda v: t.label("vaccine", v, ref.vaccines[v].label))
-        st.checkbox(t("history.vaccines_asked"), key="vaccines_asked")
-        st.radio(f"💊 {t('history.prophylaxis')}", ["yes", "no", "unknown"], key="prophylaxis", horizontal=True,
-                 format_func=lambda v: t(f"prophylaxis.{v}"))
-    with c2:
-        st.multiselect(f"🦟 {t('history.exposures')}", list(ref.exposures), key="exposures",
-                       format_func=lambda v: t.label("exposure", v, ref.exposures[v].label))
-        st.checkbox(t("history.exposures_asked"), key="exposures_asked")
+    # ---- 2. travel ------------------------------------------------------------------------
+    section("✈️", t("route.header"), "teal", "2", t("route.help"))
+    with st.container(border=True):
+        edited = st.data_editor(
+            st.session_state.route_df, num_rows="dynamic", hide_index=True, width="stretch",
+            key=f"route_editor_{st.session_state.route_version}",
+            column_config={
+                "country": st.column_config.SelectboxColumn(t("route.country"), options=[n for _, n in COUNTRIES],
+                                                            required=True, width="medium"),
+                "place": st.column_config.TextColumn(t("route.place"), width="medium"),
+                "kind": st.column_config.SelectboxColumn(t("route.kind"), options=["stay", "transit"],
+                                                         default="stay", format_func=lambda v: t(f"route.{v}")),
+                "arrived": st.column_config.DateColumn(t("route.arrived"), format="DD/MM/YYYY"),
+                "left": st.column_config.DateColumn(t("route.left"), format="DD/MM/YYYY"),
+                "left_airport": st.column_config.SelectboxColumn(
+                    t("route.left_airport"), options=["", "yes", "no"],
+                    format_func=lambda v: {"yes": t("yesno.yes"), "no": t("yesno.no")}.get(v or "", "—")),
+            },
+        )
+        st.checkbox(t("route.transits_asked"), key="transits_asked")
+
+    # ---- 3. prevention and exposures ----------------------------------------------------------
+    section("🛡️", t("history.header"), "green", "3")
+    with st.container(border=True):
+        c1, c2 = st.columns(2)
+        with c1:
+            st.multiselect(f"💉 {t('history.vaccines')}", list(ref.vaccines), key="vaccines",
+                           format_func=lambda v: t.label("vaccine", v, ref.vaccines[v].label))
+            st.checkbox(t("history.vaccines_asked"), key="vaccines_asked")
+            st.radio(f"💊 {t('history.prophylaxis')}", ["yes", "no", "unknown"], key="prophylaxis",
+                     horizontal=True, format_func=lambda v: t(f"prophylaxis.{v}"))
+        with c2:
+            st.multiselect(f"🦟 {t('history.exposures')}", list(ref.exposures), key="exposures",
+                           format_func=lambda v: t.label("exposure", v, ref.exposures[v].label))
+            st.checkbox(t("history.exposures_asked"), key="exposures_asked")
 
 # ---- run the engine (in memory only; nothing is stored or logged) ------------------------------------
 route = route_from_table(edited)
@@ -442,50 +446,63 @@ patient = Patient(
 )
 assessment = assess(patient, alerts, ref, margin_days=margin, country_name=gaz.country_name)
 fus = follow_ups(patient, assessment, ref, country_name=gaz.country_name)
-
-# ---- 4. ask the patient -------------------------------------------------------------------------
-section("4", t("assess.followups"), t("assess.followups_hint"))
-missing = [s.place for s in route if s.place and not s.place_found]
-items = "".join(
-    f"<li><span class='tt-pill {f.priority}'>{esc(t('priority.' + f.priority))}</span>{esc(t.followup(f))}</li>"
-    for f in fus)
-st.markdown(f"<div class='tt-ask'><ul>{items}</ul></div>", unsafe_allow_html=True)
-if missing:
-    st.caption("📍 " + t("route.not_found", places=", ".join(missing)))
-
-# ---- 5. results -------------------------------------------------------------------------------------
-section("5", t("assess.header"), t("assess.header_hint"))
 high, low, nf = (assessment.by_level(lv) for lv in (Level.HIGH, Level.LOW, Level.NOT_FLAGGED))
-if not route:
-    st.info(f"👆 {t('assess.empty')}")
-else:
-    st.markdown(
-        "<div class='tt-tiles'>"
-        f"<div class='tt-tile high'><div class='n'>{len(high)}</div><div class='l'>{esc(t('tile.high'))}</div></div>"
-        f"<div class='tt-tile low'><div class='n'>{len(low)}</div><div class='l'>{esc(t('tile.low'))}</div></div>"
-        f"<div class='tt-tile nf'><div class='n'>{len(nf)}</div><div class='l'>{esc(t('tile.nf'))}</div></div>"
-        "</div>", unsafe_allow_html=True)
-    flags = [d for d in high if d.disease.red_flag]
-    if flags:
-        st.markdown(
-            f"<div class='tt-redflags'><b>🚨 {esc(t('assess.red_flags'))}</b><ul>"
-            + "".join(f"<li><b>{esc(d.disease.name)}</b>: {esc(d.disease.red_flag)}</li>" for d in flags)
-            + "</ul></div>", unsafe_allow_html=True)
 
-    if high:
-        st.markdown(f"### 🔴 {t('assess.high')}")
-        for d in high:
-            render_disease(d, t)
+with right:
+    # ---- 4. ask the patient -------------------------------------------------------------------
+    section("💬", t("assess.followups"), "amber", "4", t("assess.followups_hint"))
+    items = "".join(
+        f"<li><span class='tt-pill {f.priority}'>{esc(t('priority.' + f.priority))}</span>"
+        f"<span>{esc(t.followup(f))}</span></li>" for f in fus)
+    st.markdown(f"<div class='tt-ask'><ul>{items}</ul></div>", unsafe_allow_html=True)
+    missing = [s.place for s in route if s.place and not s.place_found]
+    if missing:
+        st.caption("📍 " + t("route.not_found", places=", ".join(missing)))
+
+    # ---- summary ----------------------------------------------------------------------------------
+    section("📊", t("assess.summary_title"), "coral", "", t("assess.header_hint"))
+    if not route:
+        st.info(f"👈 {t('assess.empty')}")
     else:
-        st.success(f"✅ {t('assess.none_high')}")
-    if low:
-        st.markdown(f"### 🟠 {t('assess.low')}")
-        for d in low:
+        st.markdown(
+            "<div class='tt-tiles'>"
+            f"<div class='tt-tile high'><div class='n'>{len(high)}</div><div class='l'>{esc(t('tile.high'))}</div></div>"
+            f"<div class='tt-tile low'><div class='n'>{len(low)}</div><div class='l'>{esc(t('tile.low'))}</div></div>"
+            f"<div class='tt-tile nf'><div class='n'>{len(nf)}</div><div class='l'>{esc(t('tile.nf'))}</div></div>"
+            "</div>", unsafe_allow_html=True)
+        flags = [d for d in high if d.disease.red_flag]
+        if flags:
+            st.markdown(
+                f"<div class='tt-redflags'><b>🚨 {esc(t('assess.red_flags'))}</b><ul>"
+                + "".join(f"<li><b>{esc(d.disease.name)}</b>: {esc(d.disease.red_flag)}</li>" for d in flags)
+                + "</ul></div>", unsafe_allow_html=True)
+        if not high:
+            st.success(f"✅ {t('assess.none_high')}")
+        st.info(f"💡 {t('assess.unrelated')}")
+
+# ---- 5. results: one card per disease, two per row on wide screens ----------------------------------
+if route and (high or low):
+    section("🩺", t("assess.header"), "coral", "5")
+
+
+def card_grid(items: list[DiseaseAssessment]) -> None:
+    cols = st.columns(2, gap="medium")
+    for i, d in enumerate(items):
+        with cols[i % 2]:
             render_disease(d, t)
-    st.info(f"💡 {t('assess.unrelated')}")
+
+
+if route and high:
+    st.markdown(f"<div class='tt-group' style='color:#b52f2f'>🔴 {esc(t('assess.high'))}</div>",
+                unsafe_allow_html=True)
+    card_grid(high)
+if route and low:
+    st.markdown(f"<div class='tt-group' style='color:#a86600'>🟠 {esc(t('assess.low'))}</div>",
+                unsafe_allow_html=True)
+    card_grid(low)
 
 # ---- 6. map ------------------------------------------------------------------------------------------
-section("6", t("map.header"), t("map.hint"))
+section("🗺️", t("map.header"), "purple", "6", t("map.hint"))
 from streamlit_folium import st_folium  # noqa: E402
 
 c1, c2 = st.columns(2)

@@ -183,5 +183,6 @@
   "basis.country_text": "country found in the text",
   "basis.region_text": "region found in the text (approximate area)",
   "basis.city_text": "city found in the text",
-  "basis.none": "not placed"
+  "basis.none": "not placed",
+  "assess.summary_title": "At a glance"
 }
