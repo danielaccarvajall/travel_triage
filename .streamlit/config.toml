@@ -6,6 +6,8 @@ gatherUsageStats = false
 
 [server]
 headless = true
+# Serves ./static (bundled fonts and header artwork) at app/static/.
+enableStaticServing = true
 
 [logger]
 # Only warnings and errors; the app never logs what the clinician types.
@@ -17,6 +19,34 @@ primaryColor = "#1d5fa8"
 backgroundColor = "#eef2f7"
 secondaryBackgroundColor = "#eceff3"
 textColor = "#1d2733"
-baseFontSize = 18
+baseFontSize = 19
 baseRadius = "10px"
 showWidgetBorder = true
+# Public Sans: a free (SIL Open Font Licence), highly legible typeface made for
+# public-sector websites. Bundled in static/fonts so no font CDN is needed.
+font = "Public Sans"
+headingFont = "Public Sans"
+
+[[theme.fontFaces]]
+family = "Public Sans"
+url = "app/static/fonts/public-sans-latin-400-normal.woff2"
+weight = 400
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Public Sans"
+url = "app/static/fonts/public-sans-latin-600-normal.woff2"
+weight = 600
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Public Sans"
+url = "app/static/fonts/public-sans-latin-700-normal.woff2"
+weight = 700
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Public Sans"
+url = "app/static/fonts/public-sans-latin-800-normal.woff2"
+weight = 800
+style = "normal"

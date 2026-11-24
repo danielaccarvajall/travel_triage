@@ -2,9 +2,11 @@
 
 Run locally:   streamlit run streamlit_app.py
 
-One page, top to bottom, in the order of a consultation: patient, travel,
-prevention and exposures, the questions still to ask, then the results and
-the map. This file only draws the interface. The logic lives in src/travel_triage/
+One page, top to bottom, in the order of a consultation: the clinician fills
+in patient, travel, prevention and exposures, then presses "Assess risk".
+Required fields are checked first (src/travel_triage/validation.py); only a
+complete form is assessed, and then the questions still to ask, the results
+and the map appear below. This file only draws the interface. The logic lives in src/travel_triage/
 (risk engine, follow-up prompts, map) and is tested without Streamlit.
 
 Privacy: everything typed here lives in the Streamlit session (server
@@ -36,11 +38,20 @@ from travel_triage.reference import default_reference  # noqa: E402
 from travel_triage.rules import (  # noqa: E402
     AUTHORITY_RANK, Assessment, DiseaseAssessment, Level, alert_window, assess,
 )
+from travel_triage.validation import form_problems  # noqa: E402
 
-st.set_page_config(page_title="Travel Triage", page_icon="🧭", layout="wide")
+st.set_page_config(page_title="Travel Triage", page_icon=":material/travel_explore:", layout="wide")
 
 KIND_ICON = {"for": "▲", "against": "▼", "info": "•"}
-CSS = (Path(__file__).parent / "assets" / "style.css").read_text(encoding="utf-8")
+ASSETS = Path(__file__).parent / "assets"
+CSS = (ASSETS / "style.css").read_text(encoding="utf-8")
+# Line icons from Tabler Icons (MIT licence, assets/icons/LICENSE-tabler.txt), inlined as SVG.
+ICONS = {p.stem: p.read_text(encoding="utf-8") for p in (ASSETS / "icons").glob("*.svg")}
+
+
+def icon(name: str) -> str:
+    return f"<span class='tt-i'>{ICONS.get(name, '')}</span>"
+
 # --------------------------------------------------------------------------
 # cached data (shared by all sessions; contains no patient data)
 # --------------------------------------------------------------------------
@@ -93,9 +104,9 @@ def empty_route() -> pd.DataFrame:
     return df
 
 
-DEFAULTS = dict(age=None, sex="unknown", pregnant=None, history="", symptoms=[], other_symptoms="",
+DEFAULTS = dict(age=None, sex=None, pregnant=None, history="", symptoms=[], other_symptoms="",
                 onset=None, transits_asked=False, vaccines=[], vaccines_asked=False,
-                prophylaxis="unknown", exposures=[], exposures_asked=False)
+                prophylaxis=None, exposures=[], exposures_asked=False)
 
 
 def init_state() -> None:
@@ -104,6 +115,8 @@ def init_state() -> None:
     st.session_state.setdefault("route_df", empty_route())
     st.session_state.setdefault("route_version", 0)
     st.session_state.setdefault("seen_on", date.today())
+    st.session_state.setdefault("submitted", None)      # the Patient last assessed
+    st.session_state.setdefault("problems", [])
 
 
 def load_patient_into_form(p: Patient) -> None:
@@ -120,6 +133,8 @@ def load_patient_into_form(p: Patient) -> None:
     } for s in p.route]
     st.session_state.route_df = pd.DataFrame(rows, columns=ROUTE_COLUMNS) if rows else empty_route()
     st.session_state.route_version += 1   # forces the table widget to reload
+    st.session_state.submitted = None
+    st.session_state.problems = []
 
 
 def on_load_demo(cases: dict) -> None:
@@ -130,7 +145,7 @@ def on_load_demo(cases: dict) -> None:
 
 def on_clear() -> None:
     load_patient_into_form(Patient())
-    st.session_state.demo_choice = None
+    st.session_state.update(sex=None, prophylaxis=None, demo_choice=None)
 
 
 def _as_date(v) -> date | None:
@@ -171,10 +186,10 @@ def esc(text) -> str:
     return html.escape(str(text))
 
 
-def section(icon: str, title: str, colour: str, num: str = "", hint: str = "") -> None:
+def section(icon_name: str, title: str, colour: str, num: str = "", hint: str = "") -> None:
     """A bold coloured band that opens each part of the page."""
     st.markdown(
-        f"<div class='tt-section {colour}'><span class='tt-ico'>{icon}</span><h2>{esc(title)}</h2>"
+        f"<div class='tt-section {colour}'><span class='tt-ico'>{ICONS.get(icon_name, '')}</span><h2>{esc(title)}</h2>"
         f"<span class='tt-num'>{esc(num)}</span></div>"
         + (f"<div class='tt-hint'>{esc(hint)}</div>" if hint else ""), unsafe_allow_html=True)
 
@@ -242,9 +257,9 @@ def render_disease(d: DiseaseAssessment, t) -> None:
     if d.must_not_miss:
         tags.append(t("tag.must_not_miss"))
     why = "".join(f"<li>{esc(x)}</li>" for x in card_summary(d, t))
-    flag = (f"<div class='tt-flag'>⚠️ {esc(dis.red_flag)}</div>"
+    flag = (f"<div class='tt-flag'>{icon('alert-triangle')}{esc(dis.red_flag)}</div>"
             if dis.red_flag and d.level != Level.NOT_FLAGGED else "")
-    tests = (f"<div class='tt-tests'>🧪 <b>{esc(t('assess.tests'))}:</b> {esc(dis.suggested_tests)}</div>"
+    tests = (f"<div class='tt-tests'>{icon('flask')}<b>{esc(t('assess.tests'))}:</b> {esc(dis.suggested_tests)}</div>"
              if d.level != Level.NOT_FLAGGED and dis.suggested_tests else "")
     st.markdown(
         f"<div class='tt-card {lvl}'><div class='tt-card-head'>"
@@ -257,7 +272,7 @@ def render_disease(d: DiseaseAssessment, t) -> None:
         shown = [f for f in d.findings if f.level == d.level] or d.findings
         lines = []
         for f in shown:
-            lines += ["", f"**📍 {t('assess.at_stop', stop=f.stop_label)}**", ""]
+            lines += ["", f"**{t('assess.at_stop', stop=f.stop_label)}**", ""]
             lines += [f"- {KIND_ICON[r.kind]} {t.reason(r)}" for r in f.reasons]
         if d.modifiers:
             lines.append("")
@@ -266,7 +281,7 @@ def render_disease(d: DiseaseAssessment, t) -> None:
 
         table = evidence_rows(d, t, advice=False)
         if table is not None:
-            st.markdown(f"**📰 {t('assess.evidence')}**")
+            st.markdown(f"**{t('assess.evidence')}**")
             st.dataframe(table.head(8), hide_index=True,
                          column_config={t("evidence.link"): st.column_config.LinkColumn(display_text="open ↗")})
             notes = [t("evidence.level_note")]
@@ -277,7 +292,7 @@ def render_disease(d: DiseaseAssessment, t) -> None:
             st.caption(" · ".join(notes))
         advice = evidence_rows(d, t, advice=True)
         if advice is not None:
-            st.markdown(f"**🧳 {t('assess.advice')}**")
+            st.markdown(f"**{t('assess.advice')}**")
             st.caption(t("assess.advice_note"))
             st.dataframe(advice[[t("evidence.source"), t("evidence.published"), t("evidence.place"),
                                  t("evidence.link")]].head(5), hide_index=True,
@@ -291,12 +306,12 @@ def render_disease(d: DiseaseAssessment, t) -> None:
         with c2:
             qs = dis.followup_list()
             if qs:
-                st.markdown(f"**❓ {t('assess.questions')}**\n\n" + "\n".join(f"- {q}" for q in qs))
+                st.markdown(f"**{t('assess.questions')}**\n\n" + "\n".join(f"- {q}" for q in qs))
             links = " · ".join(f"[{name}]({url})" for name, url in (("CDC", dis.source_cdc), ("WHO", dis.source_who)) if url)
             if links:
                 st.caption(f"{t('assess.references')}: {links}")
         if dis.provisional:
-            st.caption("ℹ️ " + t("assess.provisional", notes=dis.verification_notes))
+            st.caption(t("assess.provisional", notes=dis.verification_notes))
 
 
 def _n(x: float) -> str:
@@ -335,10 +350,10 @@ st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
 with st.sidebar:
     langs = available_languages()
-    lang = st.selectbox("🌐 Language / Idioma", list(langs), format_func=lambda c: langs[c], key="lang")
+    lang = st.selectbox("Language / Idioma", list(langs), format_func=lambda c: langs[c], key="lang")
     t = make_translator(lang)
 
-    st.subheader(f"🧪 {t('sidebar.demo')}")
+    st.subheader(t("sidebar.demo"))
     st.selectbox(t("sidebar.demo"), [None, *demo_cases], key="demo_choice", label_visibility="collapsed",
                  format_func=lambda k: t("sidebar.demo_none") if k is None else demo_cases[k]["title"])
     if st.session_state.demo_choice:
@@ -348,122 +363,171 @@ with st.sidebar:
               disabled=not st.session_state.demo_choice, width="stretch")
     b2.button(t("sidebar.clear"), on_click=on_clear, width="stretch")
 
-    st.subheader(f"⚙️ {t('sidebar.settings')}")
+    st.subheader(t("sidebar.settings"))
     margin = st.slider(t("sidebar.margin"), 0, 21, ref.settings["timing"]["incubation_margin_days"],
                        help=t("sidebar.margin_help"), key="margin")
 
-    st.subheader(f"🛰️ {t('sidebar.data')}")
+    st.subheader(t("sidebar.data"))
     st.caption(t("sidebar.schedule"))
-    for s in statuses:
-        flag = "🟢" if s.status == "ok" else "🔴"
-        extra = f" · {t('sidebar.error')}" if s.status != "ok" else ""
-        st.caption(f"{flag} **{s.label}**: {human_age(s.age_hours(), t)}{extra}")
+    st.markdown("".join(
+        f"<div class='tt-src'><span class='tt-dot {'ok' if s.status == 'ok' else 'bad'}'></span>"
+        f"<div><b>{esc(s.label)}</b><br>{esc(human_age(s.age_hours(), t))}"
+        f"{' · ' + esc(t('sidebar.error')) if s.status != 'ok' else ''}</div></div>" for s in statuses),
+        unsafe_allow_html=True)
     st.caption(t("sidebar.alerts_count", n=len(alerts)))
 
 # ---- header ---------------------------------------------------------------------------
+# Background art: static/img/world.svg, drawn from Natural Earth (public domain)
+# by scripts/build_banner_art.py.
 st.markdown(
-    f"<div class='tt-banner'><h1>Travel <span>Triage</span></h1>"
+    "<div class='tt-banner'><div class='tt-banner-art'></div><div class='tt-banner-text'>"
+    f"<div class='tt-kicker'>{esc(t('app.kicker'))}</div>"
+    f"<h1>Travel <span>Triage</span></h1>"
     f"<div class='tt-sub'>{esc(t('app.tagline'))}</div>"
-    f"<div class='tt-chips'><span class='tt-chip'>🛰️ {esc(t('chip.sources'))}</span>"
-    f"<span class='tt-chip'>🔒 {esc(t('chip.privacy'))}</span>"
-    f"<span class='tt-chip'>🔎 {esc(t('chip.explainable'))}</span></div></div>"
+    f"<div class='tt-chips'><span class='tt-chip'>{icon('world')}{esc(t('chip.sources'))}</span>"
+    f"<span class='tt-chip'>{icon('lock')}{esc(t('chip.privacy'))}</span>"
+    f"<span class='tt-chip'>{icon('search')}{esc(t('chip.explainable'))}</span></div></div></div>"
     "<div class='tt-stripe'><span style='background:#1d5fa8'></span><span style='background:#0e8a8c'></span>"
     "<span style='background:#2e8b57'></span><span style='background:#e8a317'></span>"
     "<span style='background:#d64545'></span><span style='background:#6a3fa0'></span></div>"
     f"<div class='tt-disclaimer'>{md_inline(t('app.disclaimer'))}</div>",
     unsafe_allow_html=True)
 
-# Wide screens: the form on the left, what to ask and the summary on the right.
-# Narrow screens: Streamlit stacks the two columns.
-left, right = st.columns([1.35, 1], gap="large")
+
+def req(label: str) -> str:
+    """Label of a required field."""
+    return f"{label} *"
+
+
+# Wide screens: the form on the left, guidance on the right. Narrow screens stack them.
+left, right = st.columns([1.5, 1], gap="large")
 
 with left:
-    # ---- 1. patient ----------------------------------------------------------------------
-    section("🧑‍⚕️", t("patient.header"), "blue", "1", t("app.privacy_short"))
-    with st.container(border=True):
-        c1, c2, c3 = st.columns([1, 1, 1.3])
-        c1.number_input(t("patient.age"), min_value=0, max_value=120, step=1, key="age")
-        c2.selectbox(t("patient.sex"), ["female", "male", "unknown"], key="sex",
-                     format_func=lambda v: t(f"sex.{v}"))
-        if st.session_state.sex == "female":
+    # The form: nothing is assessed until "Assess risk" is pressed.
+    with st.form("intake", border=False, enter_to_submit=False):
+        # ---- 1. patient ----------------------------------------------------------------------
+        section("user", t("patient.header"), "blue", "1", t("app.privacy_short"))
+        with st.container(border=True):
+            c1, c2, c3 = st.columns([1, 1, 1.4])
+            c1.number_input(req(t("patient.age")), min_value=0, max_value=120, step=1, key="age")
+            c2.selectbox(req(t("patient.sex")), ["female", "male", "unknown"], key="sex",
+                         placeholder=t("form.choose"), format_func=lambda v: t(f"sex.{v}"))
             c3.radio(t("patient.pregnant"), [None, True, False], key="pregnant", horizontal=True,
+                     help=t("patient.pregnant_help"),
                      format_func=lambda v: t({None: "yesno.unknown", True: "yesno.yes", False: "yesno.no"}[v]))
-        c1, c2 = st.columns([2, 1])
-        c1.multiselect(t("patient.symptoms"), list(ref.symptoms), key="symptoms",
-                       format_func=lambda s: t.label("symptom", s, ref.symptoms[s].label))
-        c2.date_input(t("patient.onset"), key="onset", value=None, max_value=date.today(), format="DD/MM/YYYY")
-        c1, c2 = st.columns(2)
-        c1.text_area(t("patient.history"), key="history", help=t("patient.history_help"), height=90)
-        c2.text_area(t("patient.other_symptoms"), key="other_symptoms", height=90)
+            c1, c2 = st.columns([2, 1])
+            c1.multiselect(req(t("patient.symptoms")), list(ref.symptoms), key="symptoms",
+                           placeholder=t("form.choose"),
+                           format_func=lambda s: t.label("symptom", s, ref.symptoms[s].label))
+            c2.date_input(req(t("patient.onset")), key="onset", value=None, max_value=date.today(),
+                          format="DD/MM/YYYY")
+            c1, c2 = st.columns(2)
+            c1.text_area(t("patient.history"), key="history", help=t("patient.history_help"), height=100)
+            c2.text_area(t("patient.other_symptoms"), key="other_symptoms", height=100)
 
-    # ---- 2. travel ------------------------------------------------------------------------
-    section("✈️", t("route.header"), "teal", "2", t("route.help"))
-    with st.container(border=True):
-        edited = st.data_editor(
-            st.session_state.route_df, num_rows="dynamic", hide_index=True, width="stretch",
-            key=f"route_editor_{st.session_state.route_version}",
-            column_config={
-                "country": st.column_config.SelectboxColumn(t("route.country"), options=[n for _, n in COUNTRIES],
-                                                            required=True, width="medium"),
-                "place": st.column_config.TextColumn(t("route.place"), width="medium"),
-                "kind": st.column_config.SelectboxColumn(t("route.kind"), options=["stay", "transit"],
-                                                         default="stay", format_func=lambda v: t(f"route.{v}")),
-                "arrived": st.column_config.DateColumn(t("route.arrived"), format="DD/MM/YYYY"),
-                "left": st.column_config.DateColumn(t("route.left"), format="DD/MM/YYYY"),
-                "left_airport": st.column_config.SelectboxColumn(
-                    t("route.left_airport"), options=["", "yes", "no"],
-                    format_func=lambda v: {"yes": t("yesno.yes"), "no": t("yesno.no")}.get(v or "", "—")),
-            },
-        )
-        st.checkbox(t("route.transits_asked"), key="transits_asked")
+        # ---- 2. travel ------------------------------------------------------------------------
+        section("plane", t("route.header"), "teal", "2", t("route.help"))
+        with st.container(border=True):
+            edited = st.data_editor(
+                st.session_state.route_df, num_rows="dynamic", hide_index=True, width="stretch",
+                key=f"route_editor_{st.session_state.route_version}",
+                column_config={
+                    "country": st.column_config.SelectboxColumn(req(t("route.country")),
+                                                                options=[n for _, n in COUNTRIES], width="medium"),
+                    "place": st.column_config.TextColumn(t("route.place"), width="medium"),
+                    "kind": st.column_config.SelectboxColumn(t("route.kind"), options=["stay", "transit"],
+                                                             default="stay", format_func=lambda v: t(f"route.{v}")),
+                    "arrived": st.column_config.DateColumn(req(t("route.arrived")), format="DD/MM/YYYY"),
+                    "left": st.column_config.DateColumn(req(t("route.left")), format="DD/MM/YYYY"),
+                    "left_airport": st.column_config.SelectboxColumn(
+                        t("route.left_airport"), options=["", "yes", "no"],
+                        format_func=lambda v: {"yes": t("yesno.yes"), "no": t("yesno.no")}.get(v or "", "—")),
+                },
+            )
+            st.checkbox(req(t("route.transits_asked")), key="transits_asked")
 
-    # ---- 3. prevention and exposures ----------------------------------------------------------
-    section("🛡️", t("history.header"), "green", "3")
-    with st.container(border=True):
-        c1, c2 = st.columns(2)
-        with c1:
-            st.multiselect(f"💉 {t('history.vaccines')}", list(ref.vaccines), key="vaccines",
-                           format_func=lambda v: t.label("vaccine", v, ref.vaccines[v].label))
-            st.checkbox(t("history.vaccines_asked"), key="vaccines_asked")
-            st.radio(f"💊 {t('history.prophylaxis')}", ["yes", "no", "unknown"], key="prophylaxis",
-                     horizontal=True, format_func=lambda v: t(f"prophylaxis.{v}"))
-        with c2:
-            st.multiselect(f"🦟 {t('history.exposures')}", list(ref.exposures), key="exposures",
-                           format_func=lambda v: t.label("exposure", v, ref.exposures[v].label))
-            st.checkbox(t("history.exposures_asked"), key="exposures_asked")
+        # ---- 3. prevention and exposures ----------------------------------------------------------
+        section("shield-check", t("history.header"), "green", "3")
+        with st.container(border=True):
+            c1, c2 = st.columns(2)
+            with c1:
+                st.multiselect(t("history.vaccines"), list(ref.vaccines), key="vaccines",
+                               placeholder=t("form.choose_none_ok"),
+                               format_func=lambda v: t.label("vaccine", v, ref.vaccines[v].label))
+                st.checkbox(req(t("history.vaccines_asked")), key="vaccines_asked")
+                st.radio(req(t("history.prophylaxis")), ["yes", "no", "unknown"], key="prophylaxis",
+                         horizontal=True, index=None, format_func=lambda v: t(f"prophylaxis.{v}"))
+            with c2:
+                st.multiselect(t("history.exposures"), list(ref.exposures), key="exposures",
+                               placeholder=t("form.choose_none_ok"),
+                               format_func=lambda v: t.label("exposure", v, ref.exposures[v].label))
+                st.checkbox(req(t("history.exposures_asked")), key="exposures_asked")
 
-# ---- run the engine (in memory only; nothing is stored or logged) ------------------------------------
-route = route_from_table(edited)
-patient = Patient(
-    age=st.session_state.age, sex=st.session_state.sex,
-    pregnant=st.session_state.pregnant if st.session_state.sex == "female" else None,
-    medical_history=st.session_state.history, symptoms=list(st.session_state.symptoms),
-    other_symptoms=st.session_state.other_symptoms, onset=st.session_state.onset, route=route,
-    transits_asked=st.session_state.transits_asked, vaccines=list(st.session_state.vaccines),
-    vaccines_asked=st.session_state.vaccines_asked, malaria_prophylaxis=st.session_state.prophylaxis,
-    exposures=list(st.session_state.exposures), exposures_asked=st.session_state.exposures_asked,
-    seen_on=st.session_state.seen_on,
-)
-assessment = assess(patient, alerts, ref, margin_days=margin, country_name=gaz.country_name)
-fus = follow_ups(patient, assessment, ref, country_name=gaz.country_name)
-high, low, nf = (assessment.by_level(lv) for lv in (Level.HIGH, Level.LOW, Level.NOT_FLAGGED))
+        s1, s2 = st.columns([1, 2], vertical_alignment="center")
+        pressed = s1.form_submit_button(t("form.submit"), type="primary", width="stretch",
+                                        icon=":material/fact_check:", key="assess")
+        s2.caption(t("form.required_note"))
+
+# ---- on submit: check required fields, then keep the patient in session memory only ---------------------
+if pressed:
+    route = route_from_table(edited)
+    no_country = sum(1 for _, r in edited.iterrows()
+                     if not NAME_TO_CODE.get(r.get("country") or "")
+                     and any(not pd.isna(r.get(c)) and r.get(c) not in ("", None)
+                             for c in ("place", "arrived", "left")))
+    sex = st.session_state.sex
+    patient = Patient(
+        age=st.session_state.age, sex=sex or "unknown",
+        pregnant=st.session_state.pregnant if sex == "female" else None,
+        medical_history=st.session_state.history, symptoms=list(st.session_state.symptoms),
+        other_symptoms=st.session_state.other_symptoms, onset=st.session_state.onset, route=route,
+        transits_asked=st.session_state.transits_asked, vaccines=list(st.session_state.vaccines),
+        vaccines_asked=st.session_state.vaccines_asked,
+        malaria_prophylaxis=st.session_state.prophylaxis or "unknown",
+        exposures=list(st.session_state.exposures), exposures_asked=st.session_state.exposures_asked,
+        seen_on=st.session_state.seen_on,
+    )
+    problems = form_problems(patient, sex_chosen=sex is not None,
+                             prophylaxis_chosen=st.session_state.prophylaxis is not None,
+                             rows_without_country=no_country,
+                             stop_name=lambda s: s.place or CODE_TO_NAME.get(s.country_code, s.country_code))
+    st.session_state.problems = problems
+    st.session_state.submitted = None if problems else patient
+
+patient: Patient | None = st.session_state.submitted
+problems = st.session_state.problems
+
+if problems:
+    with left:
+        st.markdown(
+            f"<div class='tt-errors'><div class='tt-errors-head'>{icon('alert-triangle')}"
+            f"{esc(t('form.errors_title', n=len(problems)))}</div><ul>"
+            + "".join(f"<li>{esc(t('form.err.' + code, **params))}</li>" for code, params in problems)
+            + "</ul></div>", unsafe_allow_html=True)
 
 with right:
-    # ---- 4. ask the patient -------------------------------------------------------------------
-    section("💬", t("assess.followups"), "amber", "4", t("assess.followups_hint"))
-    items = "".join(
-        f"<li><span class='tt-pill {f.priority}'>{esc(t('priority.' + f.priority))}</span>"
-        f"<span>{esc(t.followup(f))}</span></li>" for f in fus)
-    st.markdown(f"<div class='tt-ask'><ul>{items}</ul></div>", unsafe_allow_html=True)
-    missing = [s.place for s in route if s.place and not s.place_found]
-    if missing:
-        st.caption("📍 " + t("route.not_found", places=", ".join(missing)))
+    if patient is None:
+        # ---- before assessment: how to use the page, and what to ask ----------------------------
+        section("clipboard-check", t("guide.title"), "amber", "")
+        steps = "".join(
+            f"<li><span class='tt-step'>{n}</span><div><b>{esc(t(f'guide.step{n}'))}</b>"
+            f"<br><span>{esc(t(f'guide.step{n}_text'))}</span></div></li>" for n in (1, 2, 3))
+        checks = "".join(f"<li>{icon('circle-check')}<span>{esc(t(f'guide.ask{n}'))}</span></li>"
+                         for n in (1, 2, 3, 4, 5))
+        st.markdown(
+            f"<div class='tt-guide'><ol class='tt-steps'>{steps}</ol>"
+            f"<div class='tt-guide-sub'>{esc(t('guide.ask_title'))}</div><ul class='tt-checks'>{checks}</ul></div>",
+            unsafe_allow_html=True)
 
-    # ---- summary ----------------------------------------------------------------------------------
-    section("📊", t("assess.summary_title"), "coral", "", t("assess.header_hint"))
-    if not route:
-        st.info(f"👈 {t('assess.empty')}")
-    else:
+if patient is not None:
+    # ---- run the engine (in memory only; nothing is stored or logged) --------------------------------
+    assessment = assess(patient, alerts, ref, margin_days=margin, country_name=gaz.country_name)
+    fus = follow_ups(patient, assessment, ref, country_name=gaz.country_name)
+    high, low, nf = (assessment.by_level(lv) for lv in (Level.HIGH, Level.LOW, Level.NOT_FLAGGED))
+
+    with right:
+        # ---- 4. at a glance -----------------------------------------------------------------------
+        section("chart-bar", t("assess.summary_title"), "coral", "4", t("assess.header_hint"))
         st.markdown(
             "<div class='tt-tiles'>"
             f"<div class='tt-tile high'><div class='n'>{len(high)}</div><div class='l'>{esc(t('tile.high'))}</div></div>"
@@ -473,65 +537,74 @@ with right:
         flags = [d for d in high if d.disease.red_flag]
         if flags:
             st.markdown(
-                f"<div class='tt-redflags'><b>🚨 {esc(t('assess.red_flags'))}</b><ul>"
+                f"<div class='tt-redflags'><div class='tt-errors-head'>{icon('alert-triangle')}"
+                f"{esc(t('assess.red_flags'))}</div><ul>"
                 + "".join(f"<li><b>{esc(d.disease.name)}</b>: {esc(d.disease.red_flag)}</li>" for d in flags)
                 + "</ul></div>", unsafe_allow_html=True)
         if not high:
-            st.success(f"✅ {t('assess.none_high')}")
-        st.info(f"💡 {t('assess.unrelated')}")
+            st.success(t("assess.none_high"), icon=":material/check_circle:")
 
-# ---- 5. results: one card per disease, two per row on wide screens ----------------------------------
-if route and (high or low):
-    section("🩺", t("assess.header"), "coral", "5")
+        # ---- 5. ask the patient -------------------------------------------------------------------
+        section("message-question", t("assess.followups"), "amber", "5", t("assess.followups_hint"))
+        items = "".join(
+            f"<li><span class='tt-pill {f.priority}'>{esc(t('priority.' + f.priority))}</span>"
+            f"<span>{esc(t.followup(f))}</span></li>" for f in fus)
+        st.markdown(f"<div class='tt-ask'><ul>{items}</ul></div>", unsafe_allow_html=True)
+        missing = [s.place for s in patient.route if s.place and not s.place_found]
+        if missing:
+            st.caption(t("route.not_found", places=", ".join(missing)))
+        st.info(t("assess.unrelated"), icon=":material/info:")
 
+    # ---- 6. results: one card per disease, two per row on wide screens ------------------------------
+    section("stethoscope", t("assess.header"), "coral", "6")
 
-def card_grid(items: list[DiseaseAssessment]) -> None:
-    cols = st.columns(2, gap="medium")
-    for i, d in enumerate(items):
-        with cols[i % 2]:
-            render_disease(d, t)
+    def card_grid(items: list[DiseaseAssessment]) -> None:
+        cols = st.columns(2, gap="medium")
+        for i, d in enumerate(items):
+            with cols[i % 2]:
+                render_disease(d, t)
 
+    if high:
+        st.markdown(f"<div class='tt-group high'>{esc(t('assess.high'))}</div>", unsafe_allow_html=True)
+        card_grid(high)
+    if low:
+        st.markdown(f"<div class='tt-group low'>{esc(t('assess.low'))}</div>", unsafe_allow_html=True)
+        card_grid(low)
+    if not (high or low):
+        st.markdown(f"<div class='tt-group'>{esc(t('assess.none_flagged'))}</div>", unsafe_allow_html=True)
 
-if route and high:
-    st.markdown(f"<div class='tt-group' style='color:#b52f2f'>🔴 {esc(t('assess.high'))}</div>",
-                unsafe_allow_html=True)
-    card_grid(high)
-if route and low:
-    st.markdown(f"<div class='tt-group' style='color:#a86600'>🟠 {esc(t('assess.low'))}</div>",
-                unsafe_allow_html=True)
-    card_grid(low)
+    # ---- 7. map --------------------------------------------------------------------------------------
+    section("map-2", t("map.header"), "purple", "7", t("map.hint"))
+    from streamlit_folium import st_folium  # noqa: E402
 
-# ---- 6. map ------------------------------------------------------------------------------------------
-section("🗺️", t("map.header"), "purple", "6", t("map.hint"))
-from streamlit_folium import st_folium  # noqa: E402
+    c1, c2 = st.columns(2)
+    show_all = c1.toggle(t("map.show_all"), value=False)
+    tiles = c2.toggle(t("map.tiles"), value=True, help=t("map.tiles_help"))
+    fmap = build_map(patient, assessment, alerts, ref, t, country_name=gaz.country_name,
+                     show_all=show_all, tiles=tiles)
+    st_folium(fmap, height=580, use_container_width=True, returned_objects=[], key="map")
+    st.caption(t("map.legend"))
 
-c1, c2 = st.columns(2)
-show_all = c1.toggle(t("map.show_all"), value=not route)
-tiles = c2.toggle(t("map.tiles"), value=True, help=t("map.tiles_help"))
-fmap = build_map(patient, assessment, alerts, ref, t, country_name=gaz.country_name,
-                 show_all=show_all, tiles=tiles)
-st_folium(fmap, height=560, use_container_width=True, returned_objects=[], key="map")
-st.caption(t("map.legend"))
+    # ---- more: not flagged, download ------------------------------------------------------------------
+    if nf:
+        with st.expander(f"{t('assess.not_flagged')} ({len(nf)})", icon=":material/visibility_off:"):
+            st.caption(t("assess.not_flagged_help"))
+            for d in nf:
+                render_disease(d, t)
+    st.download_button(t("assess.download"), text_summary(patient, assessment, fus, t),
+                       file_name="travel_triage_summary.txt", mime="text/plain", help=t("assess.download_note"),
+                       icon=":material/download:")
 
-# ---- more: not flagged, download, sources, method ----------------------------------------------------------
-if route and nf:
-    with st.expander(f"⚪ {t('assess.not_flagged')} ({len(nf)})"):
-        st.caption(t("assess.not_flagged_help"))
-        for d in nf:
-            render_disease(d, t)
-if route:
-    st.download_button(f"⬇️ {t('assess.download')}", text_summary(patient, assessment, fus, t),
-                       file_name="travel_triage_summary.txt", mime="text/plain", help=t("assess.download_note"))
-with st.expander(f"🛰️ {t('map.sources')}"):
+with st.expander(t("map.sources"), icon=":material/satellite_alt:"):
     st.caption(t("sidebar.schedule"))
     st.dataframe(pd.DataFrame([{
         t("map.source"): s.label,
         t("map.last_update"): s.last_success.strftime("%Y-%m-%d %H:%M") if s.last_success else "—",
         t("map.status"): s.status or "—",
     } for s in statuses]), hide_index=True)
-with st.expander(f"📘 {t('tab.method')}"):
+with st.expander(t("tab.method"), icon=":material/menu_book:"):
     lead, validity = ref.alert_window_days("who_don")
     st.markdown(t("method.body", lead=lead, validity=validity, cdc=ref.alert_window_days("cdc_notices")[1],
                   margin=margin))
-st.markdown(f"<div class='tt-muted' style='margin-top:1.5rem'>{md_inline(t('app.privacy'))}</div>",
-            unsafe_allow_html=True)
+st.markdown(f"<div class='tt-muted' style='margin-top:1.5rem'>{md_inline(t('app.privacy'))}</div>"
+            f"<div class='tt-muted'>{esc(t('app.credits'))}</div>", unsafe_allow_html=True)
