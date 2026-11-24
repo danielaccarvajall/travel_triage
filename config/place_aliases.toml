@@ -1,0 +1,89 @@
+# Names travellers use that are not GeoNames towns: parks, sites, islands and
+# common short forms. Checked when a typed place is not found as a town or region.
+#
+#   same_as = "Town"         look up this name in the same country instead
+#   lat, lon, elevation_m    or place it directly (approximate centre of the site)
+#
+# Coordinates and elevations are approximate (centre of the park or site).
+
+[aliases.BR]
+"Rio" = { same_as = "Rio de Janeiro" }
+"Iguacu Falls" = { same_as = "Foz do Iguaçu" }
+"Iguazu Falls" = { same_as = "Foz do Iguaçu" }
+"Amazon" = { same_as = "Manaus" }
+
+[aliases.CO]
+"Cartagena de Indias" = { same_as = "Cartagena" }
+"Tayrona" = { lat = 11.31, lon = -74.03, elevation_m = 50 }
+"Ciudad Perdida" = { lat = 11.04, lon = -73.93, elevation_m = 1100 }
+
+[aliases.MX]
+"Oaxaca de Juarez" = { same_as = "Oaxaca" }
+"Riviera Maya" = { same_as = "Playa del Carmen" }
+
+[aliases.PE]
+"Machu Picchu" = { lat = -13.16, lon = -72.55, elevation_m = 2430 }
+"Aguas Calientes" = { same_as = "Machupicchu" }
+"Inca Trail" = { lat = -13.22, lon = -72.49, elevation_m = 3000 }
+"Sacred Valley" = { same_as = "Urubamba" }
+
+[aliases.EC]
+"Galapagos" = { lat = -0.74, lon = -90.31, elevation_m = 10 }
+"Galapagos Islands" = { lat = -0.74, lon = -90.31, elevation_m = 10 }
+
+[aliases.KE]
+"Masai Mara" = { lat = -1.49, lon = 35.14, elevation_m = 1600 }
+"Maasai Mara" = { lat = -1.49, lon = 35.14, elevation_m = 1600 }
+"Amboseli" = { lat = -2.65, lon = 37.26, elevation_m = 1150 }
+
+[aliases.TZ]
+"Serengeti" = { lat = -2.33, lon = 34.83, elevation_m = 1500 }
+"Ngorongoro" = { lat = -3.20, lon = 35.50, elevation_m = 2200 }
+"Kilimanjaro" = { same_as = "Moshi" }
+
+[aliases.UG]
+"Bwindi" = { lat = -1.05, lon = 29.62, elevation_m = 2000 }
+
+[aliases.ZA]
+"Kruger" = { lat = -23.99, lon = 31.55, elevation_m = 300 }
+"Kruger National Park" = { lat = -23.99, lon = 31.55, elevation_m = 300 }
+
+[aliases.ZW]
+"Victoria Falls" = { lat = -17.93, lon = 25.84, elevation_m = 900 }
+
+[aliases.BW]
+"Okavango Delta" = { lat = -19.30, lon = 22.90, elevation_m = 950 }
+"Okavango" = { lat = -19.30, lon = 22.90, elevation_m = 950 }
+
+[aliases.MW]
+"Cape Maclear" = { lat = -14.03, lon = 34.84, elevation_m = 480 }
+"Lake Malawi" = { lat = -14.03, lon = 34.84, elevation_m = 480 }
+
+[aliases.NP]
+"Lukla" = { lat = 27.69, lon = 86.73, elevation_m = 2860 }
+"Everest Base Camp" = { lat = 28.00, lon = 86.85, elevation_m = 5360 }
+"Chitwan" = { lat = 27.53, lon = 84.35, elevation_m = 150 }
+
+[aliases.TH]
+"Koh Phangan" = { same_as = "Ko Pha Ngan" }
+"Koh Samui" = { same_as = "Ko Samui" }
+"Koh Tao" = { lat = 10.09, lon = 99.84, elevation_m = 10 }
+"Phi Phi" = { lat = 7.74, lon = 98.77, elevation_m = 5 }
+
+[aliases.PH]
+"Palawan" = { same_as = "Puerto Princesa" }
+"El Nido" = { lat = 11.18, lon = 119.39, elevation_m = 10 }
+
+[aliases.KH]
+"Angkor Wat" = { same_as = "Siem Reap" }
+"Angkor" = { same_as = "Siem Reap" }
+
+[aliases.VN]
+"Ha Long Bay" = { same_as = "Ha Long" }
+"Halong Bay" = { same_as = "Ha Long" }
+"Saigon" = { same_as = "Ho Chi Minh City" }
+
+[aliases.ID]
+"Bali" = { same_as = "Denpasar" }
+"Lombok" = { same_as = "Mataram" }
+"Komodo" = { lat = -8.55, lon = 119.49, elevation_m = 50 }
