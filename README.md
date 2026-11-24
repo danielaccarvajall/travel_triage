@@ -36,7 +36,7 @@ Travel Triage helps a doctor seeing an unwell returning traveller to ask the rig
 - **Private by design.** No patient data is stored, logged or sent anywhere, and no AI language model is used.
 - **A note for the patient record.** It contains the route, flags with their reasons, suggested tests and dated sources. You can copy it as text or download it as a PDF; it is built in memory and never saved.
 - **A worldwide outbreak map.** It shows every report in the database without a patient, and can be filtered by disease, publisher, status and period.
-- **A guided demo** for presentations. In five steps, it shows a missed stopover in Cairo, a potential exposure to falciparum malaria marked *act today*, the route on the map and the note for the record.
+- **A guided demo** for a three-minute presentation. In seven steps it walks down the page like a clinician: the patient, the route with its Cairo stopover, prevention and exposures, Assess risk, a potential exposure to falciparum malaria marked *act today*, the route on the map and the note for the record.
 - **English and Spanish** interface.
 - **Free to run.** The whole system uses free data sources, open-source software and free hosting.
 

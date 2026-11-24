@@ -805,7 +805,7 @@ with left:
     # The form: nothing is assessed until "Assess risk" is pressed.
     with st.form("intake", border=False, enter_to_submit=False):
         # ---- 1. patient ----------------------------------------------------------------------
-        section("user", t("patient.header"), "blue", "1", t("app.privacy_short"))
+        section("user", t("patient.header"), "blue", "1", t("app.privacy_short"), anchor="tt-patient")
         with st.container(border=True):
             c1, c2, c3 = st.columns([1, 1, 1.4])
             c1.number_input(req(t("patient.age")), min_value=0, max_value=120, step=1, key="age")
@@ -873,7 +873,7 @@ with left:
             st.checkbox(req(t("route.transits_asked")), key="transits_asked")
 
         # ---- 3. prevention and exposures ----------------------------------------------------------
-        section("shield-check", t("history.header"), "green", "3")
+        section("shield-check", t("history.header"), "green", "3", anchor="tt-prevention")
         with st.container(border=True):
             c1, c2 = st.columns(2)
             with c1:
@@ -904,6 +904,7 @@ with left:
                 st.checkbox(req(t("history.exposures_asked")), key="exposures_asked")
 
         # The note sits above a full-width button, so the label never gets cut off on narrow screens.
+        st.markdown("<div id='tt-assess'></div>", unsafe_allow_html=True)
         st.caption(t("form.required_note"))
         pressed = st.form_submit_button(
             t("form.submit"), type="primary", width="stretch", icon=":material/fact_check:", key="assess"

@@ -72,14 +72,14 @@ def test_app_in_spanish():
 
 def test_guided_demo_walks_through_the_story():
     at = _app()
-    at.sidebar.button[0].click().run()  # "Start guided demo"
+    at.sidebar.button(key="tour_start").click().run()
     assert not at.exception
-    errors = [m.value for m in at.markdown if "class='tt-errors'" in m.value]
-    assert errors and "stopovers" in errors[0]  # step 1: the missed stopover
-    for _ in range(2):  # steps 2 and 3
+    assert not [m.value for m in at.markdown if "class='tt-errors'" in m.value]  # starts calmly
+    assert not _cards(at)  # steps 1-4: the form, top to bottom
+    for _ in range(4):
         at.button(key="tour_next").click().run()
     assert not at.exception
-    assert any("Malaria (P. falciparum)" in c for c in _cards(at))
+    assert any("Malaria (P. falciparum)" in c for c in _cards(at))  # step 5: results
     for _ in range(2):  # map, then the clinical note
         at.button(key="tour_next").click().run()
     assert not at.exception
@@ -177,8 +177,8 @@ def test_fresh_data_shows_no_warning(tmp_path, monkeypatch):
 def test_results_use_categories_not_probabilities():
     at = _app()
     at.sidebar.button(key="tour_start").click().run()
-    at.sidebar.button(key="tour_next").click().run()
-    at.sidebar.button(key="tour_next").click().run()  # step 3: results
+    for _ in range(4):
+        at.sidebar.button(key="tour_next").click().run()  # step 5: results
     assert not at.exception
     cards = _cards(at)
     malaria = next(c for c in cards if "falciparum" in c)
