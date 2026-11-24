@@ -71,8 +71,8 @@ source = "CDC Yellow Book (malaria in areas below 1,700 m)"
 # ---- Peru ---------------------------------------------------------------------------
 [[area]]
 country = "PE"
-name = "Cusco, Puno and the Andean highlands"
-points = [[-13.53, -71.97, 40], [-15.84, -70.02, 40], [-16.40, -71.54, 30]]
+name = "Cusco, Machu Picchu, Puno and the Andean highlands"
+points = [[-13.53, -71.97, 40], [-15.84, -70.02, 40], [-16.40, -71.54, 30], [-13.16, -72.55, 20]]
 diseases = ["@mosquito"]
 effect = "none"
 reason = "high altitude (Cusco about 3,400 m, Puno about 3,800 m, Arequipa about 2,300 m): no mosquito-borne transmission"
@@ -204,6 +204,17 @@ diseases = ["@malaria"]
 effect = "none"
 reason = "no malaria in the city (risk is limited to the north-east, e.g. Kruger National Park)"
 source = "CDC Yellow Book (malaria only in north-eastern provinces)"
+
+[[area]]
+country = "ZA"
+name = "Kruger National Park and the Lowveld"
+lat = -23.99
+lon = 31.55
+radius_km = 120
+diseases = ["@malaria"]
+effect = "risk"
+reason = "Kruger National Park and the north-eastern Lowveld, South Africa's malaria area (mainly September to May)"
+source = "CDC Yellow Book (malaria in north-eastern KwaZulu-Natal, Limpopo and Mpumalanga, including Kruger)"
 
 # ---- Asia -----------------------------------------------------------------------------------
 [[area]]

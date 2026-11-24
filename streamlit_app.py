@@ -34,7 +34,7 @@ from travel_triage.followup import follow_ups  # noqa: E402
 from travel_triage.i18n import Translator, available_languages  # noqa: E402
 from travel_triage.mapview import build_map, build_world_map, filter_alerts  # noqa: E402
 from travel_triage.patient import Patient, Stop, StopKind  # noqa: E402
-from travel_triage.places import default_gazetteer  # noqa: E402
+from travel_triage.places import default_gazetteer, key  # noqa: E402
 from travel_triage.reference import default_reference  # noqa: E402
 from travel_triage.report import build_note, to_pdf, to_text  # noqa: E402
 from travel_triage.rules import (  # noqa: E402
@@ -1028,6 +1028,13 @@ if patient is not None:
         missing = [s.place for s in patient.route if s.place and not s.place_found]
         if missing:
             st.caption(t("route.not_found", places=", ".join(missing)))
+        read_as = [
+            f"{s.place} → {s.place_matched}"
+            for s in patient.route
+            if s.place_found and s.place_matched and key(s.place_matched) not in key(s.place)
+        ]
+        if read_as:
+            st.caption(t("route.read_as", places="; ".join(read_as)))
         st.info(t("assess.unrelated"), icon=":material/info:")
 
     # ---- 6. results: one card per disease, two per row on wide screens ------------------------------

@@ -298,5 +298,6 @@
   "tour.6.title": "6. The route on the map",
   "tour.6.body": "Numbered pins show Lagos and the Cairo transit (dashed line). Outbreak reports near the route are coloured by who published them; a report placed only at country level shades the country instead of pretending to know the city.",
   "tour.7.title": "7. A note for the patient record",
-  "tour.7.body": "The assessment becomes a clean note: patient, route, results with their reasons, suggested tests and dated sources. Copy it into the record or download a PDF. Nothing is stored."
+  "tour.7.body": "The assessment becomes a clean note: patient, route, results with their reasons, suggested tests and dated sources. Copy it into the record or download a PDF. Nothing is stored.",
+  "route.read_as": "Places read as: {places}. Check these are the places the patient meant."
 }

@@ -356,5 +356,6 @@
   "tour.6.title": "6. La ruta en el mapa",
   "tour.6.body": "Los marcadores numerados muestran Lagos y el tránsito en El Cairo (línea discontinua). Los informes de brote cerca de la ruta van coloreados según quién los publica; un informe situado solo a nivel de país sombrea el país en vez de fingir que conoce la ciudad.",
   "tour.7.title": "7. Una nota para la historia clínica",
-  "tour.7.body": "La evaluación se convierte en una nota limpia: paciente, ruta, resultados con sus motivos, pruebas sugeridas y fuentes con fecha. Se copia en la historia o se descarga en PDF. No se guarda nada."
+  "tour.7.body": "La evaluación se convierte en una nota limpia: paciente, ruta, resultados con sus motivos, pruebas sugeridas y fuentes con fecha. Se copia en la historia o se descarga en PDF. No se guarda nada.",
+  "route.read_as": "Lugares interpretados como: {places}. Compruebe que son los lugares que quería decir el paciente."
 }
