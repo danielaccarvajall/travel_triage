@@ -91,3 +91,50 @@ def test_worldwide_map_view():
     at.sidebar.radio(key="view").set_value("world").run()
     assert not at.exception
     assert any("tt-tiles four" in m.value for m in at.markdown)
+
+
+# ---- stale-data banner -------------------------------------------------------------------
+
+
+def _app_with_runs(tmp_path, monkeypatch, hours_ago):
+    """The app on a fresh database whose sources last succeeded ``hours_ago`` hours ago."""
+    pytest.importorskip("streamlit_folium")
+    from datetime import UTC, datetime, timedelta
+
+    import streamlit as st
+    from sqlalchemy import update
+    from streamlit.testing.v1 import AppTest
+
+    from outbreak_collector.storage import AlertRepository
+    from outbreak_collector.storage.repository import source_runs
+
+    url = f"sqlite:///{tmp_path / 'alerts.db'}"
+    repo = AlertRepository(url)
+    repo.init_schema()
+    at = datetime.now(UTC) - timedelta(hours=hours_ago)
+    for source in ("who_don", "cdc_notices", "ecdc", "fcdo"):
+        repo.record_run(source, ok=True)
+    with repo.engine.begin() as conn:
+        conn.execute(update(source_runs).values(last_attempt_at=at, last_success_at=at))
+    monkeypatch.setenv("TT_DATABASE_URL", url)
+    st.cache_data.clear()  # the app caches the database read
+    try:
+        return AppTest.from_file(str(APP), default_timeout=120).run()
+    finally:
+        st.cache_data.clear()
+
+
+def _stale_banner(at):
+    return [m.value for m in at.markdown if "class='tt-stale'" in m.value]
+
+
+def test_stale_data_shows_a_warning(tmp_path, monkeypatch):
+    at = _app_with_runs(tmp_path, monkeypatch, hours_ago=72)
+    banner = _stale_banner(at)
+    assert banner and "Outbreak data may be out of date" in banner[0] and "3 days" in banner[0]
+
+
+def test_fresh_data_shows_no_warning(tmp_path, monkeypatch):
+    at = _app_with_runs(tmp_path, monkeypatch, hours_ago=5)
+    assert not at.exception
+    assert _stale_banner(at) == []

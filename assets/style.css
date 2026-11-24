@@ -136,6 +136,9 @@ p, li, .stMarkdown { line-height: 1.55; }
 .tt-errors-head { font-weight: 800; display: flex; align-items: center; }
 .tt-errors ul, .tt-redflags ul { margin: .4rem 0 0 0; padding-left: 1.2rem; }
 .tt-errors li { margin: .2rem 0; }
+.tt-stale { background: #fff6e0; border: 1px solid #f1d58a; border-left: 7px solid #e8a317; border-radius: 14px;
+            padding: .8rem 1.2rem; color: #5c4100; margin: .8rem 0 1rem; }
+.tt-stale-head { font-weight: 800; display: flex; align-items: center; margin-bottom: .2rem; }
 
 /* ---------- guidance panel (before assessment) ---------- */
 .tt-guide { background: #fff; border: 1px solid var(--tt-line); border-radius: 16px; padding: 1.2rem 1.3rem;
