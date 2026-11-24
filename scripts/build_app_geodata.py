@@ -33,8 +33,10 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 GEONAMES = "https://download.geonames.org/export/dump/"
-NATURAL_EARTH = ("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/"
-                 "v5.1.2/geojson/ne_110m_admin_0_countries.geojson")
+NATURAL_EARTH = (
+    "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/"
+    "v5.1.2/geojson/ne_110m_admin_0_countries.geojson"
+)
 
 
 def _get(src: Path, name: str, url: str) -> bytes:
@@ -68,12 +70,16 @@ def main() -> None:
         if not iso:
             continue
         label_point[iso] = (p["LABEL_Y"], p["LABEL_X"])
-        features.append({
-            "type": "Feature",
-            "properties": {"iso2": iso, "name": p["NAME"]},
-            "geometry": {"type": f["geometry"]["type"],
-                         "coordinates": _round_coords(f["geometry"]["coordinates"])},
-        })
+        features.append(
+            {
+                "type": "Feature",
+                "properties": {"iso2": iso, "name": p["NAME"]},
+                "geometry": {
+                    "type": f["geometry"]["type"],
+                    "coordinates": _round_coords(f["geometry"]["coordinates"]),
+                },
+            }
+        )
     out = ROOT / "data" / "world_countries.geojson"
     out.write_text(json.dumps({"type": "FeatureCollection", "features": features}, separators=(",", ":")))
     print(f"{out}: {len(features)} countries")
@@ -87,15 +93,18 @@ def main() -> None:
         countries[cols[0]] = cols[4]
 
     admin1_names: dict[tuple[str, str], str] = {}
-    for line in _get(args.src, "admin1CodesASCII.txt", GEONAMES + "admin1CodesASCII.txt").decode().splitlines():
+    for line in (
+        _get(args.src, "admin1CodesASCII.txt", GEONAMES + "admin1CodesASCII.txt").decode().splitlines()
+    ):
         cols = line.split("\t")
         if len(cols) >= 3:
             cc, code = cols[0].split(".", 1)
             admin1_names[(cc, code)] = cols[1]
 
     raw = zipfile.ZipFile(io.BytesIO(_get(args.src, "cities15000.zip", GEONAMES + "cities15000.zip")))
-    reader = csv.reader(io.StringIO(raw.read("cities15000.txt").decode()), delimiter="\t",
-                        quoting=csv.QUOTE_NONE)
+    reader = csv.reader(
+        io.StringIO(raw.read("cities15000.txt").decode()), delimiter="\t", quoting=csv.QUOTE_NONE
+    )
     rows = []
     weights: dict[tuple, list[float]] = defaultdict(lambda: [0.0, 0.0, 0.0])
     for c in reader:
@@ -110,10 +119,12 @@ def main() -> None:
             w[1] += lon * max(pop, 1)
             w[2] += max(pop, 1)
 
-    for (cc, code), name in admin1_names.items():
+    for (cc, _code), name in admin1_names.items():
         w = weights.get((cc, name))
         if cc in countries and w:
-            rows.append(["admin1", cc, name, name, name, round(w[0] / w[2], 4), round(w[1] / w[2], 4), int(w[2])])
+            rows.append(
+                ["admin1", cc, name, name, name, round(w[0] / w[2], 4), round(w[1] / w[2], 4), int(w[2])]
+            )
     for cc, name in countries.items():
         if cc in label_point:
             lat, lon = label_point[cc]

@@ -25,10 +25,10 @@ TOUR_CASE = "nigeria_egypt"
 
 @dataclass(frozen=True)
 class TourStep:
-    stage: str        # "first_history": stopover not yet asked; "complete": history complete
-    submitted: bool   # True: show the results as if "Assess risk" had been pressed
-    show_errors: bool # True: show the required-field check as if "Assess risk" had been pressed
-    anchor: str       # element id the page scrolls to
+    stage: str  # "first_history": stopover not yet asked; "complete": history complete
+    submitted: bool  # True: show the results as if "Assess risk" had been pressed
+    show_errors: bool  # True: show the required-field check as if "Assess risk" had been pressed
+    anchor: str  # element id the page scrolls to
 
 
 STEPS = [
@@ -51,6 +51,6 @@ def tour_patient(stage: str, today: date | None = None) -> Patient:
         p["route"] = [s for s in p["route"] if s is not cairo]
         p["transits_asked"] = False
     else:
-        cairo["left_airport"] = False      # "a few hours in the airport, never went through passport control"
+        cairo["left_airport"] = False  # "a few hours in the airport, never went through passport control"
         p["transits_asked"] = True
     return to_patient(case, today)

@@ -30,7 +30,7 @@ def test_nothing_is_assessed_before_submit():
     at = _app()
     assert not at.exception
     _load_demo(at, "ebola_hcw")
-    assert not _cards(at)                                   # filled in, but not yet assessed
+    assert not _cards(at)  # filled in, but not yet assessed
 
 
 def test_empty_form_lists_required_fields():
@@ -54,7 +54,7 @@ def test_complete_demo_shows_results_after_submit():
 
 def test_incomplete_demo_asks_about_the_transit():
     at = _app()
-    _load_demo(at, "nigeria_egypt")                        # Cairo transit: left the airport? not recorded
+    _load_demo(at, "nigeria_egypt")  # Cairo transit: left the airport? not recorded
     at.button(key="assess").click().run()
     errors = [m.value for m in at.markdown if "class='tt-errors'" in m.value]
     assert errors and "left the airport" in errors[0]
@@ -72,15 +72,15 @@ def test_app_in_spanish():
 
 def test_guided_demo_walks_through_the_story():
     at = _app()
-    at.sidebar.button[0].click().run()                     # "Start guided demo"
+    at.sidebar.button[0].click().run()  # "Start guided demo"
     assert not at.exception
     errors = [m.value for m in at.markdown if "class='tt-errors'" in m.value]
-    assert errors and "stopovers" in errors[0]             # step 1: the missed stopover
-    for _ in range(2):                                     # steps 2 and 3
+    assert errors and "stopovers" in errors[0]  # step 1: the missed stopover
+    for _ in range(2):  # steps 2 and 3
         at.button(key="tour_next").click().run()
     assert not at.exception
     assert any("Malaria (P. falciparum)" in c for c in _cards(at))
-    for _ in range(2):                                     # map, then the clinical note
+    for _ in range(2):  # map, then the clinical note
         at.button(key="tour_next").click().run()
     assert not at.exception
     assert any("Malaria (P. falciparum)" in c.value for c in at.code)

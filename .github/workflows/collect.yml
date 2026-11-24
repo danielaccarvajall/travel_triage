@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: write             # needed to push the updated database
+  issues: write               # needed to open/close the monitoring issue
 
 concurrency:
   group: collect              # never two collections at the same time
@@ -49,6 +50,7 @@ jobs:
         run: pytest -q
 
       - name: Collect
+        id: collect
         run: |
           python -m outbreak_collector collect
           python -m outbreak_collector status
@@ -71,3 +73,29 @@ jobs:
             git commit -m "data: outbreak alerts $(date -u +%Y-%m-%dT%H:%MZ)"
             git push
           fi
+
+      # ---- monitoring -----------------------------------------------------
+      # Runs even if collection failed. A problem opens (or updates) a GitHub
+      # issue assigned to the repository owner, which sends them an e-mail,
+      # and makes this run fail (red) so it is visible in the Actions tab.
+      - name: Check data health
+        id: health
+        if: always()
+        continue-on-error: true
+        run: python -m outbreak_collector health --markdown health.md
+
+      - name: Open or close the monitoring issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ steps.health.outcome }}" = "success" ] && [ "${{ steps.collect.outcome }}" = "success" ]; then
+            .github/scripts/health_issue.sh data-health "Outbreak data: collection problem" ok
+          else
+            [ -f health.md ] || echo "The collection step failed before the health check could run." > health.md
+            .github/scripts/health_issue.sh data-health "Outbreak data: collection problem" problem health.md
+          fi
+
+      - name: Fail the run if data is unhealthy
+        if: always() && steps.health.outcome != 'success'
+        run: exit 1

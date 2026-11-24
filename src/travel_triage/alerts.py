@@ -8,7 +8,7 @@ in one place (``TT_DATABASE_URL``).
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from outbreak_collector.storage import AlertRepository
 
@@ -28,9 +28,9 @@ class AlertPlace:
     city: str | None
     lat: float | None
     lon: float | None
-    precision: str              # "city", "admin1", "country", "none"
-    method: str = ""            # how the collector found it: "source_field", "title", "ner", "gazetteer"
-    location_basis: str = ""    # collector's own label: stated_by_source / found_in_text / none
+    precision: str  # "city", "admin1", "country", "none"
+    method: str = ""  # how the collector found it: "source_field", "title", "ner", "gazetteer"
+    location_basis: str = ""  # collector's own label: stated_by_source / found_in_text / none
 
     @property
     def coords_approximate(self) -> bool:
@@ -45,8 +45,9 @@ class AlertPlace:
         "country_text" / "region_text" / "city_text": found automatically in
         the text (can be wrong); "none": not placed.
         """
-        stated = (self.location_basis == "stated_by_source"
-                  or (not self.location_basis and self.method == "source_field"))
+        stated = self.location_basis == "stated_by_source" or (
+            not self.location_basis and self.method == "source_field"
+        )
         if self.precision == "country":
             return "country_source" if stated else "country_text"
         return {"admin1": "region_text", "city": "city_text"}.get(self.precision, "none")
@@ -72,26 +73,26 @@ CONFIDENCE_BY_SOURCE_TYPE = {"official": "high", "secondary": "medium", "news": 
 class OutbreakAlert:
     alert_id: int
     source: str
-    source_type: str            # official / secondary / news
-    confidence: str             # high / medium / low (derived from source type by the collector)
+    source_type: str  # official / secondary / news
+    confidence: str  # high / medium / low (derived from source type by the collector)
     disease_id: str | None
     disease_name: str | None
-    severity: str | None        # the source's own level, e.g. CDC "Level 2"
+    severity: str | None  # the source's own level, e.g. CDC "Level 2"
     title: str
     url: str
     published: date | None
     places: list[AlertPlace] = field(default_factory=list)
     # Lifecycle fields. Read from the database when the collector provides
     # them; otherwise derived (authority, kind) or left unknown.
-    source_authority: str = "official_agency"   # official_agency / government_advisory / secondary / news
-    alert_kind: str = "outbreak_report"         # outbreak_report / travel_notice / travel_advice
-    status: str = "unknown"                     # active / closed / historical / unknown
+    source_authority: str = "official_agency"  # official_agency / government_advisory / secondary / news
+    alert_kind: str = "outbreak_report"  # outbreak_report / travel_notice / travel_advice
+    status: str = "unknown"  # active / closed / historical / unknown
     status_reason: str = ""
-    level_scale: str = ""                       # what the source's level means
-    listed_by_source: bool | None = None        # False once it drops off the source's listing
-    source_updated: date | None = None          # last modified by the source
-    last_seen: date | None = None               # last time the collector saw it listed
-    ends: date | None = None                    # end of the event, if the source states it
+    level_scale: str = ""  # what the source's level means
+    listed_by_source: bool | None = None  # False once it drops off the source's listing
+    source_updated: date | None = None  # last modified by the source
+    last_seen: date | None = None  # last time the collector saw it listed
+    ends: date | None = None  # end of the event, if the source states it
 
     @property
     def source_label(self) -> str:
@@ -123,13 +124,20 @@ def group_rows(rows: list[dict]) -> list[OutbreakAlert]:
             published = _to_dt(r["published_at"])
             src = r["source"]
             a = out[r["alert_id"]] = OutbreakAlert(
-                alert_id=r["alert_id"], source=src, source_type=r["source_type"],
+                alert_id=r["alert_id"],
+                source=src,
+                source_type=r["source_type"],
                 confidence=r.get("confidence") or CONFIDENCE_BY_SOURCE_TYPE.get(r["source_type"], "high"),
-                disease_id=r["disease_id"], disease_name=r["disease_name"],
-                severity=r.get("alert_level") or r.get("severity"), title=r["title"], url=r["url"],
+                disease_id=r["disease_id"],
+                disease_name=r["disease_name"],
+                severity=r.get("alert_level") or r.get("severity"),
+                title=r["title"],
+                url=r["url"],
                 published=published.date() if published else None,
-                source_authority=r.get("source_authority") or DEFAULT_AUTHORITY.get(
-                    src, AUTHORITY_BY_SOURCE_TYPE.get(r["source_type"], "official_agency")),
+                source_authority=r.get("source_authority")
+                or DEFAULT_AUTHORITY.get(
+                    src, AUTHORITY_BY_SOURCE_TYPE.get(r["source_type"], "official_agency")
+                ),
                 alert_kind=r.get("alert_kind") or DEFAULT_KIND.get(src, "outbreak_report"),
                 status=r.get("status") or "unknown",
                 status_reason=r.get("status_reason") or "",
@@ -140,9 +148,19 @@ def group_rows(rows: list[dict]) -> list[OutbreakAlert]:
                 ends=_to_date(r.get("ends_at")),
             )
         if r.get("country_code") or r.get("lat") is not None:
-            a.places.append(AlertPlace(r["country_code"], r["country_name"], r["admin1"], r["city"],
-                                       r["lat"], r["lon"], r["precision"] or "none", r.get("method") or "",
-                                       r.get("location_basis") or ""))
+            a.places.append(
+                AlertPlace(
+                    r["country_code"],
+                    r["country_name"],
+                    r["admin1"],
+                    r["city"],
+                    r["lat"],
+                    r["lon"],
+                    r["precision"] or "none",
+                    r.get("method") or "",
+                    r.get("location_basis") or "",
+                )
+            )
     return list(out.values())
 
 
@@ -160,8 +178,8 @@ class SourceStatus:
     def age_hours(self, now: datetime | None = None) -> float | None:
         if not self.last_success:
             return None
-        now = now or datetime.now(timezone.utc)
-        last = self.last_success if self.last_success.tzinfo else self.last_success.replace(tzinfo=timezone.utc)
+        now = now or datetime.now(UTC)
+        last = self.last_success if self.last_success.tzinfo else self.last_success.replace(tzinfo=UTC)
         return (now - last).total_seconds() / 3600
 
 

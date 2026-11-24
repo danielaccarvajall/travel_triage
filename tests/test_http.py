@@ -48,7 +48,10 @@ def test_substring_user_agent_rule():
     c = PoliteHttpClient("TravelTriageCollector/0.1", session=session, sleep=lambda s: None)
     with pytest.raises(RobotsDisallowed):
         c.get("https://example.org/api")
-    assert client(FakeSession("User-agent: Collector\nDisallow: /\n"), []).get("https://example.org/api").text == "ok"
+    assert (
+        client(FakeSession("User-agent: Collector\nDisallow: /\n"), []).get("https://example.org/api").text
+        == "ok"
+    )
 
 
 def test_crawl_delay_is_honoured():
@@ -74,8 +77,13 @@ def test_gives_up_after_max_retries():
 
 def test_host_delay_overrides_default():
     sleeps = []
-    c = PoliteHttpClient("TravelTriageBot/0.1", session=FakeSession(""), sleep=sleeps.append,
-                         min_delay_s=1, host_delays={"slow.example.org": 8})
+    c = PoliteHttpClient(
+        "TravelTriageBot/0.1",
+        session=FakeSession(""),
+        sleep=sleeps.append,
+        min_delay_s=1,
+        host_delays={"slow.example.org": 8},
+    )
     c.get("https://slow.example.org/a")
     c.get("https://slow.example.org/b")
     assert sleeps and max(sleeps) > 7

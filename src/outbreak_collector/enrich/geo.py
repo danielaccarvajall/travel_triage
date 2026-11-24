@@ -52,23 +52,53 @@ GEONAMES_FILES = ["countryInfo.txt", "admin1CodesASCII.txt", "cities15000.zip"]
 
 # Official names in reports that differ from GeoNames' short names.
 COUNTRY_ALIASES = {
-    "democratic republic of the congo": "CD", "drc": "CD", "dr congo": "CD", "drc congo": "CD",
-    "republic of the congo": "CG", "congo-brazzaville": "CG",
-    "united states of america": "US", "usa": "US", "united states": "US", "u.s.": "US",
-    "united kingdom": "GB", "uk": "GB", "great britain": "GB", "england": "GB",
-    "turkiye": "TR", "turkey": "TR",
-    "cote d'ivoire": "CI", "ivory coast": "CI",
-    "viet nam": "VN", "vietnam": "VN",
-    "lao people's democratic republic": "LA", "lao pdr": "LA",
-    "republic of korea": "KR", "korea": "KR", "democratic people's republic of korea": "KP",
-    "iran (islamic republic of)": "IR", "islamic republic of iran": "IR",
-    "bolivia (plurinational state of)": "BO", "plurinational state of bolivia": "BO",
-    "venezuela (bolivarian republic of)": "VE", "bolivarian republic of venezuela": "VE",
-    "united republic of tanzania": "TZ", "syrian arab republic": "SY", "russian federation": "RU",
-    "republic of moldova": "MD", "czech republic": "CZ", "cape verde": "CV", "swaziland": "SZ",
-    "the gambia": "GM", "gambia": "GM", "burma": "MM", "occupied palestinian territory": "PS",
-    "kingdom of saudi arabia": "SA", "the netherlands": "NL", "netherlands (kingdom of the)": "NL",
-    "micronesia (federated states of)": "FM", "state of qatar": "QA",
+    "democratic republic of the congo": "CD",
+    "drc": "CD",
+    "dr congo": "CD",
+    "drc congo": "CD",
+    "republic of the congo": "CG",
+    "congo-brazzaville": "CG",
+    "united states of america": "US",
+    "usa": "US",
+    "united states": "US",
+    "u.s.": "US",
+    "united kingdom": "GB",
+    "uk": "GB",
+    "great britain": "GB",
+    "england": "GB",
+    "turkiye": "TR",
+    "turkey": "TR",
+    "cote d'ivoire": "CI",
+    "ivory coast": "CI",
+    "viet nam": "VN",
+    "vietnam": "VN",
+    "lao people's democratic republic": "LA",
+    "lao pdr": "LA",
+    "republic of korea": "KR",
+    "korea": "KR",
+    "democratic people's republic of korea": "KP",
+    "iran (islamic republic of)": "IR",
+    "islamic republic of iran": "IR",
+    "bolivia (plurinational state of)": "BO",
+    "plurinational state of bolivia": "BO",
+    "venezuela (bolivarian republic of)": "VE",
+    "bolivarian republic of venezuela": "VE",
+    "united republic of tanzania": "TZ",
+    "syrian arab republic": "SY",
+    "russian federation": "RU",
+    "republic of moldova": "MD",
+    "czech republic": "CZ",
+    "cape verde": "CV",
+    "swaziland": "SZ",
+    "the gambia": "GM",
+    "gambia": "GM",
+    "burma": "MM",
+    "occupied palestinian territory": "PS",
+    "kingdom of saudi arabia": "SA",
+    "the netherlands": "NL",
+    "netherlands (kingdom of the)": "NL",
+    "micronesia (federated states of)": "FM",
+    "state of qatar": "QA",
 }
 
 # Suffixes that tell us a name is a region, not a city.
@@ -79,16 +109,46 @@ _ADMIN_PREFIX = re.compile(rf"^{_ADMIN_WORDS}\s+of\s+", re.I)
 # Generic admin1 names that are also ordinary words; only accepted from NER,
 # never from the dictionary scan.
 _GENERIC_ADMIN1 = {
-    "central", "centre", "center", "east", "west", "north", "south", "eastern", "western",
-    "northern", "southern", "capital", "coast", "coastal", "islands", "lakes", "river", "national",
-    "upper", "lower", "north east", "north west", "south east", "south west", "far north",
-    "littoral", "plateau", "plateaux", "savanes", "lagunes", "interior", "district of columbia",
+    "central",
+    "centre",
+    "center",
+    "east",
+    "west",
+    "north",
+    "south",
+    "eastern",
+    "western",
+    "northern",
+    "southern",
+    "capital",
+    "coast",
+    "coastal",
+    "islands",
+    "lakes",
+    "river",
+    "national",
+    "upper",
+    "lower",
+    "north east",
+    "north west",
+    "south east",
+    "south west",
+    "far north",
+    "littoral",
+    "plateau",
+    "plateaux",
+    "savanes",
+    "lagunes",
+    "interior",
+    "district of columbia",
 }
 
 # Local-language spellings used in reports but missing from GeoNames' ASCII file.
 ADMIN1_ALIASES = {
-    ("CD", "nord kivu"): "North Kivu", ("CD", "sud kivu"): "South Kivu",
-    ("CD", "kongo central"): "Bas-Congo", ("CD", "haut uele"): "Haut-Uele",
+    ("CD", "nord kivu"): "North Kivu",
+    ("CD", "sud kivu"): "South Kivu",
+    ("CD", "kongo central"): "Bas-Congo",
+    ("CD", "haut uele"): "Haut-Uele",
 }
 
 # A city that shares its name with a region wins only if it is this large
@@ -129,8 +189,8 @@ class Gazetteer:
     """In-memory index of GeoNames countries, admin1 regions and cities."""
 
     def __init__(self, countries: dict[str, str], admin1: list[Admin1], cities: list[City]):
-        self.country_names = countries                       # ISO2 -> display name
-        self.country_by_key: dict[str, str] = {}             # key -> ISO2
+        self.country_names = countries  # ISO2 -> display name
+        self.country_by_key: dict[str, str] = {}  # key -> ISO2
         for iso, name in countries.items():
             self.country_by_key[_key(name)] = iso
         for alias, iso in COUNTRY_ALIASES.items():
@@ -167,11 +227,13 @@ class Gazetteer:
 
         # One regex that finds any country name in free text (longest first).
         names = sorted(self.country_by_key, key=len, reverse=True)
-        self._country_regex = re.compile(r"(?<!\w)(" + "|".join(re.escape(n) for n in names if len(n) > 2) + r")(?!\w)")
+        self._country_regex = re.compile(
+            r"(?<!\w)(" + "|".join(re.escape(n) for n in names if len(n) > 2) + r")(?!\w)"
+        )
 
     # -- loading ---------------------------------------------------------
     @classmethod
-    def load(cls, directory: Path, download: bool = True, http_get=None) -> "Gazetteer":
+    def load(cls, directory: Path, download: bool = True, http_get=None) -> Gazetteer:
         directory.mkdir(parents=True, exist_ok=True)
         for fname in GEONAMES_FILES:
             path = directory / fname
@@ -187,7 +249,7 @@ class Gazetteer:
         return cls.from_files(directory)
 
     @classmethod
-    def from_files(cls, directory: Path) -> "Gazetteer":
+    def from_files(cls, directory: Path) -> Gazetteer:
         countries: dict[str, str] = {}
         with open(directory / "countryInfo.txt", encoding="utf-8") as fh:
             for line in fh:
@@ -218,7 +280,15 @@ class Gazetteer:
             if len(cols) < 15 or cols[6] != "P":
                 continue
             cities.append(
-                City(int(cols[0]), cols[1], cols[8], cols[10], float(cols[4]), float(cols[5]), int(cols[14] or 0))
+                City(
+                    int(cols[0]),
+                    cols[1],
+                    cols[8],
+                    cols[10],
+                    float(cols[4]),
+                    float(cols[5]),
+                    int(cols[14] or 0),
+                )
             )
         return cls(countries, admin1, cities)
 
@@ -250,7 +320,8 @@ class Gazetteer:
             # Skip regions named like a country ("Panamá" province vs Panama):
             # in text, that name almost always means the country.
             keys = [
-                k for k in self.admin1_by_country.get(country, {})
+                k
+                for k in self.admin1_by_country.get(country, {})
                 if len(k) >= 4 and k not in _GENERIC_ADMIN1 and k not in self.country_by_key
             ]
             keys.sort(key=len, reverse=True)
@@ -271,7 +342,9 @@ class Gazetteer:
         lst = self.cities_by_country.get(country, {}).get(_key(name))
         return lst[0] if lst else None
 
-    def centroid(self, country: str, admin1_code: str | None = None) -> tuple[float, float] | tuple[None, None]:
+    def centroid(
+        self, country: str, admin1_code: str | None = None
+    ) -> tuple[float, float] | tuple[None, None]:
         key = (country, admin1_code) if admin1_code else (country,)
         return self._centroids.get(key, (None, None))
 
@@ -284,7 +357,7 @@ class GeoResolver:
         self.max_chars = max_chars
 
     @classmethod
-    def with_spacy(cls, gazetteer: Gazetteer, model: str, **kw) -> "GeoResolver":
+    def with_spacy(cls, gazetteer: Gazetteer, model: str, **kw) -> GeoResolver:
         import spacy
 
         # We only need the entity recogniser; disabling the rest makes it ~3x faster.
@@ -346,8 +419,17 @@ class GeoResolver:
             lat, lon = gaz.centroid(c, region.code)
             sub.setdefault(
                 (c, region.name, None),
-                Location(c, gaz.country_names[c], region.name, None, lat, lon,
-                         GeoPrecision.ADMIN1, how, region.geonames_id),
+                Location(
+                    c,
+                    gaz.country_names[c],
+                    region.name,
+                    None,
+                    lat,
+                    lon,
+                    GeoPrecision.ADMIN1,
+                    how,
+                    region.geonames_id,
+                ),
             )
 
         for name, says_region in names:
@@ -361,17 +443,47 @@ class GeoResolver:
             for c in countries:
                 region = gaz.admin1(c, name)
                 city = gaz.city(c, name)
-                if city and (city.population >= BIG_CITY_POPULATION or not region) and not (says_region and region):
+                if (
+                    city
+                    and (city.population >= BIG_CITY_POPULATION or not region)
+                    and not (says_region and region)
+                ):
                     adm = gaz.admin1_by_code.get((c, city.admin1_code))
                     rank = 0 if city.population >= BIG_CITY_POPULATION else 2
-                    candidates.append(((rank, -city.population), Location(
-                        c, gaz.country_names[c], adm.name if adm else None, city.name,
-                        city.lat, city.lon, GeoPrecision.CITY, "ner", city.geonames_id)))
+                    candidates.append(
+                        (
+                            (rank, -city.population),
+                            Location(
+                                c,
+                                gaz.country_names[c],
+                                adm.name if adm else None,
+                                city.name,
+                                city.lat,
+                                city.lon,
+                                GeoPrecision.CITY,
+                                "ner",
+                                city.geonames_id,
+                            ),
+                        )
+                    )
                 elif region:
                     lat, lon = gaz.centroid(c, region.code)
-                    candidates.append(((1, 0), Location(
-                        c, gaz.country_names[c], region.name, None, lat, lon,
-                        GeoPrecision.ADMIN1, "ner", region.geonames_id)))
+                    candidates.append(
+                        (
+                            (1, 0),
+                            Location(
+                                c,
+                                gaz.country_names[c],
+                                region.name,
+                                None,
+                                lat,
+                                lon,
+                                GeoPrecision.ADMIN1,
+                                "ner",
+                                region.geonames_id,
+                            ),
+                        )
+                    )
             if candidates:
                 best = min(candidates, key=lambda t: t[0])[1]
                 sub.setdefault((best.country_code, best.admin1, best.city), best)
@@ -382,9 +494,14 @@ class GeoResolver:
                 add_region(c, region, "gazetteer")
 
         # A region that already contains one of our cities adds nothing.
-        city_regions = {(l.country_code, l.admin1) for l in sub.values() if l.precision is GeoPrecision.CITY}
-        sub = {k: l for k, l in sub.items()
-               if not (l.precision is GeoPrecision.ADMIN1 and (l.country_code, l.admin1) in city_regions)}
+        city_regions = {
+            (loc.country_code, loc.admin1) for loc in sub.values() if loc.precision is GeoPrecision.CITY
+        }
+        sub = {
+            k: loc
+            for k, loc in sub.items()
+            if not (loc.precision is GeoPrecision.ADMIN1 and (loc.country_code, loc.admin1) in city_regions)
+        }
 
         # Step 3: country-level fallback for countries without a finer match
         locations = list(sub.values())

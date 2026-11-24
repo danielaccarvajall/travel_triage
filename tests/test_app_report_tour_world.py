@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
+from app_helpers import TODAY, ago, alert
 
-from app_helpers import TODAY, alert, ago
 from travel_triage.followup import follow_ups
 from travel_triage.i18n import Translator
 from travel_triage.mapview import build_world_map, filter_alerts
@@ -36,6 +36,7 @@ def tour_assessment(ref, gaz, stage="complete"):
 
 # ---- guided demo ----------------------------------------------------------------
 
+
 def test_tour_first_history_is_blocked_by_the_stopover_question(ref, gaz):
     p = tour_patient("first_history", TODAY)
     assert [s.place for s in p.route] == ["Lagos"]
@@ -61,12 +62,20 @@ def test_tour_steps_tell_a_story():
 
 # ---- clinical note -----------------------------------------------------------------
 
+
 @pytest.mark.parametrize("lang", ["en", "es"])
 def test_note_text_has_the_essentials(ref, gaz, lang):
     p, a = tour_assessment(ref, gaz)
     t = Translator(lang)
-    note = build_note(p, a, follow_ups(p, a, ref, country_name=gaz.country_name), t, ref,
-                      country_name=gaz.country_name, now=datetime(2026, 11, 24, 9, 0, tzinfo=timezone.utc))
+    note = build_note(
+        p,
+        a,
+        follow_ups(p, a, ref, country_name=gaz.country_name),
+        t,
+        ref,
+        country_name=gaz.country_name,
+        now=datetime(2026, 11, 24, 9, 0, tzinfo=UTC),
+    )
     text = to_text(note)
     assert "Malaria (P. falciparum)" in text
     assert "Lagos" in text and "Cairo" in text
@@ -93,6 +102,7 @@ def test_note_pdf_is_a_pdf_even_with_unusual_characters(ref, gaz):
 
 # ---- worldwide map -------------------------------------------------------------------
 
+
 def test_filter_alerts_by_disease_publisher_status_and_date():
     a1 = alert("dengue", "BR", published_days_ago=10, alert_id=1)
     a2 = alert("cholera", "HT", published_days_ago=10, alert_id=2)
@@ -101,7 +111,7 @@ def test_filter_alerts_by_disease_publisher_status_and_date():
     a4.alert_kind = "travel_advice"
     a2.status = "closed"
     everything = [a1, a2, a3, a4]
-    assert filter_alerts(everything) == [a1, a2, a3]                       # advice is never drawn
+    assert filter_alerts(everything) == [a1, a2, a3]  # advice is never drawn
     assert filter_alerts(everything, diseases={"dengue"}) == [a1, a3]
     assert filter_alerts(everything, statuses={"unknown"}) == [a1, a3]
     assert filter_alerts(everything, since=ago(30)) == [a1, a2]
@@ -109,7 +119,9 @@ def test_filter_alerts_by_disease_publisher_status_and_date():
 
 
 def test_world_map_renders(ref):
-    reports = [alert("dengue", "BR", alert_id=1),
-               alert("mpox", "CD", precision="city", lat=-1.68, lon=29.22, city="Goma", alert_id=2)]
+    reports = [
+        alert("dengue", "BR", alert_id=1),
+        alert("mpox", "CD", precision="city", lat=-1.68, lon=29.22, city="Goma", alert_id=2),
+    ]
     html = build_world_map(reports, ref, Translator("en"), today=TODAY).get_root().render()
     assert "Goma" in html

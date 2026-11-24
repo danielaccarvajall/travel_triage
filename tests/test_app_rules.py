@@ -26,11 +26,12 @@ def codes(result, disease_id):
 
 # -- timing ---------------------------------------------------------------------
 
+
 def test_timing_compatible_too_late_too_early(ref):
-    dengue = ref.diseases["dengue"]                 # 3-10 days
+    dengue = ref.diseases["dengue"]  # 3-10 days
     s = stop("TH", arrived=20, left=8)
-    assert check_timing(s, ago(3), dengue, 7)[0] == Timing.COMPATIBLE   # 5 days after leaving
-    assert check_timing(s, ago(1), dengue, 0)[0] == Timing.COMPATIBLE   # 7 days
+    assert check_timing(s, ago(3), dengue, 7)[0] == Timing.COMPATIBLE  # 5 days after leaving
+    assert check_timing(s, ago(1), dengue, 0)[0] == Timing.COMPATIBLE  # 7 days
     late = stop("TH", arrived=60, left=40)
     assert check_timing(late, ago(3), dengue, 7)[0] == Timing.TOO_LATE  # 37 days > 10 + 7
     early = stop("TH", arrived=2, left=1)
@@ -39,7 +40,7 @@ def test_timing_compatible_too_late_too_early(ref):
 
 def test_margin_extends_the_window(ref):
     dengue = ref.diseases["dengue"]
-    s = stop("TH", arrived=30, left=15)              # onset 15 days after leaving
+    s = stop("TH", arrived=30, left=15)  # onset 15 days after leaving
     assert check_timing(s, ago(0), dengue, 0)[0] == Timing.TOO_LATE
     assert check_timing(s, ago(0), dengue, 7)[0] == Timing.COMPATIBLE
 
@@ -54,10 +55,11 @@ def test_missing_dates_taken_from_neighbours():
     route = [stop("MW", 60, 40), stop("TZ", None, None), stop("KE", 20, 19)]
     filled = fill_missing_dates(route)
     assert filled[1].arrived == ago(40) and filled[1].left == ago(20)
-    assert route[1].arrived is None            # the original is not modified
+    assert route[1].arrived is None  # the original is not modified
 
 
 # -- links and classification ---------------------------------------------------------
+
 
 def test_falciparum_fever_alone_is_high(ref):
     r = assess(patient([stop("NG", 30, 12)]), [], ref)
@@ -110,8 +112,9 @@ def test_contact_diseases_need_an_exposure_for_high(ref):
     no_contact = assess(patient([stop("CD", 15, 6)], symptoms=["fever", "diarrhoea"]), [a], ref)
     assert level_of(no_contact, "ebola") == Level.LOW
     assert "exposure_required" in codes(no_contact, "ebola")
-    contact = assess(patient([stop("CD", 15, 6)], symptoms=["fever", "diarrhoea"],
-                             exposures=["healthcare"]), [a], ref)
+    contact = assess(
+        patient([stop("CD", 15, 6)], symptoms=["fever", "diarrhoea"], exposures=["healthcare"]), [a], ref
+    )
     assert level_of(contact, "ebola") == Level.HIGH
 
 
@@ -166,8 +169,8 @@ def test_travel_advice_kind_never_links(ref):
 
 
 def test_source_end_date_limits_the_window(ref):
-    a = alert("chikungunya", "IT", published_days_ago=100)    # default window would cover the stay
+    a = alert("chikungunya", "IT", published_days_ago=100)  # default window would cover the stay
     p = patient([stop("IT", 15, 6)], symptoms=["fever", "arthralgia"])
     assert level_of(assess(p, [a], ref), "chikungunya") == Level.HIGH
-    a.ends, a.status = ago(60), "closed"                       # event ended before the trip
+    a.ends, a.status = ago(60), "closed"  # event ended before the trip
     assert level_of(assess(p, [a], ref), "chikungunya") is None

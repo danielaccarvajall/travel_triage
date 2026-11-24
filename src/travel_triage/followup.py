@@ -12,6 +12,7 @@ first prompt is always to ask.
 
 from __future__ import annotations
 
+import itertools
 from dataclasses import dataclass, field
 
 from .patient import Patient, StopKind
@@ -24,7 +25,7 @@ PREGNANCY_RELEVANT = {"zika", "hev", "oropouche", "malaria_pf", "malaria_pv", "l
 @dataclass(frozen=True)
 class FollowUp:
     code: str
-    priority: str                 # "urgent", "important", "routine"
+    priority: str  # "urgent", "important", "routine"
     params: dict = field(default_factory=dict, hash=False)
 
     @property
@@ -32,8 +33,9 @@ class FollowUp:
         return {"urgent": 0, "important": 1, "routine": 2}[self.priority]
 
 
-def follow_ups(patient: Patient, assessment: Assessment, ref: Reference,
-               country_name=lambda c: c) -> list[FollowUp]:
+def follow_ups(
+    patient: Patient, assessment: Assessment, ref: Reference, country_name=lambda c: c
+) -> list[FollowUp]:
     out: list[FollowUp] = []
     route = patient.route
     label = lambda s: s.place or country_name(s.country_code)  # noqa: E731
@@ -53,13 +55,20 @@ def follow_ups(patient: Patient, assessment: Assessment, ref: Reference,
         elif s.left < s.arrived:
             out.append(FollowUp("check_stop_dates", "important", {"stop": label(s)}))
         if s.place and not s.place_found:
-            out.append(FollowUp("place_not_found", "routine", {"stop": s.place,
-                                                                "country": country_name(s.country_code)}))
-    for a, b in zip(route, route[1:]):
+            out.append(
+                FollowUp(
+                    "place_not_found", "routine", {"stop": s.place, "country": country_name(s.country_code)}
+                )
+            )
+    for a, b in itertools.pairwise(route):
         if a.left and b.arrived and (b.arrived - a.left).days > 1:
-            out.append(FollowUp("ask_gap", "important", {"a": label(a), "b": label(b),
-                                                         "from": a.left.isoformat(),
-                                                         "to": b.arrived.isoformat()}))
+            out.append(
+                FollowUp(
+                    "ask_gap",
+                    "important",
+                    {"a": label(a), "b": label(b), "from": a.left.isoformat(), "to": b.arrived.isoformat()},
+                )
+            )
 
     # -- symptoms and timing -------------------------------------------------
     if patient.onset is None:
@@ -80,17 +89,22 @@ def follow_ups(patient: Patient, assessment: Assessment, ref: Reference,
         out.append(FollowUp("ask_vaccines", "important", {"vaccines": relevant_vaccines}))
     if active_ids & {"malaria_pf", "malaria_pv"} and patient.malaria_prophylaxis == "unknown":
         out.append(FollowUp("ask_prophylaxis", "urgent"))
-    relevant_exposures = sorted({e for d in active for e in ref.exposures_for(d.disease.id)}
-                                - set(patient.exposures))
+    relevant_exposures = sorted(
+        {e for d in active for e in ref.exposures_for(d.disease.id)} - set(patient.exposures)
+    )
     if not patient.exposures_asked and relevant_exposures:
         out.append(FollowUp("ask_exposures", "important", {"exposures": relevant_exposures}))
 
     # -- pregnancy ----------------------------------------------------------------
     of_age = patient.age is None or 12 <= patient.age <= 55
-    if (patient.sex == "female" and of_age and patient.pregnant is None
-            and active_ids & PREGNANCY_RELEVANT):
-        out.append(FollowUp("ask_pregnancy", "important",
-                            {"diseases": sorted(ref.diseases[d].name for d in active_ids & PREGNANCY_RELEVANT)}))
+    if patient.sex == "female" and of_age and patient.pregnant is None and active_ids & PREGNANCY_RELEVANT:
+        out.append(
+            FollowUp(
+                "ask_pregnancy",
+                "important",
+                {"diseases": sorted(ref.diseases[d].name for d in active_ids & PREGNANCY_RELEVANT)},
+            )
+        )
 
     # -- older travel ----------------------------------------------------------------
     out.append(FollowUp("ask_older_travel", "routine"))

@@ -34,11 +34,28 @@ De-duplication
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import (
-    Boolean, Column, DateTime, Float, ForeignKey, Integer, MetaData, String, Table, Text,
-    UniqueConstraint, create_engine, delete, func, inspect, insert, select, text, update,
+    Boolean,
+    Column,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    MetaData,
+    String,
+    Table,
+    Text,
+    UniqueConstraint,
+    create_engine,
+    delete,
+    func,
+    insert,
+    inspect,
+    select,
+    text,
+    update,
 )
 from sqlalchemy.engine import Engine
 
@@ -52,7 +69,8 @@ SCHEMA_VERSION = 2
 metadata = MetaData()
 
 alerts = Table(
-    "alerts", metadata,
+    "alerts",
+    metadata,
     Column("id", Integer, primary_key=True, autoincrement=True),
     Column("alert_key", String(40), nullable=False, unique=True),
     Column("content_hash", String(40), nullable=False),
@@ -72,18 +90,19 @@ alerts = Table(
     Column("best_precision", String(10)),
     Column("raw_text", Text),
     # validity
-    Column("source_updated_at", DateTime(timezone=True)),   # last change according to the source
+    Column("source_updated_at", DateTime(timezone=True)),  # last change according to the source
     Column("status", String(12), nullable=False, index=True),
     Column("status_reason", Text),
     Column("ends_at", DateTime(timezone=True)),
     Column("listed_by_source", Boolean, nullable=False, default=True),
     Column("first_seen_at", DateTime(timezone=True), nullable=False),  # first run that saw it
-    Column("last_seen_at", DateTime(timezone=True), nullable=False),   # last run the source listed it
-    Column("updated_at", DateTime(timezone=True), nullable=False),     # last time we changed the row
+    Column("last_seen_at", DateTime(timezone=True), nullable=False),  # last run the source listed it
+    Column("updated_at", DateTime(timezone=True), nullable=False),  # last time we changed the row
 )
 
 alert_locations = Table(
-    "alert_locations", metadata,
+    "alert_locations",
+    metadata,
     Column("id", Integer, primary_key=True, autoincrement=True),
     Column("alert_id", Integer, ForeignKey("alerts.id", ondelete="CASCADE"), nullable=False, index=True),
     Column("country_code", String(2), index=True),
@@ -94,14 +113,15 @@ alert_locations = Table(
     Column("lon", Float),
     Column("precision", String(10), nullable=False),
     Column("method", String(20)),
-    Column("location_basis", String(20)),      # stated_by_source | found_in_text | none
-    Column("coords_approximate", Boolean),     # True for region/country centroids
+    Column("location_basis", String(20)),  # stated_by_source | found_in_text | none
+    Column("coords_approximate", Boolean),  # True for region/country centroids
     Column("geonames_id", Integer),
     UniqueConstraint("alert_id", "country_code", "admin1", "city", name="uq_alert_place"),
 )
 
 source_runs = Table(
-    "source_runs", metadata,
+    "source_runs",
+    metadata,
     Column("source", String(40), primary_key=True),
     Column("last_attempt_at", DateTime(timezone=True)),
     Column("last_success_at", DateTime(timezone=True)),
@@ -113,7 +133,8 @@ source_runs = Table(
 )
 
 schema_meta = Table(
-    "schema_meta", metadata,
+    "schema_meta",
+    metadata,
     Column("key", String(40), primary_key=True),
     Column("value", String(40), nullable=False),
 )
@@ -121,6 +142,7 @@ schema_meta = Table(
 
 class SchemaVersionError(RuntimeError):
     pass
+
 
 FLAT_VIEW_SQL = """
 CREATE VIEW IF NOT EXISTS alerts_flat AS
@@ -137,11 +159,11 @@ FROM alerts a LEFT JOIN alert_locations l ON l.alert_id = a.id
 
 def _chunks(seq: list, size: int):
     for i in range(0, len(seq), size):
-        yield seq[i:i + size]
+        yield seq[i : i + size]
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 @dataclass
@@ -165,7 +187,8 @@ class AlertRepository:
             if "schema_meta" in existing:
                 with self.engine.connect() as conn:
                     version = conn.execute(
-                        select(schema_meta.c.value).where(schema_meta.c.key == "version")).scalar()
+                        select(schema_meta.c.value).where(schema_meta.c.key == "version")
+                    ).scalar()
             if version != str(SCHEMA_VERSION):
                 raise SchemaVersionError(
                     f"Database schema is version {version or 1}, code expects {SCHEMA_VERSION}. "
@@ -194,14 +217,16 @@ class AlertRepository:
                 values = self._alert_values(alert)
                 if row is None:
                     alert_id = conn.execute(
-                        insert(alerts).values(**values, first_seen_at=now, last_seen_at=now,
-                                              updated_at=now)
+                        insert(alerts).values(**values, first_seen_at=now, last_seen_at=now, updated_at=now)
                     ).inserted_primary_key[0]
                     result.new += 1
                 elif row.content_hash != alert.content_hash:
                     alert_id = row.id
-                    conn.execute(update(alerts).where(alerts.c.id == alert_id)
-                                 .values(**values, last_seen_at=now, updated_at=now))
+                    conn.execute(
+                        update(alerts)
+                        .where(alerts.c.id == alert_id)
+                        .values(**values, last_seen_at=now, updated_at=now)
+                    )
                     conn.execute(delete(alert_locations).where(alert_locations.c.alert_id == alert_id))
                     result.updated += 1
                 else:
@@ -210,10 +235,17 @@ class AlertRepository:
                 for loc in alert.locations:
                     conn.execute(
                         insert(alert_locations).values(
-                            alert_id=alert_id, country_code=loc.country_code, country_name=loc.country_name,
-                            admin1=loc.admin1, city=loc.city, lat=loc.lat, lon=loc.lon,
-                            precision=loc.precision.value, method=loc.method,
-                            location_basis=loc.location_basis, coords_approximate=loc.coords_approximate,
+                            alert_id=alert_id,
+                            country_code=loc.country_code,
+                            country_name=loc.country_name,
+                            admin1=loc.admin1,
+                            city=loc.city,
+                            lat=loc.lat,
+                            lon=loc.lon,
+                            precision=loc.precision.value,
+                            method=loc.method,
+                            location_basis=loc.location_basis,
+                            coords_approximate=loc.coords_approximate,
                             geonames_id=loc.geonames_id,
                         )
                     )
@@ -232,12 +264,17 @@ class AlertRepository:
             keep.setdefault((a.source, a.source_item_id), set()).add(a.alert_key)
         removed = 0
         for (source, item_id), keys in keep.items():
-            stale = conn.execute(
-                select(alerts.c.id).where(
-                    alerts.c.source == source, alerts.c.source_item_id == item_id,
-                    alerts.c.alert_key.not_in(keys),
+            stale = (
+                conn.execute(
+                    select(alerts.c.id).where(
+                        alerts.c.source == source,
+                        alerts.c.source_item_id == item_id,
+                        alerts.c.alert_key.not_in(keys),
+                    )
                 )
-            ).scalars().all()
+                .scalars()
+                .all()
+            )
             if stale:
                 conn.execute(delete(alert_locations).where(alert_locations.c.alert_id.in_(stale)))
                 conn.execute(delete(alerts).where(alerts.c.id.in_(stale)))
@@ -246,7 +283,7 @@ class AlertRepository:
 
     @staticmethod
     def _alert_values(alert: Alert) -> dict:
-        primary_country = next((l.country_code for l in alert.locations if l.country_code), None)
+        primary_country = next((loc.country_code for loc in alert.locations if loc.country_code), None)
         return dict(
             alert_key=alert.alert_key,
             content_hash=alert.content_hash,
@@ -279,16 +316,19 @@ class AlertRepository:
             return
         with self.engine.begin() as conn:
             for chunk in _chunks(sorted(item_ids), 500):
-                conn.execute(update(alerts)
-                             .where(alerts.c.source == source, alerts.c.source_item_id.in_(chunk))
-                             .values(last_seen_at=now, listed_by_source=True))
+                conn.execute(
+                    update(alerts)
+                    .where(alerts.c.source == source, alerts.c.source_item_id.in_(chunk))
+                    .values(last_seen_at=now, listed_by_source=True)
+                )
 
     def count_listed(self, source: str) -> int:
         """Distinct items of ``source`` currently flagged as listed."""
         with self.engine.connect() as conn:
             return conn.execute(
-                select(func.count(func.distinct(alerts.c.source_item_id)))
-                .where(alerts.c.source == source, alerts.c.listed_by_source.is_(True))
+                select(func.count(func.distinct(alerts.c.source_item_id))).where(
+                    alerts.c.source == source, alerts.c.listed_by_source.is_(True)
+                )
             ).scalar_one()
 
     def mark_delisted(self, source: str, listed_ids: set[str], status, reason: str, now: datetime) -> int:
@@ -299,8 +339,9 @@ class AlertRepository:
         """
         with self.engine.begin() as conn:
             ids = conn.execute(
-                select(alerts.c.id, alerts.c.source_item_id, alerts.c.status)
-                .where(alerts.c.source == source, alerts.c.listed_by_source.is_(True))
+                select(alerts.c.id, alerts.c.source_item_id, alerts.c.status).where(
+                    alerts.c.source == source, alerts.c.listed_by_source.is_(True)
+                )
             ).all()
             gone = [r for r in ids if r.source_item_id not in listed_ids]
             for r in gone:
@@ -316,13 +357,25 @@ class AlertRepository:
         ref = func.coalesce(alerts.c.source_updated_at, alerts.c.published_at)
         with self.engine.begin() as conn:
             return conn.execute(
-                update(alerts).where(alerts.c.status == "unknown", ref < cutoff)
-                .values(status="historical", updated_at=now, status_reason=(
-                    f"The source gives no status and the report is more than {days} days old."))
+                update(alerts)
+                .where(alerts.c.status == "unknown", ref < cutoff)
+                .values(
+                    status="historical",
+                    updated_at=now,
+                    status_reason=(
+                        f"The source gives no status and the report is more than {days} days old."
+                    ),
+                )
             ).rowcount
 
-    def record_run(self, source: str, ok: bool, items_fetched: int = 0,
-                   result: UpsertResult | None = None, error: str | None = None) -> None:
+    def record_run(
+        self,
+        source: str,
+        ok: bool,
+        items_fetched: int = 0,
+        result: UpsertResult | None = None,
+        error: str | None = None,
+    ) -> None:
         now = _now()
         values = dict(
             last_attempt_at=now,
@@ -352,7 +405,9 @@ class AlertRepository:
 
     def source_status(self) -> list[dict]:
         with self.engine.connect() as conn:
-            return [dict(r._mapping) for r in conn.execute(select(source_runs).order_by(source_runs.c.source))]
+            return [
+                dict(r._mapping) for r in conn.execute(select(source_runs).order_by(source_runs.c.source))
+            ]
 
     def count_alerts(self) -> int:
         with self.engine.connect() as conn:
@@ -361,22 +416,39 @@ class AlertRepository:
     def stats(self) -> dict:
         """Counts used by the CLI ``stats`` command and the run report."""
         with self.engine.connect() as conn:
-            by_source = dict(conn.execute(
-                select(alerts.c.source, func.count()).group_by(alerts.c.source)).all())
-            by_precision = dict(conn.execute(
-                select(alerts.c.best_precision, func.count()).group_by(alerts.c.best_precision)).all())
-            loc_precision = dict(conn.execute(
-                select(alert_locations.c.precision, func.count()).group_by(alert_locations.c.precision)).all())
-            by_disease = dict(conn.execute(
-                select(alerts.c.disease_id, func.count()).group_by(alerts.c.disease_id)
-                .order_by(func.count().desc())).all())
-            by_status = dict(conn.execute(
-                select(alerts.c.status, func.count()).group_by(alerts.c.status)).all())
-            by_kind = dict(conn.execute(
-                select(alerts.c.alert_kind, func.count()).group_by(alerts.c.alert_kind)).all())
-            loc_basis = dict(conn.execute(
-                select(alert_locations.c.location_basis, func.count())
-                .group_by(alert_locations.c.location_basis)).all())
+            by_source = dict(
+                conn.execute(select(alerts.c.source, func.count()).group_by(alerts.c.source)).all()
+            )
+            by_precision = dict(
+                conn.execute(
+                    select(alerts.c.best_precision, func.count()).group_by(alerts.c.best_precision)
+                ).all()
+            )
+            loc_precision = dict(
+                conn.execute(
+                    select(alert_locations.c.precision, func.count()).group_by(alert_locations.c.precision)
+                ).all()
+            )
+            by_disease = dict(
+                conn.execute(
+                    select(alerts.c.disease_id, func.count())
+                    .group_by(alerts.c.disease_id)
+                    .order_by(func.count().desc())
+                ).all()
+            )
+            by_status = dict(
+                conn.execute(select(alerts.c.status, func.count()).group_by(alerts.c.status)).all()
+            )
+            by_kind = dict(
+                conn.execute(select(alerts.c.alert_kind, func.count()).group_by(alerts.c.alert_kind)).all()
+            )
+            loc_basis = dict(
+                conn.execute(
+                    select(alert_locations.c.location_basis, func.count()).group_by(
+                        alert_locations.c.location_basis
+                    )
+                ).all()
+            )
             total = conn.execute(select(func.count()).select_from(alerts)).scalar_one()
             n_locations = conn.execute(select(func.count()).select_from(alert_locations)).scalar_one()
         return {

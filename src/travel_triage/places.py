@@ -33,7 +33,7 @@ def key(text: str) -> str:
 
 @dataclass(frozen=True)
 class Place:
-    kind: str           # "country", "admin1" or "city"
+    kind: str  # "country", "admin1" or "city"
     country_code: str
     name: str
     admin1: str
@@ -51,7 +51,7 @@ class Gazetteer:
                 self.countries[p.country_code] = p
             else:
                 names = {key(p.name)}
-                if p.kind == "admin1":   # "Mecca Region" is also found as "Mecca"
+                if p.kind == "admin1":  # "Mecca Region" is also found as "Mecca"
                     names.add(_ADMIN_SUFFIX.sub("", key(p.name)))
                 for n in names:
                     self._by_name.setdefault((p.country_code, n), []).append(p)
@@ -60,15 +60,33 @@ class Gazetteer:
             lst.sort(key=lambda p: (p.kind != "city", -p.population))
 
     @classmethod
-    def from_file(cls, path: Path = PLACES_FILE) -> "Gazetteer":
+    def from_file(cls, path: Path = PLACES_FILE) -> Gazetteer:
         places = []
         with gzip.open(path, "rt", encoding="utf-8", newline="") as fh:
             for r in csv.DictReader(fh):
-                places.append(Place(r["kind"], r["country_code"], r["name"], r["admin1"],
-                                    float(r["lat"]), float(r["lon"]), int(r["population"])))
+                places.append(
+                    Place(
+                        r["kind"],
+                        r["country_code"],
+                        r["name"],
+                        r["admin1"],
+                        float(r["lat"]),
+                        float(r["lon"]),
+                        int(r["population"]),
+                    )
+                )
                 if r["ascii_name"] != r["name"]:
-                    places.append(Place(r["kind"], r["country_code"], r["ascii_name"], r["admin1"],
-                                        float(r["lat"]), float(r["lon"]), int(r["population"])))
+                    places.append(
+                        Place(
+                            r["kind"],
+                            r["country_code"],
+                            r["ascii_name"],
+                            r["admin1"],
+                            float(r["lat"]),
+                            float(r["lon"]),
+                            int(r["population"]),
+                        )
+                    )
         return cls(places)
 
     def country_name(self, code: str) -> str:

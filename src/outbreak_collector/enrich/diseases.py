@@ -57,7 +57,7 @@ class DiseaseMatcher:
                 self._patterns.append((pat, did, False))
 
     @classmethod
-    def from_files(cls, table_csv: Path, aliases_toml: Path) -> "DiseaseMatcher":
+    def from_files(cls, table_csv: Path, aliases_toml: Path) -> DiseaseMatcher:
         with open(table_csv, newline="", encoding="utf-8") as fh:
             diseases = {row["id"]: Disease(row["id"], row["disease"]) for row in csv.DictReader(fh)}
         with open(aliases_toml, "rb") as fh:

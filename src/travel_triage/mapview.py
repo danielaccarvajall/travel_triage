@@ -23,6 +23,7 @@ a local file and makes no outside request at all.
 from __future__ import annotations
 
 import html
+import itertools
 import json
 from datetime import date, timedelta
 from functools import lru_cache
@@ -35,16 +36,22 @@ from .places import WORLD_FILE
 from .reference import Reference
 from .rules import AUTHORITY_RANK, Assessment, Level, alert_overlaps_stay, haversine_km
 
-AUTHORITY_COLOURS = {"official_agency": "#c0392b", "government_advisory": "#8e44ad",
-                     "secondary": "#e67e22", "news": "#d4ac0d"}
+AUTHORITY_COLOURS = {
+    "official_agency": "#c0392b",
+    "government_advisory": "#8e44ad",
+    "secondary": "#e67e22",
+    "news": "#d4ac0d",
+}
 STAY_COLOUR, TRANSIT_COLOUR = "#1f5fa8", "#7b3fa0"
 # CARTO "Voyager" basemap (free with attribution): built on OpenStreetMap data but
 # labelled in Latin script (mostly English), unlike the standard OpenStreetMap
 # tiles, which show local scripts such as Arabic or Chinese.
 TILES_URL = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-TILES_ATTR = ("&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors "
-              "&copy; <a href='https://carto.com/attributions'>CARTO</a>")
-REGION_RADIUS_M = 90_000   # ring drawn around a region's centre: an area, not a point
+TILES_ATTR = (
+    "&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors "
+    "&copy; <a href='https://carto.com/attributions'>CARTO</a>"
+)
+REGION_RADIUS_M = 90_000  # ring drawn around a region's centre: an area, not a point
 
 
 @lru_cache(maxsize=1)
@@ -52,8 +59,9 @@ def world_geojson() -> dict:
     return json.loads(WORLD_FILE.read_text(encoding="utf-8"))
 
 
-def alerts_for_map(patient: Patient, alerts: list[OutbreakAlert], ref: Reference,
-                   show_all: bool, recent_days: int = 120) -> list[OutbreakAlert]:
+def alerts_for_map(
+    patient: Patient, alerts: list[OutbreakAlert], ref: Reference, show_all: bool, recent_days: int = 120
+) -> list[OutbreakAlert]:
     """Alerts worth drawing.
 
     Default: reports whose period overlaps a stay and that are either in a
@@ -73,9 +81,16 @@ def alerts_for_map(patient: Patient, alerts: list[OutbreakAlert], ref: Reference
         for s in patient.route:
             if not alert_overlaps_stay(a, s, ref):
                 continue
-            if any(p.country_code == s.country_code or (
-                    p.precision in ("city", "admin1") and p.lat is not None and s.lat is not None
-                    and haversine_km(p.lat, p.lon, s.lat, s.lon) <= radius) for p in a.places):
+            if any(
+                p.country_code == s.country_code
+                or (
+                    p.precision in ("city", "admin1")
+                    and p.lat is not None
+                    and s.lat is not None
+                    and haversine_km(p.lat, p.lon, s.lat, s.lon) <= radius
+                )
+                for p in a.places
+            ):
                 out.append(a)
                 break
     return out
@@ -96,21 +111,40 @@ def _popup(a: OutbreakAlert, place, t) -> str:
     )
 
 
-def build_map(patient: Patient, assessment: Assessment, alerts: list[OutbreakAlert], ref: Reference,
-              t, country_name=lambda c: c, show_all: bool = False, tiles: bool = True,
-              recent_days: int = 120) -> folium.Map:
+def build_map(
+    patient: Patient,
+    assessment: Assessment,
+    alerts: list[OutbreakAlert],
+    ref: Reference,
+    t,
+    country_name=lambda c: c,
+    show_all: bool = False,
+    tiles: bool = True,
+    recent_days: int = 120,
+) -> folium.Map:
     fmap = folium.Map(location=[20, 10], zoom_start=2, tiles=None, control_scale=True, world_copy_jump=True)
     if tiles:
-        folium.TileLayer(TILES_URL, attr=TILES_ATTR, name="CARTO Voyager", subdomains="abcd",
-                         max_zoom=19, control=False).add_to(fmap)
+        folium.TileLayer(
+            TILES_URL, attr=TILES_ATTR, name="CARTO Voyager", subdomains="abcd", max_zoom=19, control=False
+        ).add_to(fmap)
     world = world_geojson()
     if not tiles:
-        folium.GeoJson(world, name="borders", style_function=lambda f: {
-            "fillColor": "#f3f1ec", "color": "#9a9a9a", "weight": 0.6, "fillOpacity": 1},
-            control=False).add_to(fmap)
+        folium.GeoJson(
+            world,
+            name="borders",
+            style_function=lambda f: {
+                "fillColor": "#f3f1ec",
+                "color": "#9a9a9a",
+                "weight": 0.6,
+                "fillOpacity": 1,
+            },
+            control=False,
+        ).add_to(fmap)
 
     shown = alerts_for_map(patient, alerts, ref, show_all, recent_days)
-    flagged = {e.alert.alert_id for d in assessment.diseases if d.level != Level.NOT_FLAGGED for e in d.evidence}
+    flagged = {
+        e.alert.alert_id for d in assessment.diseases if d.level != Level.NOT_FLAGGED for e in d.evidence
+    }
 
     # Country-level reports shade the country. Without "show all", only the
     # visited countries are shaded: a "Global measles" notice lists ~200
@@ -136,20 +170,35 @@ def build_map(patient: Patient, assessment: Assessment, alerts: list[OutbreakAle
         place_label = items[0][1].label
         unique = {a.alert_id: (a, p) for a, p in items}.values()
         latest = sorted(unique, key=lambda ap: ap[0].published or date.min, reverse=True)
-        body = "<hr style='margin:4px 0'>".join(
-            _popup(a, p, t) for a, p in latest[:5])
+        body = "<hr style='margin:4px 0'>".join(_popup(a, p, t) for a, p in latest[:5])
         if len(latest) > 5:
             body += f"<br><i>{html.escape(t('evidence.more', n=len(latest) - 5))}</i>"
         diseases = sorted({a.disease_name for a, _ in items if a.disease_name})
         tooltip = f"{place_label} ({t('basis.' + items[0][1].basis)}): {', '.join(diseases)}"
         popup = folium.Popup(body, max_width=340)
         if is_city:
-            folium.CircleMarker([lat, lon], radius=6, color=colour, weight=3.5 if used else 1.5, fill=True,
-                                fill_opacity=0.85, tooltip=tooltip, popup=popup).add_to(precise_layer)
-        else:   # a region: draw an area around its approximate centre, no centre dot
-            folium.Circle([lat, lon], radius=REGION_RADIUS_M, color=colour, weight=3 if used else 1.5,
-                          fill=True, fill_opacity=0.12, dash_array="6 4",
-                          tooltip=tooltip, popup=popup).add_to(precise_layer)
+            folium.CircleMarker(
+                [lat, lon],
+                radius=6,
+                color=colour,
+                weight=3.5 if used else 1.5,
+                fill=True,
+                fill_opacity=0.85,
+                tooltip=tooltip,
+                popup=popup,
+            ).add_to(precise_layer)
+        else:  # a region: draw an area around its approximate centre, no centre dot
+            folium.Circle(
+                [lat, lon],
+                radius=REGION_RADIUS_M,
+                color=colour,
+                weight=3 if used else 1.5,
+                fill=True,
+                fill_opacity=0.12,
+                dash_array="6 4",
+                tooltip=tooltip,
+                popup=popup,
+            ).add_to(precise_layer)
 
     country_layer = folium.FeatureGroup(name=t("map.layer_country"))
     polygons = {f["properties"]["iso2"]: f for f in world["features"]}
@@ -157,26 +206,42 @@ def build_map(patient: Patient, assessment: Assessment, alerts: list[OutbreakAle
         best = min(items, key=lambda a: AUTHORITY_RANK.get(a.source_authority, 9))
         colour = AUTHORITY_COLOURS.get(best.source_authority, "#888")
         diseases = sorted({a.disease_name for a in items if a.disease_name})
+
         def country_place(a, cc=cc):
             return next(p for p in a.places if p.country_code == cc and p.precision == "country")
+
         uniq = list({a.alert_id: a for a in items}.values())
         body = "<hr style='margin:4px 0'>".join(
             _popup(a, country_place(a), t)
-            for a in sorted(uniq, key=lambda a: a.published or date.min, reverse=True)[:6])
+            for a in sorted(uniq, key=lambda a: a.published or date.min, reverse=True)[:6]
+        )
         tooltip = f"{country_name(cc)}: {', '.join(diseases)}"
         if cc in polygons:
             folium.GeoJson(
-                polygons[cc], style_function=lambda f, c=colour: {
-                    "fillColor": c, "color": c, "weight": 1, "fillOpacity": 0.25},
-                tooltip=tooltip, popup=folium.Popup(body, max_width=340),
+                polygons[cc],
+                style_function=lambda f, c=colour: {
+                    "fillColor": c,
+                    "color": c,
+                    "weight": 1,
+                    "fillOpacity": 0.25,
+                },
+                tooltip=tooltip,
+                popup=folium.Popup(body, max_width=340),
             ).add_to(country_layer)
-        else:   # small countries missing from the 1:110m borders file
+        else:  # small countries missing from the 1:110m borders file
             loc = next((s for s in patient.route if s.country_code == cc and s.lat is not None), None)
             p = next((p for a in items for p in a.places if p.country_code == cc and p.lat is not None), None)
             point = (p.lat, p.lon) if p else ((loc.lat, loc.lon) if loc else None)
             if point:
-                folium.Circle(point, radius=60000, color=colour, fill=True, fill_opacity=0.25,
-                              tooltip=tooltip, popup=folium.Popup(body, max_width=340)).add_to(country_layer)
+                folium.Circle(
+                    point,
+                    radius=60000,
+                    color=colour,
+                    fill=True,
+                    fill_opacity=0.25,
+                    tooltip=tooltip,
+                    popup=folium.Popup(body, max_width=340),
+                ).add_to(country_layer)
     country_layer.add_to(fmap)
     precise_layer.add_to(fmap)
 
@@ -193,15 +258,25 @@ def build_map(patient: Patient, assessment: Assessment, alerts: list[OutbreakAle
         folium.Marker(
             [s.lat, s.lon],
             tooltip=f"{i}. {html.escape(s.place or country_name(s.country_code))} ({kind}) {dates}",
-            icon=folium.DivIcon(html=(
-                f"<div style='background:{colour};color:#fff;border:2px solid #fff;border-radius:50%;"
-                f"width:26px;height:26px;line-height:22px;text-align:center;font:bold 13px sans-serif;"
-                f"box-shadow:0 1px 4px rgba(0,0,0,.5)'>{i}</div>"), icon_size=(26, 26), icon_anchor=(13, 13)),
+            icon=folium.DivIcon(
+                html=(
+                    f"<div style='background:{colour};color:#fff;border:2px solid #fff;border-radius:50%;"
+                    f"width:26px;height:26px;line-height:22px;text-align:center;font:bold 13px sans-serif;"
+                    f"box-shadow:0 1px 4px rgba(0,0,0,.5)'>{i}</div>"
+                ),
+                icon_size=(26, 26),
+                icon_anchor=(13, 13),
+            ),
         ).add_to(route_layer)
-    for (a, pa), (b, pb) in zip(points, points[1:]):
+    for (a, pa), (b, pb) in itertools.pairwise(points):
         transit = StopKind.TRANSIT in (a.kind, b.kind)
-        folium.PolyLine([pa, pb], color=TRANSIT_COLOUR if transit else STAY_COLOUR, weight=2.5,
-                        dash_array="6 6" if transit else None, opacity=0.9).add_to(route_layer)
+        folium.PolyLine(
+            [pa, pb],
+            color=TRANSIT_COLOUR if transit else STAY_COLOUR,
+            weight=2.5,
+            dash_array="6 6" if transit else None,
+            opacity=0.9,
+        ).add_to(route_layer)
     route_layer.add_to(fmap)
     folium.LayerControl(collapsed=True).add_to(fmap)
 
@@ -217,8 +292,10 @@ def build_map(patient: Patient, assessment: Assessment, alerts: list[OutbreakAle
 # world view: every report, no patient
 # --------------------------------------------------------------------------
 
-def filter_alerts(alerts: list[OutbreakAlert], *, diseases=None, authorities=None, statuses=None,
-                  since: date | None = None) -> list[OutbreakAlert]:
+
+def filter_alerts(
+    alerts: list[OutbreakAlert], *, diseases=None, authorities=None, statuses=None, since: date | None = None
+) -> list[OutbreakAlert]:
     """Reports for the worldwide map. Travel advice is context, so it is left out."""
     out = []
     for a in alerts:
@@ -236,11 +313,26 @@ def filter_alerts(alerts: list[OutbreakAlert], *, diseases=None, authorities=Non
     return out
 
 
-def build_world_map(alerts: list[OutbreakAlert], ref: Reference, t, country_name=lambda c: c,
-                    tiles: bool = True, today: date | None = None) -> folium.Map:
+def build_world_map(
+    alerts: list[OutbreakAlert],
+    ref: Reference,
+    t,
+    country_name=lambda c: c,
+    tiles: bool = True,
+    today: date | None = None,
+) -> folium.Map:
     """The same visual grammar as the patient map, for already-filtered reports."""
     today = today or date.today()
     oldest = min((a.published for a in alerts if a.published), default=today)
     empty = Assessment(diseases=[], margin_days=0)
-    return build_map(Patient(seen_on=today), empty, alerts, ref, t, country_name=country_name,
-                     show_all=True, tiles=tiles, recent_days=(today - oldest).days + 1)
+    return build_map(
+        Patient(seen_on=today),
+        empty,
+        alerts,
+        ref,
+        t,
+        country_name=country_name,
+        show_all=True,
+        tiles=tiles,
+        recent_days=(today - oldest).days + 1,
+    )

@@ -97,9 +97,7 @@ class EcdcConnector(Connector):
             time_el = card.select_one("time[datetime]")
             desc = card.select_one(".ecdc-card__description")
             badges = [b.get_text(strip=True) for b in card.select(".badge")]
-            updated = (
-                datetime.fromisoformat(time_el["datetime"].replace("Z", "+00:00")) if time_el else None
-            )
+            updated = datetime.fromisoformat(time_el["datetime"].replace("Z", "+00:00")) if time_el else None
             # Links look like /en/public-health-events/2026-evd-00017/2026-11-20:
             # an event code followed by the date of this update. The event code is
             # the stable id, so a new weekly update *updates* the alert instead of
@@ -109,7 +107,10 @@ class EcdcConnector(Connector):
             if "Active" in badges:
                 status, reason = AlertStatus.ACTIVE, "Marked 'Active' on the ECDC public health events page."
             elif "Not active" in badges:
-                status, reason = AlertStatus.CLOSED, "Marked 'Not active' on the ECDC public health events page."
+                status, reason = (
+                    AlertStatus.CLOSED,
+                    "Marked 'Not active' on the ECDC public health events page.",
+                )
             category = next((b for b in badges if b in ("Outbreaks", "Periodic monitoring")), None)
             out.append(
                 RawItem(
@@ -159,8 +160,10 @@ class EcdcConnector(Connector):
 
     def parse_detail(self, html: str) -> str:
         soup = BeautifulSoup(html, "lxml")
-        texts = list(dict.fromkeys(  # exact duplicates out, order kept
-            t for t in (el.get_text(" ", strip=True) for el in soup.select(".wysiwyg-content")) if t
-        ))
+        texts = list(
+            dict.fromkeys(  # exact duplicates out, order kept
+                t for t in (el.get_text(" ", strip=True) for el in soup.select(".wysiwyg-content")) if t
+            )
+        )
         # The page repeats the summary inside the longer text; keep the longer one.
         return " ".join(t for t in texts if not any(t != o and t in o for o in texts))

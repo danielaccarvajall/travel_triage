@@ -17,16 +17,24 @@ def gaz():
     return default_gazetteer()
 
 
-@pytest.mark.parametrize("country,typed,found", [
-    ("NG", "Lagos", "Lagos"), ("ID", "Ubud, Bali", "Ubud"), ("ID", "Bali", "Bali"),
-    ("SA", "Mecca", "Mecca Region"), ("ES", "malaga", "Málaga"), ("CD", "Goma", "Goma"),
-])
+@pytest.mark.parametrize(
+    "country,typed,found",
+    [
+        ("NG", "Lagos", "Lagos"),
+        ("ID", "Ubud, Bali", "Ubud"),
+        ("ID", "Bali", "Bali"),
+        ("SA", "Mecca", "Mecca Region"),
+        ("ES", "malaga", "Málaga"),
+        ("CD", "Goma", "Goma"),
+    ],
+)
 def test_find_places(gaz, country, typed, found):
     assert gaz.find(country, typed).name == found
 
 
 def test_unknown_place_falls_back_to_country_centre(gaz):
     from travel_triage.patient import Stop
+
     s = gaz.locate(Stop("NG", "Nowhereville"))
     assert not s.place_found and s.lat is not None
 
@@ -38,8 +46,11 @@ DEMO_ALERTS = [
     alert("mers", "SA", alert_id=3),
 ]
 EXPECTED_HIGH = {
-    "dengue_delayed": "dengue", "nigeria_egypt": "malaria_pf", "ebola_hcw": "ebola",
-    "lake_malawi": "schisto", "hajj": "mers",
+    "dengue_delayed": "dengue",
+    "nigeria_egypt": "malaria_pf",
+    "ebola_hcw": "ebola",
+    "lake_malawi": "schisto",
+    "hajj": "mers",
 }
 
 
@@ -68,6 +79,10 @@ def test_map_renders_route_and_alerts(gaz):
     for s in p.route:
         gaz.locate(s)
     result = assess(p, DEMO_ALERTS, ref, country_name=gaz.country_name)
-    html = build_map(p, result, DEMO_ALERTS, ref, Translator("en"), gaz.country_name, tiles=False).get_root().render()
+    html = (
+        build_map(p, result, DEMO_ALERTS, ref, Translator("en"), gaz.country_name, tiles=False)
+        .get_root()
+        .render()
+    )
     assert "North Kivu" in html and "Goma" in html
-    assert "openstreetmap" not in html.lower()       # offline mode makes no tile requests
+    assert "openstreetmap" not in html.lower()  # offline mode makes no tile requests
