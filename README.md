@@ -18,11 +18,12 @@ Travel Triage helps a doctor seeing an unwell returning traveller to ask the rig
 ## Our solution
 
 - **A guided consultation form.** It covers the patient, every place visited with dates (including transits), vaccines, malaria prophylaxis and exposures. Nothing is assessed until **Assess risk** is pressed, and required fields block the assessment until they are filled in. This way, the questions most often forgotten cannot be skipped.
-- **Explainable HIGH / LOW flags.** Each disease card says why it was flagged:
-  - the outbreak report at or near a visited place, or the endemic area;
-  - the incubation window;
-  - matching symptoms, exposures and vaccines.
-  
+- **Epidemiological results, not probabilities.** Each disease gets one category: *Potential exposure identified*, *Possible epidemiological match*, *No matching alert found in the queried sources* (which does not rule out infection) or *Insufficient information*. A separate **Must not miss · act today** label marks severe diseases where guidance asks for same-day action; it is a warning, not a probability. The evidence is shown in separate blocks:
+  - outbreak report or endemic area;
+  - dates and incubation;
+  - symptoms;
+  - exposures, vaccines and transits.
+
   Each card also shows red flags ("isolate first", "same-day malaria test") and suggested tests. Diseases set aside are listed with the reason, so the clinician can disagree.
 - **Follow-up questions.** The app suggests what to ask next, for example "did they leave the airport in Cairo?" or "any travel in the past 3 years?".
 - **A map** of the route and the outbreak reports around it. City, region and country precision are drawn differently, so a rough location never looks exact.
@@ -35,7 +36,7 @@ Travel Triage helps a doctor seeing an unwell returning traveller to ask the rig
 - **Private by design.** No patient data is stored, logged or sent anywhere, and no AI language model is used.
 - **A note for the patient record.** It contains the route, flags with their reasons, suggested tests and dated sources. You can copy it as text or download it as a PDF; it is built in memory and never saved.
 - **A worldwide outbreak map.** It shows every report in the database without a patient, and can be filtered by disease, publisher, status and period.
-- **A guided demo** for presentations. In five steps, it shows a missed stopover in Cairo, falciparum malaria flagged HIGH, the route on the map and the note for the record.
+- **A guided demo** for presentations. In five steps, it shows a missed stopover in Cairo, a potential exposure to falciparum malaria marked *act today*, the route on the map and the note for the record.
 - **English and Spanish** interface.
 - **Free to run.** The whole system uses free data sources, open-source software and free hosting.
 

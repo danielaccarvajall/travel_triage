@@ -138,7 +138,12 @@ def build_note(
         if not items:
             sec.lines.append(t("note.none"))
         for d in items:
-            sec.lines.append(f"## {d.disease.name}")
+            head = d.disease.name
+            if d.category == "insufficient":
+                head += f" ({t('level.insufficient')})"
+            if d.act_today:
+                head += f" - {t('note.act_today')}"
+            sec.lines.append(f"## {head}")
             sec.lines += [f"- {r}" for r in _best_reasons(d, t)]
             if d.disease.red_flag:
                 sec.lines.append(f"{t('note.red_flag')}: {d.disease.red_flag}")
