@@ -19,7 +19,15 @@ After a complete form is submitted:
 6. **Results**: one card per disease with its key reasons, suggested tests and a *Details* panel listing every reason, the reports used and disease-specific questions.
 7. **Map**: the route, with outbreak reports around it.
 
-Below the map are the diseases set aside, a downloadable text summary, source update times and *How it works*.
+Below the map are:
+- the diseases set aside;
+- **Note for the patient record** (`src/travel_triage/report.py`): a structured summary to copy, or download as a PDF made in memory with `fpdf2`;
+- the source update times;
+- *How it works*.
+
+The sidebar has two more features:
+- **View** switches to the **worldwide outbreak map**, which shows every report without a patient and can be filtered by disease, publisher, status and period. The form keeps its values when you switch views.
+- **Guided demo** (`src/travel_triage/tour.py`) runs a five-step story for presentations. Back and Next load each stage, and the page scrolls to the part being discussed.
 
 The interface is available in **English and Spanish** (sidebar). Every sentence lives in `src/travel_triage/locales/<language>.json`, so adding a language is a translation job: copy `en.json` and translate the values. Disease names, tests and red flags come from the reference table and stay in English. The look (colours, cards, larger type) is in `assets/style.css` and `.streamlit/config.toml`.
 

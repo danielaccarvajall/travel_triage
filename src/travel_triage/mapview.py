@@ -15,8 +15,8 @@ Visual grammar (also explained in the legend under the map):
   orange = secondary source, yellow = news.
 * Travel advice (FCDO) is not drawn: it is context, not a report of cases.
 
-Base map tiles are optional. Tile servers only receive the map area being
-viewed, never patient details, but "offline" mode draws country borders from
+Base map tiles (CARTO Voyager, Latin-script labels) are optional. Tile servers
+only receive the map area being viewed, never patient details, but "offline" mode draws country borders from
 a local file and makes no outside request at all.
 """
 
@@ -38,6 +38,12 @@ from .rules import AUTHORITY_RANK, Assessment, Level, alert_overlaps_stay, haver
 AUTHORITY_COLOURS = {"official_agency": "#c0392b", "government_advisory": "#8e44ad",
                      "secondary": "#e67e22", "news": "#d4ac0d"}
 STAY_COLOUR, TRANSIT_COLOUR = "#1f5fa8", "#7b3fa0"
+# CARTO "Voyager" basemap (free with attribution): built on OpenStreetMap data but
+# labelled in Latin script (mostly English), unlike the standard OpenStreetMap
+# tiles, which show local scripts such as Arabic or Chinese.
+TILES_URL = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+TILES_ATTR = ("&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors "
+              "&copy; <a href='https://carto.com/attributions'>CARTO</a>")
 REGION_RADIUS_M = 90_000   # ring drawn around a region's centre: an area, not a point
 
 
@@ -91,16 +97,19 @@ def _popup(a: OutbreakAlert, place, t) -> str:
 
 
 def build_map(patient: Patient, assessment: Assessment, alerts: list[OutbreakAlert], ref: Reference,
-              t, country_name=lambda c: c, show_all: bool = False, tiles: bool = True) -> folium.Map:
-    fmap = folium.Map(location=[20, 10], zoom_start=2, tiles="OpenStreetMap" if tiles else None,
-                      control_scale=True, world_copy_jump=True)
+              t, country_name=lambda c: c, show_all: bool = False, tiles: bool = True,
+              recent_days: int = 120) -> folium.Map:
+    fmap = folium.Map(location=[20, 10], zoom_start=2, tiles=None, control_scale=True, world_copy_jump=True)
+    if tiles:
+        folium.TileLayer(TILES_URL, attr=TILES_ATTR, name="CARTO Voyager", subdomains="abcd",
+                         max_zoom=19, control=False).add_to(fmap)
     world = world_geojson()
     if not tiles:
         folium.GeoJson(world, name="borders", style_function=lambda f: {
             "fillColor": "#f3f1ec", "color": "#9a9a9a", "weight": 0.6, "fillOpacity": 1},
             control=False).add_to(fmap)
 
-    shown = alerts_for_map(patient, alerts, ref, show_all)
+    shown = alerts_for_map(patient, alerts, ref, show_all, recent_days)
     flagged = {e.alert.alert_id for d in assessment.diseases if d.level != Level.NOT_FLAGGED for e in d.evidence}
 
     # Country-level reports shade the country. Without "show all", only the
@@ -202,3 +211,36 @@ def build_map(patient: Patient, assessment: Assessment, alerts: list[OutbreakAle
         pad = 4 if len(points) > 1 else 8
         fmap.fit_bounds([[min(lats) - pad, min(lons) - pad], [max(lats) + pad, max(lons) + pad]])
     return fmap
+
+
+# --------------------------------------------------------------------------
+# world view: every report, no patient
+# --------------------------------------------------------------------------
+
+def filter_alerts(alerts: list[OutbreakAlert], *, diseases=None, authorities=None, statuses=None,
+                  since: date | None = None) -> list[OutbreakAlert]:
+    """Reports for the worldwide map. Travel advice is context, so it is left out."""
+    out = []
+    for a in alerts:
+        if a.is_advice or not a.disease_id or not a.places:
+            continue
+        if diseases and a.disease_id not in diseases:
+            continue
+        if authorities and a.source_authority not in authorities:
+            continue
+        if statuses and a.status not in statuses:
+            continue
+        if since and (a.published is None or a.published < since):
+            continue
+        out.append(a)
+    return out
+
+
+def build_world_map(alerts: list[OutbreakAlert], ref: Reference, t, country_name=lambda c: c,
+                    tiles: bool = True, today: date | None = None) -> folium.Map:
+    """The same visual grammar as the patient map, for already-filtered reports."""
+    today = today or date.today()
+    oldest = min((a.published for a in alerts if a.published), default=today)
+    empty = Assessment(diseases=[], margin_days=0)
+    return build_map(Patient(seen_on=today), empty, alerts, ref, t, country_name=country_name,
+                     show_all=True, tiles=tiles, recent_days=(today - oldest).days + 1)

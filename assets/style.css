@@ -157,3 +157,22 @@ p, li, .stMarkdown { line-height: 1.55; }
 .tt-dot { flex: none; width: .65rem; height: .65rem; border-radius: 50%; margin-top: .4rem; }
 .tt-dot.ok { background: #2e8b57; box-shadow: 0 0 0 3px rgba(46,139,87,.18); }
 .tt-dot.bad { background: #d64545; box-shadow: 0 0 0 3px rgba(214,69,69,.18); }
+
+/* ---------- worldwide map tiles ---------- */
+.tt-tiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) { .tt-tiles.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tt-tile.blue { background: linear-gradient(135deg, #133e73, #1d5fa8); }
+.tt-tile.teal { background: linear-gradient(135deg, #0b6e70, #12a3a5); }
+.tt-tile.purple { background: linear-gradient(135deg, #4d2c78, #7e52b8); }
+
+/* ---------- guided demo panel ---------- */
+.tt-tour { background: linear-gradient(160deg, #0b2545, #1d5fa8); color: #fff; border-radius: 14px; padding: .9rem 1rem;
+           margin: .2rem 0 .6rem 0; box-shadow: 0 10px 26px rgba(11,37,69,.22); border-left: 8px solid #f6c453; }
+.tt-tour h3 { color: #fff; margin: .4rem 0 .3rem 0; padding: 0; font-size: 1.1rem; font-weight: 800; }
+.tt-tour p { color: #e3edf8; margin: 0; font-size: .92rem; line-height: 1.5; }
+.tt-tour b { color: #f6c453; }
+.tt-tour-top { display: flex; flex-direction: column; gap: .4rem; }
+.tt-tour-kicker { text-transform: uppercase; letter-spacing: .1em; font-size: .78rem; font-weight: 800; color: #f6c453; }
+.tt-tour-dots { display: inline-flex; gap: .35rem; }
+.tt-dot-step { width: 1.6rem; height: .35rem; border-radius: 4px; background: rgba(255,255,255,.25); }
+.tt-dot-step.on { background: #f6c453; }

@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import html
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -31,13 +31,15 @@ from travel_triage.alerts import load_alerts  # noqa: E402
 from travel_triage.demo import load_demo_cases, to_patient  # noqa: E402
 from travel_triage.followup import follow_ups  # noqa: E402
 from travel_triage.i18n import Translator, available_languages  # noqa: E402
-from travel_triage.mapview import build_map  # noqa: E402
+from travel_triage.mapview import build_map, build_world_map, filter_alerts  # noqa: E402
 from travel_triage.patient import Patient, Stop, StopKind  # noqa: E402
 from travel_triage.places import default_gazetteer  # noqa: E402
 from travel_triage.reference import default_reference  # noqa: E402
 from travel_triage.rules import (  # noqa: E402
-    AUTHORITY_RANK, Assessment, DiseaseAssessment, Level, alert_window, assess,
+    AUTHORITY_RANK, DiseaseAssessment, Level, alert_window, assess,
 )
+from travel_triage.report import build_note, to_pdf, to_text  # noqa: E402
+from travel_triage.tour import STEPS as TOUR_STEPS, tour_patient  # noqa: E402
 from travel_triage.validation import form_problems  # noqa: E402
 
 st.set_page_config(page_title="Travel Triage", page_icon=":material/travel_explore:", layout="wide")
@@ -117,6 +119,9 @@ def init_state() -> None:
     st.session_state.setdefault("seen_on", date.today())
     st.session_state.setdefault("submitted", None)      # the Patient last assessed
     st.session_state.setdefault("problems", [])
+    st.session_state.setdefault("tour_step", None)       # guided demo: current step, or None
+    st.session_state.setdefault("scroll_to", None)
+    st.session_state.setdefault("view", "assess")
 
 
 def load_patient_into_form(p: Patient) -> None:
@@ -137,15 +142,46 @@ def load_patient_into_form(p: Patient) -> None:
     st.session_state.problems = []
 
 
+FORM_KEYS = ["age", "sex", "pregnant", "history", "symptoms", "other_symptoms", "onset", "transits_asked",
+             "vaccines", "vaccines_asked", "prophylaxis", "exposures", "exposures_asked"]
+
+
+def keep_form_state() -> None:
+    """Streamlit forgets a widget's value when the widget is not drawn (e.g. on the
+    worldwide map view). Re-assigning the values each run keeps the form filled in."""
+    for k in FORM_KEYS:
+        if k in st.session_state:
+            st.session_state[k] = st.session_state[k]
+
+
+def apply_tour_step(n: int) -> None:
+    """Load the guided demo at step ``n`` (see src/travel_triage/tour.py)."""
+    step = TOUR_STEPS[n]
+    p = tour_patient(step.stage)
+    load_patient_into_form(p)
+    p.route = [gaz.locate(s) for s in p.route]
+    if step.show_errors:
+        st.session_state.problems = form_problems(
+            p, sex_chosen=True, prophylaxis_chosen=True,
+            stop_name=lambda s: s.place or CODE_TO_NAME.get(s.country_code, s.country_code))
+    st.session_state.submitted = p if step.submitted else None
+    st.session_state.update(tour_step=n, scroll_to=step.anchor, view="assess", demo_choice=None)
+
+
+def end_tour() -> None:
+    st.session_state.tour_step = None
+
+
 def on_load_demo(cases: dict) -> None:
     choice = st.session_state.get("demo_choice")
     if choice in cases:
         load_patient_into_form(to_patient(cases[choice]))
+        st.session_state.tour_step = None
 
 
 def on_clear() -> None:
     load_patient_into_form(Patient())
-    st.session_state.update(sex=None, prophylaxis=None, demo_choice=None)
+    st.session_state.update(sex=None, prophylaxis=None, demo_choice=None, tour_step=None)
 
 
 def _as_date(v) -> date | None:
@@ -186,10 +222,10 @@ def esc(text) -> str:
     return html.escape(str(text))
 
 
-def section(icon_name: str, title: str, colour: str, num: str = "", hint: str = "") -> None:
-    """A bold coloured band that opens each part of the page."""
+def section(icon_name: str, title: str, colour: str, num: str = "", hint: str = "", anchor: str = "") -> None:
+    """A bold coloured band that opens each part of the page (``anchor``: id to scroll to)."""
     st.markdown(
-        f"<div class='tt-section {colour}'><span class='tt-ico'>{ICONS.get(icon_name, '')}</span><h2>{esc(title)}</h2>"
+        f"<div class='tt-section {colour}'{f' id={chr(39)}{anchor}{chr(39)}' if anchor else ''}><span class='tt-ico'>{ICONS.get(icon_name, '')}</span><h2>{esc(title)}</h2>"
         f"<span class='tt-num'>{esc(num)}</span></div>"
         + (f"<div class='tt-hint'>{esc(hint)}</div>" if hint else ""), unsafe_allow_html=True)
 
@@ -318,33 +354,12 @@ def _n(x: float) -> str:
     return str(int(x)) if float(x).is_integer() else str(x)
 
 
-def text_summary(p: Patient, a: Assessment, fus, t) -> str:
-    lines = [t("export.title"), f"{t('export.generated')}: {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC", ""]
-    lines.append(f"{t('export.route')}:")
-    for i, s in enumerate(p.route, 1):
-        kind = t("route.transit") if s.kind == StopKind.TRANSIT else t("route.stay")
-        lines.append(f"  {i}. {s.place or ''} {CODE_TO_NAME.get(s.country_code, s.country_code)} ({kind}) "
-                     f"{s.arrived or '?'} -> {s.left or '?'}")
-    lines.append(f"{t('patient.onset')}: {p.onset or '?'}")
-    for level, head in ((Level.HIGH, "assess.high"), (Level.LOW, "assess.low")):
-        items = a.by_level(level)
-        if items:
-            lines += ["", t(head).upper()]
-            for d in items:
-                lines.append(f"* {d.disease.name}")
-                lines += [f"    - {t.reason(r)}" for r in d.reasons]
-                lines.append(f"    {t('assess.tests')}: {d.disease.suggested_tests}")
-    if fus:
-        lines += ["", t("export.followups").upper()] + [f"* [{t('priority.' + f.priority)}] {t.followup(f)}" for f in fus]
-    lines += ["", t("export.footer")]
-    return "\n".join(lines)
-
-
 # --------------------------------------------------------------------------
 # page
 # --------------------------------------------------------------------------
 
 init_state()
+keep_form_state()
 demo_cases = {c["id"]: c for c in load_demo_cases()}
 st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
@@ -353,8 +368,16 @@ with st.sidebar:
     lang = st.selectbox("Language / Idioma", list(langs), format_func=lambda c: langs[c], key="lang")
     t = make_translator(lang)
 
+    st.subheader(t("view.title"))
+    st.radio(t("view.title"), ["assess", "world"], key="view", label_visibility="collapsed",
+             format_func=lambda v: t(f"view.{v}"))
+
+    st.subheader(t("tour.sidebar_title"))
+    tour_box = st.container()      # filled below, once the tour helpers are defined
+
     st.subheader(t("sidebar.demo"))
     st.selectbox(t("sidebar.demo"), [None, *demo_cases], key="demo_choice", label_visibility="collapsed",
+                 placeholder=t("sidebar.demo_none"),
                  format_func=lambda k: t("sidebar.demo_none") if k is None else demo_cases[k]["title"])
     if st.session_state.demo_choice:
         st.caption(demo_cases[st.session_state.demo_choice]["summary"])
@@ -394,6 +417,107 @@ st.markdown(
     unsafe_allow_html=True)
 
 
+# ---- worldwide outbreak map (no patient) ----------------------------------------------------------
+def render_world() -> None:
+    section("world", t("world.header"), "purple", "", t("world.hint"), anchor="tt-world")
+    today = date.today()
+    present = sorted({a.disease_id for a in alerts if a.disease_id and not a.is_advice},
+                     key=lambda d: (ref.diseases[d].name if d in ref.diseases else d))
+    with st.container(border=True):
+        c1, c2, c3, c4 = st.columns([2, 1.3, 1.3, 1.2])
+        chosen = c1.multiselect(t("world.diseases"), present, key="world_diseases", placeholder=t("world.all"),
+                                format_func=lambda d: ref.diseases[d].name if d in ref.diseases else d)
+        auths = c2.multiselect(t("world.publisher"), ["official_agency", "secondary", "news"],
+                               key="world_auth", placeholder=t("world.all"),
+                               format_func=lambda v: t(f"authority.{v}"))
+        stats = c3.multiselect(t("world.status"), ["active", "unknown", "closed", "historical"],
+                               default=["active", "unknown"], key="world_status",
+                               format_func=lambda v: t(f"status.{v}"))
+        days = c4.select_slider(t("world.period"), [30, 90, 180, 365, 730], value=180, key="world_days",
+                                format_func=lambda d: t("world.days", n=d))
+    shown = filter_alerts(alerts, diseases=set(chosen), authorities=set(auths), statuses=set(stats),
+                          since=today - timedelta(days=days))
+    countries = {p.country_code for a in shown for p in a.places if p.country_code}
+    precise = sum(1 for a in shown if any(p.precision in ("city", "admin1") for p in a.places))
+    st.markdown(
+        "<div class='tt-tiles four'>"
+        f"<div class='tt-tile blue'><div class='n'>{len(shown)}</div><div class='l'>{esc(t('world.tile_reports'))}</div></div>"
+        f"<div class='tt-tile teal'><div class='n'>{len({a.disease_id for a in shown})}</div><div class='l'>{esc(t('world.tile_diseases'))}</div></div>"
+        f"<div class='tt-tile purple'><div class='n'>{len(countries)}</div><div class='l'>{esc(t('world.tile_countries'))}</div></div>"
+        f"<div class='tt-tile nf'><div class='n'>{precise}</div><div class='l'>{esc(t('world.tile_precise'))}</div></div>"
+        "</div>", unsafe_allow_html=True)
+    from streamlit_folium import st_folium
+
+    tiles = st.toggle(t("map.tiles"), value=True, help=t("map.tiles_help"), key="world_tiles")
+    st_folium(build_world_map(shown, ref, t, country_name=gaz.country_name, tiles=tiles, today=today),
+              height=620, use_container_width=True, returned_objects=[], key="world_map")
+    st.caption(t("map.legend"))
+    rows = []
+    for a in sorted(shown, key=lambda a: a.published or date.min, reverse=True):
+        rows.append({
+            t("world.col_disease"): a.disease_name,
+            t("evidence.place"): "; ".join(p.label for p in a.places[:3]) + (" …" if len(a.places) > 3 else ""),
+            t("evidence.basis"): t(f"basis.{a.places[0].basis}") if a.places else "—",
+            t("evidence.source"): a.source_label,
+            t("evidence.authority"): t(f"authority.{a.source_authority}"),
+            t("evidence.level"): a.severity or "—",
+            t("evidence.status"): t(f"status.{a.status}"),
+            t("evidence.published"): a.published,
+            t("evidence.link"): a.url,
+        })
+    if rows:
+        st.dataframe(pd.DataFrame(rows), hide_index=True, height=420,
+                     column_config={t("evidence.link"): st.column_config.LinkColumn(display_text="open ↗")})
+    else:
+        st.info(t("world.none"), icon=":material/info:")
+    st.caption(t("evidence.level_note"))
+
+
+# ---- guided demo panel --------------------------------------------------------------------------------
+def render_tour(n: int) -> None:
+    total = len(TOUR_STEPS)
+    dots = "".join(f"<span class='tt-dot-step{' on' if i <= n else ''}'></span>" for i in range(total))
+    st.markdown(
+        f"<div class='tt-tour'><div class='tt-tour-top'><span class='tt-tour-kicker'>"
+        f"{esc(t('tour.kicker', n=n + 1, total=total))}</span><span class='tt-tour-dots'>{dots}</span></div>"
+        f"<h3>{esc(t(f'tour.{n + 1}.title'))}</h3><p>{md_inline(t(f'tour.{n + 1}.body'))}</p></div>",
+        unsafe_allow_html=True)
+    if n + 1 < total:
+        st.button(t("tour.next"), on_click=apply_tour_step, args=(n + 1,), type="primary", width="stretch",
+                  icon=":material/arrow_forward:", key="tour_next")
+    b1, b2 = st.columns(2)
+    b1.button(t("tour.back"), on_click=apply_tour_step, args=(n - 1,), disabled=n == 0, width="stretch",
+              icon=":material/arrow_back:", key="tour_back")
+    b2.button(t("tour.end"), on_click=end_tour, width="stretch", icon=":material/close:", key="tour_end")
+
+
+def scroll_to(anchor: str) -> None:
+    """Scroll the page to an element (used by the guided demo)."""
+    js = ("<script>setTimeout(function(){var el=window.parent.document.getElementById("
+          f"{anchor!r});if(el){{el.scrollIntoView({{behavior:'smooth',block:'start'}});}}}},600);</script>")
+    if hasattr(st, "iframe"):          # Streamlit >= 1.5x
+        st.iframe(js, height=1)
+    else:
+        import streamlit.components.v1 as components
+        components.html(js, height=0)
+
+
+# The guided demo lives in the sidebar, so its text stays visible while the page scrolls.
+with tour_box:
+    if st.session_state.tour_step is None:
+        st.caption(t("tour.sidebar_text"))
+        st.button(t("tour.start"), on_click=apply_tour_step, args=(0,), type="primary", width="stretch",
+                  icon=":material/play_circle:", key="tour_start")
+    else:
+        render_tour(st.session_state.tour_step)
+
+if st.session_state.view == "world":
+    render_world()
+    st.markdown(f"<div class='tt-muted' style='margin-top:1.5rem'>{md_inline(t('app.privacy'))}</div>"
+                f"<div class='tt-muted'>{esc(t('app.credits'))}</div>", unsafe_allow_html=True)
+    st.stop()
+
+
 def req(label: str) -> str:
     """Label of a required field."""
     return f"{label} *"
@@ -422,11 +546,12 @@ with left:
             c2.date_input(req(t("patient.onset")), key="onset", value=None, max_value=date.today(),
                           format="DD/MM/YYYY")
             c1, c2 = st.columns(2)
-            c1.text_area(t("patient.history"), key="history", help=t("patient.history_help"), height=100)
-            c2.text_area(t("patient.other_symptoms"), key="other_symptoms", height=100)
+            c1.text_area(t("patient.history"), key="history", help=t("patient.history_help"), height=100,
+                         max_chars=500)
+            c2.text_area(t("patient.other_symptoms"), key="other_symptoms", height=100, max_chars=500)
 
         # ---- 2. travel ------------------------------------------------------------------------
-        section("plane", t("route.header"), "teal", "2", t("route.help"))
+        section("plane", t("route.header"), "teal", "2", t("route.help"), anchor="tt-travel")
         with st.container(border=True):
             edited = st.data_editor(
                 st.session_state.route_df, num_rows="dynamic", hide_index=True, width="stretch",
@@ -434,7 +559,7 @@ with left:
                 column_config={
                     "country": st.column_config.SelectboxColumn(req(t("route.country")),
                                                                 options=[n for _, n in COUNTRIES], width="medium"),
-                    "place": st.column_config.TextColumn(t("route.place"), width="medium"),
+                    "place": st.column_config.TextColumn(t("route.place"), width="medium", max_chars=100),
                     "kind": st.column_config.SelectboxColumn(t("route.kind"), options=["stay", "transit"],
                                                              default="stay", format_func=lambda v: t(f"route.{v}")),
                     "arrived": st.column_config.DateColumn(req(t("route.arrived")), format="DD/MM/YYYY"),
@@ -475,6 +600,7 @@ if pressed:
                      if not NAME_TO_CODE.get(r.get("country") or "")
                      and any(not pd.isna(r.get(c)) and r.get(c) not in ("", None)
                              for c in ("place", "arrived", "left")))
+    st.session_state.tour_step = None   # a manual "Assess risk" ends the guided demo
     sex = st.session_state.sex
     patient = Patient(
         age=st.session_state.age, sex=sex or "unknown",
@@ -493,6 +619,9 @@ if pressed:
                              stop_name=lambda s: s.place or CODE_TO_NAME.get(s.country_code, s.country_code))
     st.session_state.problems = problems
     st.session_state.submitted = None if problems else patient
+    # Keep the submitted table as the form's starting point, so it survives a switch of view.
+    st.session_state.route_df = edited.reset_index(drop=True)
+    st.session_state.route_version += 1
 
 patient: Patient | None = st.session_state.submitted
 problems = st.session_state.problems
@@ -500,7 +629,7 @@ problems = st.session_state.problems
 if problems:
     with left:
         st.markdown(
-            f"<div class='tt-errors'><div class='tt-errors-head'>{icon('alert-triangle')}"
+            f"<div class='tt-errors' id='tt-errors-box'><div class='tt-errors-head'>{icon('alert-triangle')}"
             f"{esc(t('form.errors_title', n=len(problems)))}</div><ul>"
             + "".join(f"<li>{esc(t('form.err.' + code, **params))}</li>" for code, params in problems)
             + "</ul></div>", unsafe_allow_html=True)
@@ -556,7 +685,7 @@ if patient is not None:
         st.info(t("assess.unrelated"), icon=":material/info:")
 
     # ---- 6. results: one card per disease, two per row on wide screens ------------------------------
-    section("stethoscope", t("assess.header"), "coral", "6")
+    section("stethoscope", t("assess.header"), "coral", "6", anchor="tt-results")
 
     def card_grid(items: list[DiseaseAssessment]) -> None:
         cols = st.columns(2, gap="medium")
@@ -574,7 +703,7 @@ if patient is not None:
         st.markdown(f"<div class='tt-group'>{esc(t('assess.none_flagged'))}</div>", unsafe_allow_html=True)
 
     # ---- 7. map --------------------------------------------------------------------------------------
-    section("map-2", t("map.header"), "purple", "7", t("map.hint"))
+    section("map-2", t("map.header"), "purple", "7", t("map.hint"), anchor="tt-map")
     from streamlit_folium import st_folium  # noqa: E402
 
     c1, c2 = st.columns(2)
@@ -591,9 +720,27 @@ if patient is not None:
             st.caption(t("assess.not_flagged_help"))
             for d in nf:
                 render_disease(d, t)
-    st.download_button(t("assess.download"), text_summary(patient, assessment, fus, t),
-                       file_name="travel_triage_summary.txt", mime="text/plain", help=t("assess.download_note"),
-                       icon=":material/download:")
+
+    # ---- 8. clinical note: text to paste into the record, or a PDF (built in memory) -------------------
+    section("clipboard-check", t("note.header"), "teal", "8", t("note.hint"), anchor="tt-note")
+    ok = [s for s in statuses if s.last_success]
+    checked = t("note.data_checked", when=max(s.last_success for s in ok).strftime("%Y-%m-%d %H:%M")) if ok else ""
+    note = build_note(patient, assessment, fus, t, ref, country_name=gaz.country_name, data_checked=checked)
+    note_text = to_text(note)
+    c1, c2 = st.columns([3, 1], gap="medium")
+    with c1:
+        st.code(note_text, language=None, wrap_lines=True, height=420)
+    with c2:
+        st.caption(t("note.copy_hint"))
+        try:
+            st.download_button(t("note.pdf"), to_pdf(note), file_name="travel_triage_note.pdf",
+                               mime="application/pdf", icon=":material/picture_as_pdf:", type="primary",
+                               width="stretch")
+        except ImportError:
+            st.caption(t("note.pdf_missing"))
+        st.download_button(t("note.txt"), note_text, file_name="travel_triage_note.txt", mime="text/plain",
+                           icon=":material/download:", width="stretch")
+        st.caption(t("assess.download_note"))
 
 with st.expander(t("map.sources"), icon=":material/satellite_alt:"):
     st.caption(t("sidebar.schedule"))
@@ -608,3 +755,7 @@ with st.expander(t("tab.method"), icon=":material/menu_book:"):
                   margin=margin))
 st.markdown(f"<div class='tt-muted' style='margin-top:1.5rem'>{md_inline(t('app.privacy'))}</div>"
             f"<div class='tt-muted'>{esc(t('app.credits'))}</div>", unsafe_allow_html=True)
+
+if st.session_state.scroll_to:
+    scroll_to(st.session_state.scroll_to)
+    st.session_state.scroll_to = None
