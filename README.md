@@ -33,6 +33,9 @@ Travel Triage helps a doctor seeing an unwell returning traveller to ask the rig
   - how its place was found;
   - when each source was last checked.
 - **Private by design.** No patient data is stored, logged or sent anywhere, and no AI language model is used.
+- **A note for the patient record.** It contains the route, flags with their reasons, suggested tests and dated sources. You can copy it as text or download it as a PDF; it is built in memory and never saved.
+- **A worldwide outbreak map.** It shows every report in the database without a patient, and can be filtered by disease, publisher, status and period.
+- **A guided demo** for presentations. In five steps, it shows a missed stopover in Cairo, falciparum malaria flagged HIGH, the route on the map and the note for the record.
 - **English and Spanish** interface.
 - **Free to run.** The whole system uses free data sources, open-source software and free hosting.
 
@@ -101,7 +104,7 @@ streamlit run streamlit_app.py
 
 If you use conda instead, run `conda create -n travel-triage python=3.12` and `conda activate travel-triage`, then the same `pip install` and `streamlit run` lines. Next time, you only need the activate line and `streamlit run`.
 
-To try the app, go to the sidebar, choose a **demo patient**, press *Load demo* and then **Assess risk**.
+To try the app, press **Start guided demo** in the sidebar. Or choose a **demo patient**, press *Load demo* and then **Assess risk**.
 
 To run the tests (offline): `pytest -q`. To run the collector yourself, see [docs/collector.md](docs/collector.md#usage).
 
@@ -117,7 +120,7 @@ Streamlit Cloud installs `requirements.txt` (the app's packages only) and reads 
 
 - **No patient database.** What the clinician types lives only in the browser session's memory and disappears when the tab is closed. It is never written to disk, the repository or GitHub Actions logs.
 - **No external calls with patient data, and no language model.** Places are looked up in a local GeoNames file, not a web geocoder.
-  - The optional map background loads OpenStreetMap tiles, which reveal only the map area being viewed. You can switch it off to use a fully offline map.
+  - The optional map background loads CARTO Voyager tiles (OpenStreetMap data, labelled in Latin script), which reveal only the map area being viewed. You can switch it off to use a fully offline map.
 - **Logging is minimal.** Streamlit usage statistics are switched off and its logger records only warnings.
 - **The collector handles only public information.** Its scheduled job commits nothing but the alert database files.
 - For real clinical use, run the app inside the hospital network rather than on a public cloud.
@@ -132,6 +135,7 @@ Streamlit Cloud installs `requirements.txt` (the app's packages only) and reads 
 | UK FCDO foreign travel advice (GOV.UK) | context only, never counted as an outbreak | Open Government Licence v3 |
 | GeoNames | place names and coordinates | CC BY 4.0 |
 | Natural Earth | country borders, header map | public domain |
+| CARTO Voyager basemap (OpenStreetMap data) | map background | free with attribution (© OpenStreetMap contributors, © CARTO; data ODbL) |
 | Public Sans typeface | interface font | SIL Open Font Licence 1.1 |
 | Tabler Icons | interface icons | MIT |
 

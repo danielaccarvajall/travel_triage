@@ -4,6 +4,7 @@
 streamlit>=1.46
 folium>=0.17
 streamlit-folium>=0.22
+fpdf2>=2.7
 SQLAlchemy>=2.0
 pandas>=2.2
 numpy>=2.0
