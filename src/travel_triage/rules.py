@@ -51,7 +51,7 @@ from enum import Enum
 
 from .alerts import AlertPlace, OutbreakAlert
 from .patient import Patient, Stop
-from .reference import Disease, Reference, months_between
+from .reference import Disease, LocalArea, Reference, months_between
 
 
 class Level(str, Enum):
@@ -160,6 +160,7 @@ EVIDENCE_BLOCKS: dict[str, tuple[str, ...]] = {
         "link_endemic_partial",
         "local_risk",
         "local_no_risk",
+        "altitude_no_risk",
         "context_advice",
         "in_season",
         "out_of_season",
@@ -203,6 +204,10 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     dp, dl = p2 - p1, math.radians(lon2 - lon1)
     a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
     return 2 * r * math.asin(math.sqrt(a))
+
+
+def _no_risk_code(params: dict) -> str:
+    return "altitude_no_risk" if "elevation" in params else "local_no_risk"
 
 
 def check_timing(stop: Stop, onset: date | None, disease: Disease, margin_days: int) -> tuple[Timing, Reason]:
@@ -340,6 +345,24 @@ def assess(
             area = ref.endemic.get(did)
             endemic = bool(area and stop.country_code in area.countries)
             partial = bool(endemic and stop.country_code in area.partial)
+            # City-level refinement (config/local_areas.toml): e.g. no malaria in
+            # Bogotá (altitude), but a known transmission area in Buenaventura.
+            local = (
+                ref.local_area(did, stop.country_code, stop.lat, stop.lon, stop.place_found)
+                if endemic
+                else None
+            )
+            local_params = {"stop": label, "reason": local.reason, "source": local.source} if local else {}
+            # Altitude rule for every town in the world (GeoNames elevation), unless a
+            # hand-checked entry above says otherwise.
+            limit = ref.altitude_limit(did)
+            if endemic and not local and limit and stop.elevation_m is not None and stop.elevation_m >= limit:
+                local = LocalArea(stop.country_code, label, (), frozenset({did}), "none", "", "")
+                local_params = {"stop": label, "elevation": f"{stop.elevation_m:,}", "limit": f"{limit:,}"}
+            if local and local.effect == "none":
+                endemic = partial = False
+            elif local:
+                partial = False
 
             reasons: list[Reason] = []
             near = [e for e in case_evidence if e.distance_km is None or e.distance_km <= far_km]
@@ -374,10 +397,30 @@ def assess(
                 )
             elif endemic:
                 link = "endemic"
+            elif local:
+                # The country is endemic but this place is not: show why it was set aside.
+                timing, _ = check_timing(stop, patient.onset, disease, margin)
+                findings.append(
+                    StopFinding(
+                        i,
+                        label,
+                        "local_none",
+                        False,
+                        timing,
+                        Level.NOT_FLAGGED,
+                        [Reason(_no_risk_code(local_params), "against", local_params)],
+                        evidence,
+                    )
+                )
+                continue
             else:
                 continue  # no reason to think this disease was caught here
 
-            if endemic:
+            if local and local.effect == "none":
+                reasons.append(Reason(_no_risk_code(local_params), "info", local_params))
+            if endemic and local:
+                reasons.append(Reason("local_risk", "for", local_params))
+            elif endemic:
                 reasons.append(
                     Reason("link_endemic_partial" if partial else "link_endemic", "for", {"country": cname})
                 )

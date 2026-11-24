@@ -29,6 +29,21 @@ far_km = 500
 # Alerts within this distance of the route are drawn on the map.
 map_radius_km = 1500
 
+[altitude]
+# Above these elevations (metres, of the town the clinician typed, from GeoNames)
+# the mosquitoes that carry the disease rarely survive, so an endemic country is
+# not counted as a link for that stop. Conservative values: transmission is rare,
+# not impossible, near the limit. Sources: CDC Yellow Book (malaria "areas below
+# 2,500 m" in East Africa and the Andes; yellow fever vaccine not recommended above
+# 2,300 m in South America); WHO dengue fact sheet (Aedes aegypti rarely above
+# about 2,200 m). An outbreak report at the place still counts.
+malaria_pf = 2500
+malaria_pv = 2500
+dengue = 2200
+chikungunya = 2200
+zika = 2200
+yellow_fever = 2300
+
 [classification]
 # Diseases where missing the diagnosis can kill within days or needs
 # isolation: a lower bar for HIGH (see rules.py).
