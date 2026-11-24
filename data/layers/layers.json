@@ -1,0 +1,42 @@
+{
+  "pf": {
+    "title": "P. falciparum parasite rate, age 2-10",
+    "source": "Malaria Atlas Project",
+    "url": "https://malariaatlas.org",
+    "licence": "CC BY 4.0",
+    "version": "Malaria__202608_Global_Pf_Parasite_Rate",
+    "unit": "fraction",
+    "colour": "#b91c1c",
+    "downloaded": "2026-11-24",
+    "bounds": [
+      [
+        -60.0,
+        -180
+      ],
+      [
+        75.0,
+        180
+      ]
+    ]
+  },
+  "pv": {
+    "title": "P. vivax parasite rate, age 1-99",
+    "source": "Malaria Atlas Project",
+    "url": "https://malariaatlas.org",
+    "licence": "CC BY 4.0",
+    "version": "Malaria__202608_Global_Pv_Parasite_Rate",
+    "unit": "fraction",
+    "colour": "#7c3aed",
+    "downloaded": "2026-11-24",
+    "bounds": [
+      [
+        -60.0,
+        -180
+      ],
+      [
+        75.0,
+        180
+      ]
+    ]
+  }
+}
