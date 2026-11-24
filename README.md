@@ -46,14 +46,30 @@ In the sidebar, choose a **demo patient** and press *Load demo*, or fill in the 
 
 ### What the clinician sees
 
-| Tab | Contents |
-|---|---|
-| 1 · Patient | Age, sex, pregnancy, history, symptoms, onset date, **route table** (every place in order, stays and transits, dates, "left the airport?"), vaccines, malaria prophylaxis, exposures. Follow-up questions appear under the form as it is filled in. |
-| 2 · Assessment | Each possible disease as **HIGH**, **LOW** or *considered but not flagged*, with every reason written out, the outbreak reports used (source, confidence, date, place, distance, link), suggested tests, red flags and disease-specific questions. Downloadable text summary. |
-| 3 · Map | Numbered route (purple = transit), outbreak reports at city/region level as circles, country-level reports as shaded countries, coloured by source confidence, plus the last update of each source. |
-| Method & sources | The rules in plain language, sources and licences. |
+One page, top to bottom, in the order of a consultation:
 
-The interface is available in **English and Spanish** (sidebar). Every sentence lives in `src/travel_triage/locales/<language>.json`, so adding a language is a translation job: copy `en.json` and translate the values. Disease names, tests and red flags come from the reference table and stay in English.
+1. **Patient**: age, sex, pregnancy, history, symptoms, onset date.
+2. **Travel**: a table with every place in order, stays and transits, dates, and "left the airport?".
+3. **Prevention and exposures**: vaccines, malaria prophylaxis, exposures.
+4. **Ask the patient**: the follow-up questions, updated as the form is filled in.
+5. **Results**: counts of HIGH, LOW and *considered but not flagged*, red flags, and one card per disease with its key reasons, suggested tests and a *Details* panel listing every reason, the reports used and disease-specific questions.
+6. **Map**: the route, with outbreak reports around it.
+
+Below the map are the diseases set aside, a downloadable text summary, source update times and *How it works*.
+
+The interface is available in **English and Spanish** (sidebar). Every sentence lives in `src/travel_triage/locales/<language>.json`, so adding a language is a translation job: copy `en.json` and translate the values. Disease names, tests and red flags come from the reference table and stay in English. The look (colours, cards, larger type) is in `assets/style.css` and `.streamlit/config.toml`.
+
+### Reading a report: publisher, level, status and place
+
+Each outbreak report shows the following separately, so that none of them is mistaken for the patient's risk:
+
+* **Publisher** (`source_authority`): official public-health agency (WHO, CDC, ECDC), government travel advice (UK FCDO), secondary source or news. Map colours mean this, not risk.
+* **Source's own level** (`alert_level`): e.g. CDC travel notice Level 1–4, with the source's explanation of its scale. It is travel advice, not a probability of infection. HIGH/LOW in the app are prompts, not probabilities either.
+* **Kind**: FCDO items are `travel_advice`. They appear under *Travel advice (context)* and never count as an outbreak at a visited place.
+* **Status and dates**: active / closed / historical / not stated, the publication date, and *used as evidence until*. That date is the source's end date when it gives one; otherwise it is this app's rule (publication + 90–365 days, depending on the source).
+* **Location basis**: country stated by the source, or country / region / city found automatically in the text, which can be wrong. A region is drawn as a dashed ring around its approximate centre, an area rather than the place of cases.
+
+The collector refreshes about every 6 hours. GitHub's scheduled runs can be delayed, so the app shows the real time of each source's last successful check.
 
 ### How the risk engine works (`src/travel_triage/rules.py`)
 
@@ -77,7 +93,7 @@ All thresholds and vocabularies (symptoms, exposures, vaccines, must-not-miss li
 * No patient database: what the clinician types lives in the browser session's memory and disappears when the tab is closed.
 * No external calls with patient data and no language model. Places are found in a local GeoNames file (`data/places.csv.gz`), not a web geocoder.
 * The optional map background loads OpenStreetMap tiles, which only reveal the map area viewed. Untick it for a fully offline map drawn from `data/world_countries.geojson`.
-* Streamlit usage statistics are switched off (`.streamlit/config.toml`).
+* Streamlit usage statistics are switched off and its logger only records warnings (`.streamlit/config.toml`); the app itself never logs, prints or writes what is typed. Only the outbreak database (public data) lives in the repository; patient data never goes there or into GitHub Actions logs.
 * For real clinical use, run it inside the hospital network rather than on a public cloud.
 
 ### Demo patients (synthetic, `config/demo_cases.json`)

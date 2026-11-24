@@ -182,12 +182,27 @@ def _fmt(x: float) -> str:
     return str(int(x)) if float(x).is_integer() else str(x)
 
 
+def alert_window(alert: OutbreakAlert, ref: Reference) -> tuple[date, date]:
+    """Period during which a report is evidence of circulation.
+
+    From ``lead_days`` before publication (outbreaks are reported late) to
+    the end date the source gives, or else ``validity_days`` after
+    publication (a rule of this app, shown to the clinician as such).
+    """
+    lead, validity = ref.alert_window_days(alert.source)
+    start = alert.published - timedelta(days=lead)
+    end = alert.ends if alert.ends else alert.published + timedelta(days=validity)
+    return start, end
+
+
+AUTHORITY_RANK = {"official_agency": 0, "government_advisory": 1, "secondary": 2, "news": 3}
+
+
 def alert_overlaps_stay(alert: OutbreakAlert, stop: Stop, ref: Reference) -> bool:
     """Does the stay intersect [published - lead, published + validity]?"""
     if alert.published is None:
         return True
-    lead, validity = ref.alert_window_days(alert.source)
-    start, end = alert.published - timedelta(days=lead), alert.published + timedelta(days=validity)
+    start, end = alert_window(alert, ref)
     first, last = stop.arrived or stop.left, stop.left or stop.arrived
     if first is None:
         return True   # dates missing: keep the alert, the follow-up asks for dates
@@ -208,7 +223,7 @@ def match_alerts(disease_id: str, stop: Stop, stop_index: int, alerts: list[Outb
             if (stop.place_found and p.precision in ("city", "admin1")
                     and p.lat is not None and stop.lat is not None):
                 dist = round(haversine_km(stop.lat, stop.lon, p.lat, p.lon))
-            out.append(Evidence(a, p, stop_index, dist, a.source in context_sources))
+            out.append(Evidence(a, p, stop_index, dist, a.is_advice or a.source in context_sources))
     return out
 
 
@@ -267,10 +282,10 @@ def assess(patient: Patient, alerts: list[OutbreakAlert], ref: Reference,
             near = [e for e in case_evidence if e.distance_km is None or e.distance_km <= far_km]
             if near:
                 link = "outbreak"
-                best = min(near, key=lambda e: {"high": 0, "medium": 1, "low": 2}.get(e.alert.confidence, 3))
+                best = min(near, key=lambda e: AUTHORITY_RANK.get(e.alert.source_authority, 9))
                 reasons.append(Reason("link_outbreak", "for", {
                     "stop": label, "n": len({e.alert.alert_id for e in near}),
-                    "confidence": best.alert.confidence}))
+                    "authority": best.alert.source_authority}))
             elif case_evidence:
                 link = "outbreak_far"
                 closest = min(case_evidence, key=lambda e: e.distance_km)

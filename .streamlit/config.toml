@@ -7,5 +7,16 @@ gatherUsageStats = false
 [server]
 headless = true
 
+[logger]
+# Only warnings and errors; the app never logs what the clinician types.
+level = "warning"
+
 [theme]
+base = "light"
 primaryColor = "#1f5fa8"
+backgroundColor = "#f6f7f9"
+secondaryBackgroundColor = "#eceff3"
+textColor = "#1d2733"
+baseFontSize = 18
+baseRadius = "10px"
+showWidgetBorder = true

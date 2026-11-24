@@ -156,3 +156,18 @@ def test_high_items_come_first(ref):
     r = assess(patient([stop("NG", 30, 12)], symptoms=["fever", "rash"]), [], ref)
     ranks = [d.level.rank for d in r.diseases]
     assert ranks == sorted(ranks)
+
+
+def test_travel_advice_kind_never_links(ref):
+    a = alert("ebola", "GH", source="who_don")
+    a.alert_kind = "travel_advice"
+    p = patient([stop("GH", 15, 6)], exposures=["sick_contacts"])
+    assert level_of(assess(p, [a], ref), "ebola") is None
+
+
+def test_source_end_date_limits_the_window(ref):
+    a = alert("chikungunya", "IT", published_days_ago=100)    # default window would cover the stay
+    p = patient([stop("IT", 15, 6)], symptoms=["fever", "arthralgia"])
+    assert level_of(assess(p, [a], ref), "chikungunya") == Level.HIGH
+    a.ends, a.status = ago(60), "closed"                       # event ended before the trip
+    assert level_of(assess(p, [a], ref), "chikungunya") is None

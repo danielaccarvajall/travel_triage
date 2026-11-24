@@ -54,8 +54,8 @@ class Translator:
             kind = {"symptoms": "symptom", "exposures": "exposure"}.get(name)
             items = [self._label(kind, v) if kind else str(v) for v in value]
             return ", ".join(items)
-        if name == "confidence":
-            return self._strings.get(f"confidence.{value}", str(value))
+        if name == "authority":
+            return self._strings.get(f"authority.{value}", str(value))
         return str(value)
 
     def reason(self, r) -> str:

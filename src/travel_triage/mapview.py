@@ -4,12 +4,16 @@ Visual grammar (also explained in the legend under the map):
 
 * **Route**: numbered blue pins for stays, purple pins for transits, joined
   by a line in travel order (dashed into and out of a transit).
-* **Alerts placed at a city or region**: circles. Small solid circle = city,
-  large hollow circle = region (approximate centre).
-* **Alerts placed only at country level**: the country is shaded, because a
+* **Reports placed at a city**: small solid dot (the city was found in the
+  report's text, so it can occasionally be wrong).
+* **Reports placed at a region**: a large dashed ring around the region's
+  approximate centre. It marks an *area*, never the exact place of cases.
+* **Reports placed only at country level**: the country is shaded, because a
   pin in the middle of the country would suggest a precision we do not have.
-* **Colour = confidence of the source**: red = high (official agencies),
-  orange = medium (curated secondary), yellow = low (news).
+* **Colour = who published it** (source authority), not how likely the
+  patient is to be infected: red = official public-health agency,
+  orange = secondary source, yellow = news.
+* Travel advice (FCDO) is not drawn: it is context, not a report of cases.
 
 Base map tiles are optional. Tile servers only receive the map area being
 viewed, never patient details, but "offline" mode draws country borders from
@@ -29,11 +33,12 @@ from .alerts import OutbreakAlert
 from .patient import Patient, StopKind
 from .places import WORLD_FILE
 from .reference import Reference
-from .rules import Assessment, Level, alert_overlaps_stay, haversine_km
+from .rules import AUTHORITY_RANK, Assessment, Level, alert_overlaps_stay, haversine_km
 
-CONFIDENCE_COLOURS = {"high": "#c0392b", "medium": "#e67e22", "low": "#f1c40f"}
+AUTHORITY_COLOURS = {"official_agency": "#c0392b", "government_advisory": "#8e44ad",
+                     "secondary": "#e67e22", "news": "#d4ac0d"}
 STAY_COLOUR, TRANSIT_COLOUR = "#1f5fa8", "#7b3fa0"
-_CONF_RANK = {"high": 0, "medium": 1, "low": 2}
+REGION_RADIUS_M = 90_000   # ring drawn around a region's centre: an area, not a point
 
 
 @lru_cache(maxsize=1)
@@ -53,7 +58,7 @@ def alerts_for_map(patient: Patient, alerts: list[OutbreakAlert], ref: Reference
     since = patient.seen_on - timedelta(days=recent_days)
     out = []
     for a in alerts:
-        if not a.disease_id or not a.places:
+        if not a.disease_id or not a.places or a.is_advice:
             continue
         if show_all:
             if a.published is None or a.published >= since:
@@ -70,12 +75,17 @@ def alerts_for_map(patient: Patient, alerts: list[OutbreakAlert], ref: Reference
     return out
 
 
-def _popup(a: OutbreakAlert, place_label: str, precision_label: str, t) -> str:
+def _popup(a: OutbreakAlert, place, t) -> str:
+    level = ""
+    if a.severity:
+        level = f"<br>{html.escape(t('evidence.level'))}: {html.escape(a.severity)}"
+        if a.level_scale:
+            level += f" <i>({html.escape(a.level_scale)})</i>"
     return (
         f"<b>{html.escape(a.disease_name or '')}</b><br>"
-        f"{html.escape(place_label)} <i>({html.escape(precision_label)})</i><br>"
-        f"{html.escape(a.source_label)}{' · ' + html.escape(a.severity) if a.severity else ''}<br>"
-        f"{t('map.published')}: {a.published or '?'} · {t('map.confidence')}: {t('confidence.' + a.confidence)}<br>"
+        f"{html.escape(place.label)} · <i>{html.escape(t('basis.' + place.basis))}</i><br>"
+        f"{html.escape(a.source_label)} · {html.escape(t('authority.' + a.source_authority))}{level}<br>"
+        f"{t('map.published')}: {a.published or '?'} · {t('evidence.status')}: {html.escape(t('status.' + a.status))}<br>"
         f"<a href='{html.escape(a.url)}' target='_blank' rel='noopener'>{html.escape(a.title[:120])}</a>"
     )
 
@@ -110,34 +120,40 @@ def build_map(patient: Patient, assessment: Assessment, alerts: list[OutbreakAle
 
     precise_layer = folium.FeatureGroup(name=t("map.layer_precise"))
     for (lat, lon, precision), items in by_point.items():
-        best = min((a for a, _ in items), key=lambda a: _CONF_RANK.get(a.confidence, 3))
-        colour = CONFIDENCE_COLOURS.get(best.confidence, "#888")
+        best = min((a for a, _ in items), key=lambda a: AUTHORITY_RANK.get(a.source_authority, 9))
+        colour = AUTHORITY_COLOURS.get(best.source_authority, "#888")
         is_city = precision == "city"
         used = any(a.alert_id in flagged for a, _ in items)
         place_label = items[0][1].label
         unique = {a.alert_id: (a, p) for a, p in items}.values()
         latest = sorted(unique, key=lambda ap: ap[0].published or date.min, reverse=True)
         body = "<hr style='margin:4px 0'>".join(
-            _popup(a, p.label, t("precision." + p.precision), t) for a, p in latest[:5])
+            _popup(a, p, t) for a, p in latest[:5])
         if len(latest) > 5:
             body += f"<br><i>{html.escape(t('evidence.more', n=len(latest) - 5))}</i>"
         diseases = sorted({a.disease_name for a, _ in items if a.disease_name})
-        folium.CircleMarker(
-            [lat, lon], radius=6 if is_city else 13, color=colour,
-            weight=3.5 if used else 1.5, fill=True,
-            fill_opacity=0.8 if is_city else 0.2, dash_array=None if is_city else "4 3",
-            tooltip=f"{place_label}: {', '.join(diseases)}",
-            popup=folium.Popup(body, max_width=340),
-        ).add_to(precise_layer)
+        tooltip = f"{place_label} ({t('basis.' + items[0][1].basis)}): {', '.join(diseases)}"
+        popup = folium.Popup(body, max_width=340)
+        if is_city:
+            folium.CircleMarker([lat, lon], radius=6, color=colour, weight=3.5 if used else 1.5, fill=True,
+                                fill_opacity=0.85, tooltip=tooltip, popup=popup).add_to(precise_layer)
+        else:   # a region: draw an area around its approximate centre, no centre dot
+            folium.Circle([lat, lon], radius=REGION_RADIUS_M, color=colour, weight=3 if used else 1.5,
+                          fill=True, fill_opacity=0.12, dash_array="6 4",
+                          tooltip=tooltip, popup=popup).add_to(precise_layer)
 
     country_layer = folium.FeatureGroup(name=t("map.layer_country"))
     polygons = {f["properties"]["iso2"]: f for f in world["features"]}
     for cc, items in by_country.items():
-        best = min(items, key=lambda a: _CONF_RANK.get(a.confidence, 3))
-        colour = CONFIDENCE_COLOURS.get(best.confidence, "#888")
+        best = min(items, key=lambda a: AUTHORITY_RANK.get(a.source_authority, 9))
+        colour = AUTHORITY_COLOURS.get(best.source_authority, "#888")
         diseases = sorted({a.disease_name for a in items if a.disease_name})
-        body = "<br>".join(_popup(a, country_name(cc), t("precision.country"), t)
-                           for a in sorted(items, key=lambda a: a.published or date.min, reverse=True)[:6])
+        def country_place(a, cc=cc):
+            return next(p for p in a.places if p.country_code == cc and p.precision == "country")
+        uniq = list({a.alert_id: a for a in items}.values())
+        body = "<hr style='margin:4px 0'>".join(
+            _popup(a, country_place(a), t)
+            for a in sorted(uniq, key=lambda a: a.published or date.min, reverse=True)[:6])
         tooltip = f"{country_name(cc)}: {', '.join(diseases)}"
         if cc in polygons:
             folium.GeoJson(

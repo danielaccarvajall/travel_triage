@@ -18,7 +18,8 @@ def test_app_runs_with_a_demo_patient():
     at.sidebar.selectbox(key="demo_choice").set_value("nigeria_egypt").run()
     at.sidebar.button[0].click().run()
     assert not at.exception
-    assert any("Malaria (P. falciparum)" in e.label and "HIGH" in e.label for e in at.expander)
+    cards = [m.value for m in at.markdown if "tt-card high" in m.value]
+    assert any("Malaria (P. falciparum)" in c for c in cards)
     assert any("Cairo" in m.value for m in at.markdown)          # the stopover follow-up question
 
 
@@ -31,4 +32,5 @@ def test_app_in_spanish():
     at.sidebar.selectbox(key="demo_choice").set_value("dengue_delayed").run()
     at.sidebar.button[0].click().run()
     assert not at.exception
-    assert any("ALTO" in e.label and "Dengue" in e.label for e in at.expander)
+    cards = [m.value for m in at.markdown if "tt-card high" in m.value]
+    assert any("ALTO" in c and "Dengue" in c for c in cards)

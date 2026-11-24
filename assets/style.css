@@ -1,0 +1,74 @@
+/* Travel Triage: visual layer on top of Streamlit's theme (.streamlit/config.toml). */
+
+.block-container { max-width: 1180px; padding-top: 2rem; padding-bottom: 4rem; }
+
+/* header: branded banner */
+.tt-banner { position: relative; overflow: hidden; border-radius: 18px; padding: 1.6rem 1.8rem 1.4rem 1.8rem;
+             color: #fff; margin-bottom: 1rem;
+             background: linear-gradient(120deg, #0b2a4a 0%, #12508c 45%, #0f8b8d 100%);
+             box-shadow: 0 10px 30px rgba(11, 42, 74, .25); }
+.tt-banner::after { content: ""; position: absolute; right: -60px; top: -60px; width: 260px; height: 260px;
+                    border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.18), rgba(255,255,255,0) 70%); }
+.tt-brand { display: flex; align-items: center; gap: .9rem; }
+.tt-logo { width: 54px; height: 54px; flex: none; }
+.tt-banner h1 { color: #fff; font-size: 2.3rem; margin: 0; padding: 0; letter-spacing: -.01em; }
+.tt-banner .tt-sub { color: #d7ecf5; font-size: 1.08rem; margin-top: .2rem; }
+.tt-chips { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; }
+.tt-chip { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); color: #fff;
+           border-radius: 999px; padding: .25rem .75rem; font-size: .88rem; }
+.tt-disclaimer { background: #fff8e6; border: 1px solid #f3d99b; border-left: 6px solid #f0a202; color: #5c4400;
+                 border-radius: 10px; padding: .7rem 1rem; font-size: .95rem; margin: 0 0 1.25rem 0; }
+
+/* numbered section titles */
+.tt-section { display: flex; align-items: center; gap: .6rem; margin: 2rem 0 .6rem 0; }
+.tt-step { background: linear-gradient(135deg, #12508c, #0f8b8d); color: #fff; box-shadow: 0 3px 8px rgba(18,80,140,.3); border-radius: 50%; width: 2rem; height: 2rem; flex: none;
+           display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+.tt-section h2 { font-size: 1.5rem; margin: 0; padding: 0; }
+.tt-hint { color: var(--tt-muted); font-size: .95rem; margin: -.2rem 0 .6rem 2.6rem; }
+
+/* "ask the patient" panel */
+.tt-ask { background: linear-gradient(180deg, #eaf6f6, #f3f9ff); border: 1px solid #bfe0e0; border-left: 6px solid #0f8b8d;
+          border-radius: 12px; padding: .9rem 1.1rem; }
+.tt-ask ul { margin: .2rem 0 0 0; padding-left: 1.1rem; }
+.tt-ask li { margin: .35rem 0; line-height: 1.45; }
+.tt-pill { display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .03em;
+           border-radius: 999px; padding: .1rem .55rem; margin-right: .4rem; vertical-align: middle; }
+.tt-pill.urgent { background: #c0392b; color: #fff; }
+.tt-pill.important { background: #1f5fa8; color: #fff; }
+.tt-pill.routine { background: #dfe6ee; color: #3a4655; }
+
+/* summary tiles */
+.tt-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin: .4rem 0 1rem 0; }
+.tt-tile { border-radius: 14px; padding: .9rem 1.1rem; border: 1px solid #e3e6ea; background: #fff;
+           box-shadow: 0 4px 14px rgba(20, 40, 70, .06); }
+.tt-tile .n { font-size: 2.1rem; font-weight: 800; line-height: 1.1; }
+.tt-tile .l { font-size: .95rem; color: var(--tt-muted); }
+.tt-tile.high { border-top: 5px solid #c0392b; } .tt-tile.high .n { color: #c0392b; }
+.tt-tile.low { border-top: 5px solid #e67e22; } .tt-tile.low .n { color: #b9610f; }
+.tt-tile.nf { border-top: 5px solid #aab4bf; } .tt-tile.nf .n { color: #59636e; }
+
+/* red flag banner */
+.tt-redflags { background: #fdecea; border: 1px solid #f5c2bd; border-radius: 12px; padding: .8rem 1.1rem;
+               color: #7b1d14; margin-bottom: 1rem; }
+.tt-redflags ul { margin: .3rem 0 0 0; padding-left: 1.1rem; }
+
+/* disease cards */
+.tt-card { border: 1px solid #e3e6ea; border-left: 8px solid #aab4bf; border-radius: 14px; background: #fff;
+           padding: 1rem 1.2rem .8rem 1.2rem; margin: .9rem 0 .2rem 0; box-shadow: 0 4px 14px rgba(20, 40, 70, .06); }
+.tt-card.high { border-left-color: #c0392b; background: linear-gradient(90deg, #fff4f2 0%, #ffffff 35%); }
+.tt-card.low { border-left-color: #e67e22; background: linear-gradient(90deg, #fff7ee 0%, #ffffff 35%); }
+.tt-card-head { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.tt-name { font-size: 1.3rem; font-weight: 700; }
+.tt-badge { font-size: .8rem; font-weight: 800; letter-spacing: .05em; border-radius: 6px; padding: .15rem .5rem; color: #fff; }
+.tt-badge.high { background: #c0392b; } .tt-badge.low { background: #e67e22; } .tt-badge.not_flagged { background: #8a96a3; }
+.tt-tag { font-size: .8rem; border-radius: 6px; padding: .1rem .45rem; background: #f0f2f5; color: #3a4655; }
+.tt-why { margin: .5rem 0 .2rem 0; padding-left: 1.1rem; }
+.tt-why li { margin: .2rem 0; line-height: 1.45; }
+.tt-flag { background: #fdecea; color: #7b1d14; border-radius: 8px; padding: .4rem .7rem; margin: .5rem 0; font-weight: 600; }
+.tt-tests { margin: .3rem 0; }
+.tt-muted { color: var(--tt-muted); font-size: .9rem; }
+
+:root { --tt-muted: #5b6672; }
+@media (max-width: 700px) {
+  .tt-tiles { grid-template-columns: 1fr; }
+}

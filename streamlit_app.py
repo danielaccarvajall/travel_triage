@@ -2,7 +2,9 @@
 
 Run locally:   streamlit run streamlit_app.py
 
-This file only draws the interface. The logic lives in src/travel_triage/
+One page, top to bottom, in the order of a consultation: patient, travel,
+prevention and exposures, the questions still to ask, then the results and
+the map. This file only draws the interface. The logic lives in src/travel_triage/
 (risk engine, follow-up prompts, map) and is tested without Streamlit.
 
 Privacy: everything typed here lives in the Streamlit session (server
@@ -12,6 +14,7 @@ logged, or sent to another service.
 
 from __future__ import annotations
 
+import html
 import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -30,13 +33,19 @@ from travel_triage.mapview import build_map  # noqa: E402
 from travel_triage.patient import Patient, Stop, StopKind  # noqa: E402
 from travel_triage.places import default_gazetteer  # noqa: E402
 from travel_triage.reference import default_reference  # noqa: E402
-from travel_triage.rules import Assessment, DiseaseAssessment, Level, assess  # noqa: E402
+from travel_triage.rules import (  # noqa: E402
+    AUTHORITY_RANK, Assessment, DiseaseAssessment, Level, alert_window, assess,
+)
 
 st.set_page_config(page_title="Travel Triage", page_icon="🧭", layout="wide")
 
-LEVEL_ICON = {Level.HIGH: "🔴", Level.LOW: "🟠", Level.NOT_FLAGGED: "⚪"}
 KIND_ICON = {"for": "▲", "against": "▼", "info": "•"}
-CONF_RANK = {"high": 0, "medium": 1, "low": 2}
+CSS = (Path(__file__).parent / "assets" / "style.css").read_text(encoding="utf-8")
+LOGO = """<svg class="tt-logo" viewBox="0 0 64 64" aria-hidden="true">
+<circle cx="32" cy="32" r="29" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="3"/>
+<path d="M32 9v8M32 47v8M9 32h8M47 32h8" stroke="#bfe9ea" stroke-width="3" stroke-linecap="round"/>
+<path d="M41 23 35.5 35.5 23 41l5.5-12.5z" fill="#fff"/><circle cx="32" cy="32" r="3" fill="#0f8b8d"/>
+<path d="M44 44c3 0 5 2 5 5h-3v6h-4v-6h-3c0-3 2-5 5-5z" fill="#ff8a7a"/></svg>"""
 
 
 # --------------------------------------------------------------------------
@@ -165,6 +174,22 @@ def route_from_table(df: pd.DataFrame) -> list[Stop]:
 # rendering helpers
 # --------------------------------------------------------------------------
 
+def esc(text) -> str:
+    return html.escape(str(text))
+
+
+def section(step: str, title: str, hint: str = "") -> None:
+    st.markdown(f"<div class='tt-section'><span class='tt-step'>{esc(step)}</span><h2>{esc(title)}</h2></div>"
+                + (f"<div class='tt-hint'>{esc(hint)}</div>" if hint else ""), unsafe_allow_html=True)
+
+
+def md_inline(text: str) -> str:
+    """Escape, then turn **bold** into <b> (the only markup our sentences use)."""
+    out = esc(text)
+    parts = out.split("**")
+    return "".join(f"<b>{p}</b>" if i % 2 else p for i, p in enumerate(parts))
+
+
 def human_age(hours: float | None, t) -> str:
     if hours is None:
         return t("sidebar.never")
@@ -175,62 +200,102 @@ def human_age(hours: float | None, t) -> str:
     return t("sidebar.updated", age=f"{hours / 24:.0f} d")
 
 
-def evidence_table(d: DiseaseAssessment, t) -> pd.DataFrame | None:
+def evidence_rows(d: DiseaseAssessment, t, advice: bool) -> pd.DataFrame | None:
     rows, seen = [], set()
-    for e in sorted(d.evidence, key=lambda e: (e.context_only, CONF_RANK.get(e.alert.confidence, 3),
-                                                -(e.alert.published or date.min).toordinal())):
-        if e.alert.alert_id in seen:
+    items = [e for e in d.evidence if e.context_only == advice]
+    for e in sorted(items, key=lambda e: (AUTHORITY_RANK.get(e.alert.source_authority, 9),
+                                          -(e.alert.published or date.min).toordinal())):
+        a = e.alert
+        if a.alert_id in seen:
             continue
-        seen.add(e.alert.alert_id)
+        seen.add(a.alert_id)
+        _, until = alert_window(a, ref) if a.published else (None, None)
         rows.append({
-            t("evidence.source"): e.alert.source_label + (f" · {e.alert.severity}" if e.alert.severity else ""),
-            t("evidence.confidence"): t(f"confidence.{e.alert.confidence}"),
-            t("evidence.published"): e.alert.published,
+            t("evidence.source"): a.source_label,
+            t("evidence.authority"): t(f"authority.{a.source_authority}"),
+            t("evidence.level"): a.severity or "—",
+            t("evidence.status"): t(f"status.{a.status}"),
+            t("evidence.published"): a.published,
+            t("evidence.until"): until,
             t("evidence.place"): e.place.label,
-            t("evidence.precision"): t(f"precision.{e.place.precision}"),
+            t("evidence.basis"): t(f"basis.{e.place.basis}"),
             t("evidence.distance"): f"{e.distance_km} km" if e.distance_km is not None else "—",
-            t("evidence.link"): e.alert.url,
+            t("evidence.link"): a.url,
         })
     return pd.DataFrame(rows) if rows else None
 
 
+def card_summary(d: DiseaseAssessment, t) -> list[str]:
+    """The 3 most telling reasons, for the card face."""
+    best = next((f for f in d.findings if f.level == d.level), d.findings[0])
+    picks = [r for r in best.reasons if r.kind == "for"][:2] + [r for r in best.reasons + d.modifiers
+                                                                 if r.kind == "against"][:1]
+    if d.level == Level.NOT_FLAGGED:
+        picks = [r for r in best.reasons if r.kind == "against"][:2]
+    return [t.reason(r) for r in picks]
+
+
 def render_disease(d: DiseaseAssessment, t) -> None:
     dis = d.disease
-    title = f"{LEVEL_ICON[d.level]} **{t('level.' + d.level.value)}** · {dis.name}"
-    with st.expander(title, expanded=d.level == Level.HIGH):
-        if dis.red_flag and d.level != Level.NOT_FLAGGED:
-            (st.error if d.level == Level.HIGH else st.warning)(f"⚠️ {dis.red_flag}")
-        st.markdown(f"**{t('assess.reasons')}**")
-        shown_findings = [f for f in d.findings if f.level == d.level] or d.findings
+    lvl = d.level.value
+    tags = []
+    if any(f.link == "outbreak" for f in d.findings):
+        tags.append(t("tag.outbreak"))
+    if any(f.link == "endemic" for f in d.findings):
+        tags.append(t("tag.endemic"))
+    if d.must_not_miss:
+        tags.append(t("tag.must_not_miss"))
+    why = "".join(f"<li>{esc(x)}</li>" for x in card_summary(d, t))
+    flag = (f"<div class='tt-flag'>⚠️ {esc(dis.red_flag)}</div>"
+            if dis.red_flag and d.level != Level.NOT_FLAGGED else "")
+    tests = (f"<div class='tt-tests'>🧪 <b>{esc(t('assess.tests'))}:</b> {esc(dis.suggested_tests)}</div>"
+             if d.level != Level.NOT_FLAGGED and dis.suggested_tests else "")
+    st.markdown(
+        f"<div class='tt-card {lvl}'><div class='tt-card-head'>"
+        f"<span class='tt-badge {lvl}'>{esc(t('level.' + lvl))}</span><span class='tt-name'>{esc(dis.name)}</span>"
+        + "".join(f"<span class='tt-tag'>{esc(x)}</span>" for x in tags)
+        + f"</div><ul class='tt-why'>{why}</ul>{flag}{tests}</div>",
+        unsafe_allow_html=True)
+
+    with st.expander(t("assess.details")):
+        shown = [f for f in d.findings if f.level == d.level] or d.findings
         lines = []
-        for f in shown_findings:
-            lines += ["", f"*{t('assess.at_stop', stop=f.stop_label)}*", ""]
-            for r in f.reasons:
-                lines.append(f"- {KIND_ICON[r.kind]} {t.reason(r)}")
+        for f in shown:
+            lines += ["", f"**📍 {t('assess.at_stop', stop=f.stop_label)}**", ""]
+            lines += [f"- {KIND_ICON[r.kind]} {t.reason(r)}" for r in f.reasons]
         if d.modifiers:
             lines.append("")
-        for r in d.modifiers:
-            lines.append(f"- {KIND_ICON[r.kind]} {t.reason(r)}")
+            lines += [f"- {KIND_ICON[r.kind]} {t.reason(r)}" for r in d.modifiers]
         st.markdown("\n".join(lines))
 
-        table = evidence_table(d, t)
+        table = evidence_rows(d, t, advice=False)
         if table is not None:
-            st.markdown(f"**{t('assess.evidence')}**")
+            st.markdown(f"**📰 {t('assess.evidence')}**")
             st.dataframe(table.head(8), hide_index=True,
                          column_config={t("evidence.link"): st.column_config.LinkColumn(display_text="open ↗")})
+            notes = [t("evidence.level_note")]
+            scales = sorted({e.alert.level_scale for e in d.evidence if e.alert.level_scale and e.alert.severity})
+            notes += scales
             if len(table) > 8:
-                st.caption(t("evidence.more", n=len(table) - 8))
+                notes.append(t("evidence.more", n=len(table) - 8))
+            st.caption(" · ".join(notes))
+        advice = evidence_rows(d, t, advice=True)
+        if advice is not None:
+            st.markdown(f"**🧳 {t('assess.advice')}**")
+            st.caption(t("assess.advice_note"))
+            st.dataframe(advice[[t("evidence.source"), t("evidence.published"), t("evidence.place"),
+                                 t("evidence.link")]].head(5), hide_index=True,
+                         column_config={t("evidence.link"): st.column_config.LinkColumn(display_text="open ↗")})
 
         c1, c2 = st.columns(2)
         with c1:
-            st.markdown(f"**{t('assess.tests')}**\n\n{dis.suggested_tests or '—'}")
             st.caption(t("assess.incubation", min=_n(dis.incubation_min_days), max=_n(dis.incubation_max_days),
                          typical=dis.incubation_typical or "—"))
             st.caption(t("assess.transmission", text=dis.transmission))
         with c2:
             qs = dis.followup_list()
             if qs:
-                st.markdown(f"**{t('assess.questions')}**\n\n" + "\n".join(f"- {q}" for q in qs))
+                st.markdown(f"**❓ {t('assess.questions')}**\n\n" + "\n".join(f"- {q}" for q in qs))
             links = " · ".join(f"[{name}]({url})" for name, url in (("CDC", dis.source_cdc), ("WHO", dis.source_who)) if url)
             if links:
                 st.caption(f"{t('assess.references')}: {links}")
@@ -257,7 +322,7 @@ def text_summary(p: Patient, a: Assessment, fus, t) -> str:
             for d in items:
                 lines.append(f"* {d.disease.name}")
                 lines += [f"    - {t.reason(r)}" for r in d.reasons]
-                lines.append(f"    Tests: {d.disease.suggested_tests}")
+                lines.append(f"    {t('assess.tests')}: {d.disease.suggested_tests}")
     if fus:
         lines += ["", t("export.followups").upper()] + [f"* [{t('priority.' + f.priority)}] {t.followup(f)}" for f in fus]
     lines += ["", t("export.footer")]
@@ -270,13 +335,14 @@ def text_summary(p: Patient, a: Assessment, fus, t) -> str:
 
 init_state()
 demo_cases = {c["id"]: c for c in load_demo_cases()}
+st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
 with st.sidebar:
     langs = available_languages()
-    lang = st.selectbox("🌐 Language", list(langs), format_func=lambda c: langs[c], key="lang")
+    lang = st.selectbox("🌐 Language / Idioma", list(langs), format_func=lambda c: langs[c], key="lang")
     t = make_translator(lang)
 
-    st.subheader(t("sidebar.demo"))
+    st.subheader(f"🧪 {t('sidebar.demo')}")
     st.selectbox(t("sidebar.demo"), [None, *demo_cases], key="demo_choice", label_visibility="collapsed",
                  format_func=lambda k: t("sidebar.demo_none") if k is None else demo_cases[k]["title"])
     if st.session_state.demo_choice:
@@ -286,45 +352,49 @@ with st.sidebar:
               disabled=not st.session_state.demo_choice, width="stretch")
     b2.button(t("sidebar.clear"), on_click=on_clear, width="stretch")
 
-    st.subheader(t("sidebar.settings"))
+    st.subheader(f"⚙️ {t('sidebar.settings')}")
     margin = st.slider(t("sidebar.margin"), 0, 21, ref.settings["timing"]["incubation_margin_days"],
                        help=t("sidebar.margin_help"), key="margin")
 
-    st.subheader(t("sidebar.data"))
+    st.subheader(f"🛰️ {t('sidebar.data')}")
+    st.caption(t("sidebar.schedule"))
     for s in statuses:
         flag = "🟢" if s.status == "ok" else "🔴"
         extra = f" · {t('sidebar.error')}" if s.status != "ok" else ""
         st.caption(f"{flag} **{s.label}**: {human_age(s.age_hours(), t)}{extra}")
     st.caption(t("sidebar.alerts_count", n=len(alerts)))
 
-st.title(f"🧭 {t('app.title')}")
-st.caption(t("app.tagline"))
-st.warning(t("app.disclaimer"))
+# ---- header ---------------------------------------------------------------------------
+st.markdown(
+    f"<div class='tt-banner'><div class='tt-brand'>{LOGO}<div><h1>{esc(t('app.title'))}</h1>"
+    f"<div class='tt-sub'>{esc(t('app.tagline'))}</div></div></div>"
+    f"<div class='tt-chips'><span class='tt-chip'>🛰️ {esc(t('chip.sources'))}</span>"
+    f"<span class='tt-chip'>🔒 {esc(t('chip.privacy'))}</span>"
+    f"<span class='tt-chip'>🧭 {esc(t('chip.explainable'))}</span></div></div>"
+    f"<div class='tt-disclaimer'>{md_inline(t('app.disclaimer'))}</div>",
+    unsafe_allow_html=True)
 
-tab_patient, tab_assess, tab_map, tab_method = st.tabs(
-    [t("tab.patient"), t("tab.assessment"), t("tab.map"), t("tab.method")])
-
-# ---- 1. patient form --------------------------------------------------------------
-with tab_patient:
-    st.info(t("app.privacy"))
-    c1, c2, c3 = st.columns([1, 1, 1])
+# ---- 1. patient --------------------------------------------------------------------------
+section("1", t("patient.header"), t("app.privacy_short"))
+with st.container(border=True):
+    c1, c2, c3 = st.columns([1, 1, 1.3])
     c1.number_input(t("patient.age"), min_value=0, max_value=120, step=1, key="age")
     c2.selectbox(t("patient.sex"), ["female", "male", "unknown"], key="sex",
                  format_func=lambda v: t(f"sex.{v}"))
     if st.session_state.sex == "female":
         c3.radio(t("patient.pregnant"), [None, True, False], key="pregnant", horizontal=True,
                  format_func=lambda v: t({None: "yesno.unknown", True: "yesno.yes", False: "yesno.no"}[v]))
-    st.text_area(t("patient.history"), key="history", help=t("patient.history_help"), height=80)
-
-    c1, c2 = st.columns([2, 1])
+    c1, c2 = st.columns([2.2, 1])
     c1.multiselect(t("patient.symptoms"), list(ref.symptoms), key="symptoms",
                    format_func=lambda s: t.label("symptom", s, ref.symptoms[s].label))
-    c2.date_input(t("patient.onset"), key="onset", value=None, max_value=date.today(),
-                  format="DD/MM/YYYY")
-    st.text_input(t("patient.other_symptoms"), key="other_symptoms")
+    c2.date_input(t("patient.onset"), key="onset", value=None, max_value=date.today(), format="DD/MM/YYYY")
+    c1, c2 = st.columns(2)
+    c1.text_area(t("patient.history"), key="history", help=t("patient.history_help"), height=90)
+    c2.text_area(t("patient.other_symptoms"), key="other_symptoms", height=90)
 
-    st.markdown(f"#### {t('route.header')}")
-    st.caption(t("route.help"))
+# ---- 2. travel -----------------------------------------------------------------------------
+section("2", t("route.header"), t("route.help"))
+with st.container(border=True):
     edited = st.data_editor(
         st.session_state.route_df, num_rows="dynamic", hide_index=True, width="stretch",
         key=f"route_editor_{st.session_state.route_version}",
@@ -341,22 +411,24 @@ with tab_patient:
                 format_func=lambda v: {"": "—", "yes": t("yesno.yes"), "no": t("yesno.no")}[v]),
         },
     )
-    st.checkbox(t("route.transits_asked"), key="transits_asked")
+    st.checkbox(f"✈️ {t('route.transits_asked')}", key="transits_asked")
 
-    st.markdown(f"#### {t('history.header')}")
+# ---- 3. prevention and exposures ---------------------------------------------------------------
+section("3", t("history.header"))
+with st.container(border=True):
     c1, c2 = st.columns(2)
     with c1:
-        st.multiselect(t("history.vaccines"), list(ref.vaccines), key="vaccines",
+        st.multiselect(f"💉 {t('history.vaccines')}", list(ref.vaccines), key="vaccines",
                        format_func=lambda v: t.label("vaccine", v, ref.vaccines[v].label))
         st.checkbox(t("history.vaccines_asked"), key="vaccines_asked")
-        st.radio(t("history.prophylaxis"), ["yes", "no", "unknown"], key="prophylaxis", horizontal=True,
+        st.radio(f"💊 {t('history.prophylaxis')}", ["yes", "no", "unknown"], key="prophylaxis", horizontal=True,
                  format_func=lambda v: t(f"prophylaxis.{v}"))
     with c2:
-        st.multiselect(t("history.exposures"), list(ref.exposures), key="exposures",
+        st.multiselect(f"🦟 {t('history.exposures')}", list(ref.exposures), key="exposures",
                        format_func=lambda v: t.label("exposure", v, ref.exposures[v].label))
         st.checkbox(t("history.exposures_asked"), key="exposures_asked")
 
-# ---- build the patient and run the engine -------------------------------------------
+# ---- run the engine (in memory only; nothing is stored or logged) ------------------------------------
 route = route_from_table(edited)
 patient = Patient(
     age=st.session_state.age, sex=st.session_state.sex,
@@ -371,73 +443,78 @@ patient = Patient(
 assessment = assess(patient, alerts, ref, margin_days=margin, country_name=gaz.country_name)
 fus = follow_ups(patient, assessment, ref, country_name=gaz.country_name)
 
-with tab_patient:
-    missing = [s.place for s in route if s.place and not s.place_found]
-    if missing:
-        st.caption("📍 " + t("route.not_found", places=", ".join(missing)))
-    urgent = [f for f in fus if f.priority != "routine"]
-    if urgent:
-        st.markdown(f"#### ❓ {t('assess.followups')}")
-        st.markdown("\n".join(f"- **{t('priority.' + f.priority)}** · {t.followup(f)}" for f in urgent))
+# ---- 4. ask the patient -------------------------------------------------------------------------
+section("4", t("assess.followups"), t("assess.followups_hint"))
+missing = [s.place for s in route if s.place and not s.place_found]
+items = "".join(
+    f"<li><span class='tt-pill {f.priority}'>{esc(t('priority.' + f.priority))}</span>{esc(t.followup(f))}</li>"
+    for f in fus)
+st.markdown(f"<div class='tt-ask'><ul>{items}</ul></div>", unsafe_allow_html=True)
+if missing:
+    st.caption("📍 " + t("route.not_found", places=", ".join(missing)))
 
-# ---- 2. assessment -------------------------------------------------------------------
-with tab_assess:
-    if not route:
-        st.info(t("assess.empty"))
-    high, low, nf = (assessment.by_level(lv) for lv in (Level.HIGH, Level.LOW, Level.NOT_FLAGGED))
-    st.markdown(t("assess.summary", high=len(high), low=len(low), nf=len(nf)))
-
-    if fus:
-        with st.container(border=True):
-            st.markdown(f"##### ❓ {t('assess.followups')}")
-            st.markdown("\n".join(
-                f"- {'🔺 ' if f.priority == 'urgent' else ''}**{t('priority.' + f.priority)}** · {t.followup(f)}"
-                for f in fus))
-
+# ---- 5. results -------------------------------------------------------------------------------------
+section("5", t("assess.header"), t("assess.header_hint"))
+high, low, nf = (assessment.by_level(lv) for lv in (Level.HIGH, Level.LOW, Level.NOT_FLAGGED))
+if not route:
+    st.info(f"👆 {t('assess.empty')}")
+else:
+    st.markdown(
+        "<div class='tt-tiles'>"
+        f"<div class='tt-tile high'><div class='n'>{len(high)}</div><div class='l'>{esc(t('tile.high'))}</div></div>"
+        f"<div class='tt-tile low'><div class='n'>{len(low)}</div><div class='l'>{esc(t('tile.low'))}</div></div>"
+        f"<div class='tt-tile nf'><div class='n'>{len(nf)}</div><div class='l'>{esc(t('tile.nf'))}</div></div>"
+        "</div>", unsafe_allow_html=True)
     flags = [d for d in high if d.disease.red_flag]
     if flags:
-        st.error(f"**{t('assess.red_flags')}**\n\n" +
-                 "\n".join(f"- **{d.disease.name}**: {d.disease.red_flag}" for d in flags))
+        st.markdown(
+            f"<div class='tt-redflags'><b>🚨 {esc(t('assess.red_flags'))}</b><ul>"
+            + "".join(f"<li><b>{esc(d.disease.name)}</b>: {esc(d.disease.red_flag)}</li>" for d in flags)
+            + "</ul></div>", unsafe_allow_html=True)
 
-    st.subheader(f"🔴 {t('assess.high')}")
-    if not high:
-        st.success(t("assess.none_high"))
-    for d in high:
-        render_disease(d, t)
+    if high:
+        st.markdown(f"### 🔴 {t('assess.high')}")
+        for d in high:
+            render_disease(d, t)
+    else:
+        st.success(f"✅ {t('assess.none_high')}")
     if low:
-        st.subheader(f"🟠 {t('assess.low')}")
+        st.markdown(f"### 🟠 {t('assess.low')}")
         for d in low:
             render_disease(d, t)
-    if nf:
-        st.subheader(f"⚪ {t('assess.not_flagged')}")
+    st.info(f"💡 {t('assess.unrelated')}")
+
+# ---- 6. map ------------------------------------------------------------------------------------------
+section("6", t("map.header"), t("map.hint"))
+from streamlit_folium import st_folium  # noqa: E402
+
+c1, c2 = st.columns(2)
+show_all = c1.toggle(t("map.show_all"), value=not route)
+tiles = c2.toggle(t("map.tiles"), value=True, help=t("map.tiles_help"))
+fmap = build_map(patient, assessment, alerts, ref, t, country_name=gaz.country_name,
+                 show_all=show_all, tiles=tiles)
+st_folium(fmap, height=560, use_container_width=True, returned_objects=[], key="map")
+st.caption(t("map.legend"))
+
+# ---- more: not flagged, download, sources, method ----------------------------------------------------------
+if route and nf:
+    with st.expander(f"⚪ {t('assess.not_flagged')} ({len(nf)})"):
         st.caption(t("assess.not_flagged_help"))
         for d in nf:
             render_disease(d, t)
-    st.info(t("assess.unrelated"))
-    if route:
-        st.download_button(t("assess.download"), text_summary(patient, assessment, fus, t),
-                           file_name="travel_triage_summary.txt", mime="text/plain", help=t("assess.download_note"))
-
-# ---- 3. map ---------------------------------------------------------------------------
-with tab_map:
-    from streamlit_folium import st_folium
-
-    c1, c2 = st.columns(2)
-    show_all = c1.checkbox(t("map.show_all"), value=not route)
-    tiles = c2.checkbox(t("map.tiles"), value=True, help=t("map.tiles_help"))
-    fmap = build_map(patient, assessment, alerts, ref, t, country_name=gaz.country_name,
-                     show_all=show_all, tiles=tiles)
-    st_folium(fmap, height=560, use_container_width=True, returned_objects=[], key="map")
-    st.caption(t("map.legend"))
-    st.markdown(f"##### {t('map.sources')}")
+if route:
+    st.download_button(f"⬇️ {t('assess.download')}", text_summary(patient, assessment, fus, t),
+                       file_name="travel_triage_summary.txt", mime="text/plain", help=t("assess.download_note"))
+with st.expander(f"🛰️ {t('map.sources')}"):
+    st.caption(t("sidebar.schedule"))
     st.dataframe(pd.DataFrame([{
         t("map.source"): s.label,
         t("map.last_update"): s.last_success.strftime("%Y-%m-%d %H:%M") if s.last_success else "—",
         t("map.status"): s.status or "—",
     } for s in statuses]), hide_index=True)
-
-# ---- method ----------------------------------------------------------------------------
-with tab_method:
+with st.expander(f"📘 {t('tab.method')}"):
     lead, validity = ref.alert_window_days("who_don")
     st.markdown(t("method.body", lead=lead, validity=validity, cdc=ref.alert_window_days("cdc_notices")[1],
                   margin=margin))
+st.markdown(f"<div class='tt-muted' style='margin-top:1.5rem'>{md_inline(t('app.privacy'))}</div>",
+            unsafe_allow_html=True)
