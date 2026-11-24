@@ -1,0 +1,127 @@
+# Where each disease is a *background* (endemic) risk, by country.
+#
+# Outbreak alerts from the collector tell us what is happening *now*. But most
+# imported fevers (malaria, dengue, typhoid) come from places where the disease
+# is always present and no agency publishes an alert. This file covers that.
+#
+# STATUS: PROVISIONAL. Country lists were compiled from the "endemic_regions"
+# column of disease_reference.csv and the CDC Yellow Book / WHO fact sheets
+# linked there. They are country-level simplifications: in many countries the
+# risk is only in some areas (e.g. malaria in rural Amazon Brazil, not Rio).
+# Countries in `partial` are shown to the clinician as "endemic in parts of
+# the country". Check the CDC Yellow Book destination page before acting.
+#
+# Syntax: "@name" expands to the region list of the same name below.
+# `season` (optional) lists the months (1-12) of highest transmission; a visit
+# in those months is mentioned as a reason, a visit outside them is mentioned
+# as "outside the usual season (lower, not zero, risk)".
+
+[regions]
+west_africa = ["BJ", "BF", "CV", "CI", "GM", "GH", "GN", "GW", "LR", "ML", "MR", "NE", "NG", "SN", "SL", "TG"]
+central_africa = ["AO", "CM", "CF", "TD", "CG", "CD", "GQ", "GA", "ST"]
+east_africa = ["BI", "DJ", "ER", "ET", "KE", "RW", "SO", "SS", "SD", "TZ", "UG", "MG", "KM", "YT"]
+southern_africa = ["BW", "LS", "MW", "MZ", "NA", "ZA", "SZ", "ZM", "ZW"]
+south_asia = ["AF", "BD", "BT", "IN", "MV", "NP", "PK", "LK"]
+southeast_asia = ["BN", "KH", "ID", "LA", "MY", "MM", "PH", "SG", "TH", "TL", "VN"]
+central_america = ["BZ", "CR", "SV", "GT", "HN", "MX", "NI", "PA"]
+tropical_south_america = ["BO", "BR", "CO", "EC", "GF", "GY", "PY", "PE", "SR", "VE"]
+caribbean = ["AG", "AI", "AW", "BB", "BL", "BQ", "BS", "CU", "CW", "DM", "DO", "GD", "GP", "HT", "JM", "KN", "KY", "LC", "MF", "MQ", "MS", "PR", "SX", "TC", "TT", "VC", "VG", "VI"]
+pacific_islands = ["AS", "CK", "FJ", "FM", "GU", "KI", "MH", "MP", "NC", "NR", "NU", "PF", "PG", "PW", "SB", "TO", "TV", "VU", "WF", "WS"]
+middle_east = ["AE", "BH", "IQ", "IR", "JO", "KW", "LB", "OM", "PS", "QA", "SA", "SY", "YE"]
+meningitis_belt = ["BJ", "BF", "BI", "CM", "CF", "TD", "CI", "CD", "ER", "ET", "GM", "GH", "GN", "GW", "KE", "ML", "MR", "NE", "NG", "RW", "SN", "SS", "SD", "TZ", "TG", "UG"]
+
+[endemic.malaria_pf]
+countries = ["@west_africa", "@central_africa", "BI", "DJ", "ER", "ET", "KE", "RW", "SO", "SS", "SD", "TZ", "UG", "MG", "KM", "YT", "MW", "MZ", "ZM", "ZW", "BW", "NA", "ZA", "SZ", "PG", "SB", "VU", "HT", "DO", "IN", "PK", "AF", "BD", "MM", "KH", "LA", "VN", "ID", "PH", "TH", "BR", "CO", "PE", "VE", "GY", "SR", "GF", "EC", "BO", "PA", "YE", "SA"]
+partial = ["BW", "NA", "ZA", "SZ", "ZW", "ET", "KE", "MG", "DO", "IN", "PK", "AF", "BD", "MM", "KH", "LA", "VN", "ID", "PH", "TH", "BR", "CO", "PE", "VE", "SR", "GF", "EC", "BO", "PA", "SA", "YE", "CV", "MR"]
+
+[endemic.malaria_pv]
+countries = ["@central_america", "@tropical_south_america", "@south_asia", "MM", "KH", "LA", "VN", "ID", "PH", "TH", "MY", "TL", "PG", "SB", "VU", "KP", "KR", "ET", "ER", "SO", "SD", "DJ", "@west_africa", "HT", "DO"]
+partial = ["MX", "CR", "BZ", "SV", "GT", "HN", "NI", "PA", "BR", "CO", "PE", "VE", "EC", "BO", "SR", "GF", "PY", "IN", "PK", "AF", "BD", "NP", "BT", "LK", "MV", "MM", "KH", "LA", "VN", "ID", "PH", "TH", "MY", "KP", "KR", "ET", "DO", "HT", "CV", "MR"]
+
+[endemic.dengue]
+countries = ["@south_asia", "@southeast_asia", "@central_america", "@tropical_south_america", "@caribbean", "@pacific_islands", "@west_africa", "@east_africa", "@central_africa", "CN", "TW", "SA", "YE", "AR", "AU"]
+partial = ["CN", "TW", "SA", "AR", "AU", "PK", "AF", "NP", "BT"]
+
+[endemic.chikungunya]
+countries = ["@south_asia", "@southeast_asia", "@central_america", "@tropical_south_america", "@caribbean", "@pacific_islands", "@west_africa", "@east_africa", "@central_africa", "CN"]
+partial = ["CN", "AF", "BT"]
+
+[endemic.zika]
+countries = ["@central_america", "@tropical_south_america", "@caribbean", "@pacific_islands", "@southeast_asia", "IN", "BD", "@west_africa", "@central_africa", "UG", "TZ", "KE"]
+partial = ["IN", "BD", "AR"]
+
+[endemic.yellow_fever]
+countries = ["@west_africa", "@central_africa", "ET", "KE", "SS", "SD", "UG", "SO", "AR", "BO", "BR", "CO", "EC", "GF", "GY", "PA", "PY", "PE", "SR", "TT", "VE"]
+partial = ["ET", "KE", "SO", "SD", "AR", "BO", "BR", "CO", "EC", "PA", "PY", "PE", "TT", "VE", "AO", "MR"]
+season = { south_america = [1, 2, 3, 4, 5], west_africa = [9, 10, 11, 12] }
+
+[endemic.jev]
+countries = ["@south_asia", "@southeast_asia", "CN", "JP", "KR", "KP", "TW", "RU", "PG", "AU", "GU", "MP"]
+partial = ["RU", "AU", "PG", "AF", "MV", "PK", "SG", "JP", "KR"]
+
+[endemic.tbe]
+countries = ["AT", "BY", "BA", "HR", "CZ", "DK", "EE", "FI", "FR", "DE", "HU", "IT", "KZ", "LV", "LT", "MN", "NO", "PL", "RU", "RS", "SK", "SI", "SE", "CH", "UA", "CN", "JP", "KG", "LI", "NL", "GB", "BE", "AL", "ME", "RO", "BG", "MD"]
+partial = ["CN", "JP", "FR", "IT", "NO", "DK", "NL", "GB", "BE", "AL", "ME", "RO", "BG", "MD", "KZ", "KG", "MN", "RU", "UA", "SE", "FI", "PL", "HU", "HR", "BA", "RS", "SK", "SI", "LI"]
+season = { all = [4, 5, 6, 7, 8, 9, 10, 11] }
+
+[endemic.typhoid]
+countries = ["@south_asia", "@southeast_asia", "@west_africa", "@central_africa", "@east_africa", "@southern_africa", "@central_america", "@tropical_south_america", "HT", "DO", "YE", "IQ", "PG", "FJ", "SB", "CN", "MN"]
+partial = ["CN", "MN", "SG", "MY", "BN", "ZA"]
+
+[endemic.cholera]
+countries = ["@west_africa", "@central_africa", "@east_africa", "@southern_africa", "AF", "PK", "IN", "BD", "NP", "MM", "PH", "ID", "HT", "YE", "SY", "IQ"]
+partial = ["IN", "PH", "ID", "ZA", "BW", "NA", "SZ", "LS", "IQ", "SY", "NP", "MM"]
+
+[endemic.td_etec]
+countries = ["@south_asia", "@southeast_asia", "@west_africa", "@central_africa", "@east_africa", "@southern_africa", "@central_america", "@tropical_south_america", "@caribbean", "@middle_east", "EG", "MA", "DZ", "TN", "LY"]
+partial = ["SG", "BN", "AE", "QA", "BH", "KW"]
+
+[endemic.hav]
+countries = ["@south_asia", "@southeast_asia", "@west_africa", "@central_africa", "@east_africa", "@southern_africa", "@central_america", "@tropical_south_america", "@caribbean", "@middle_east", "EG", "MA", "DZ", "TN", "LY", "CN", "MN"]
+partial = ["SG", "BN", "AE", "QA", "BH", "KW", "CN"]
+
+[endemic.hev]
+countries = ["@south_asia", "@west_africa", "@central_africa", "@east_africa", "CN", "MN", "MM", "VN", "LA", "KH", "ID", "EG", "MX"]
+partial = ["CN", "MX", "VN", "ID"]
+
+[endemic.lepto]
+countries = ["@southeast_asia", "@south_asia", "@central_america", "@tropical_south_america", "@caribbean", "@pacific_islands", "@west_africa", "@central_africa", "@east_africa"]
+partial = []
+
+[endemic.rickettsia]
+countries = ["@southern_africa", "@east_africa", "@southeast_asia", "@south_asia", "JP", "CN", "KR", "TW", "AU", "FR", "IT", "ES", "PT", "GR", "HR", "MA", "TN", "DZ", "TR", "IL", "MX", "BR", "CO", "AR", "US"]
+partial = ["JP", "CN", "KR", "AU", "FR", "IT", "ES", "PT", "GR", "HR", "MA", "TN", "DZ", "TR", "IL", "MX", "BR", "CO", "AR", "US"]
+
+[endemic.schisto]
+countries = ["@west_africa", "@central_africa", "@east_africa", "@southern_africa", "EG", "BR", "VE", "SR", "SA", "YE", "IQ", "PH", "ID", "LA", "KH", "CN"]
+partial = ["BR", "VE", "SR", "SA", "YE", "IQ", "PH", "ID", "LA", "KH", "CN", "EG", "ZA", "CV", "DJ", "SO"]
+
+[endemic.lassa]
+countries = ["BJ", "GH", "GN", "LR", "ML", "NG", "SL", "TG"]
+partial = ["BJ", "GH", "ML", "TG", "NG"]
+season = { west_africa = [12, 1, 2, 3, 4] }
+
+[endemic.mening]
+countries = ["@meningitis_belt", "SA"]
+partial = ["CD", "TZ", "KE", "BI", "RW", "UG", "CI", "GH", "TG", "BJ", "SA"]
+season = { meningitis_belt = [12, 1, 2, 3, 4, 5, 6] }
+
+[endemic.mers]
+countries = ["SA", "AE", "QA", "OM", "JO", "KW", "YE", "BH", "IR", "LB"]
+partial = []
+
+[endemic.cchf]
+countries = ["@middle_east", "TR", "AF", "PK", "IN", "IR", "IQ", "KZ", "UZ", "TJ", "TM", "KG", "RU", "GE", "AM", "AZ", "BG", "GR", "AL", "XK", "MK", "RS", "ES", "@west_africa", "@east_africa", "ZA", "NA", "CD", "EG"]
+partial = ["IN", "RU", "GR", "ES", "BG", "AL", "MK", "RS", "ZA", "NA", "CD", "EG", "@west_africa", "@east_africa"]
+
+[endemic.rabies]
+countries = ["@south_asia", "@southeast_asia", "@west_africa", "@central_africa", "@east_africa", "@southern_africa", "@central_america", "@tropical_south_america", "@middle_east", "HT", "DO", "CU", "CN", "MN", "RU", "UA", "BY", "KZ", "UZ", "KG", "TJ", "TM", "GE", "AM", "AZ", "TR", "EG", "MA", "DZ", "TN", "LY", "AR", "CL", "US", "CA"]
+partial = ["US", "CA", "CL", "AR"]
+
+[endemic.oropouche]
+countries = ["BR", "BO", "CO", "PE", "EC", "CU", "GY", "PA", "DO", "VE", "GF", "SR"]
+partial = ["BR", "BO", "CO", "PE", "EC", "PA", "VE"]
+
+[endemic.polio]
+countries = ["AF", "PK"]
+partial = []

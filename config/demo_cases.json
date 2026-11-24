@@ -1,0 +1,122 @@
+{
+  "_comment": "SYNTHETIC patients for demonstration only. Dates are days before the assessment date, so the cases stay current as the alert database updates.",
+  "cases": [
+    {
+      "id": "dengue_delayed",
+      "title": "Fever and rash after Thailand and Bali (missed dengue)",
+      "summary": "34-year-old seen in primary care as a 'viral illness' and advised ibuprofen; returns with abdominal pain.",
+      "patient": {
+        "age": 34, "sex": "female", "pregnant": false,
+        "medical_history": "No significant history. Seen in primary care 3 days ago: 'viral illness', advised ibuprofen. Re-attends with worsening abdominal pain and gum bleeding.",
+        "symptoms": ["fever", "headache", "retro_orbital", "myalgia", "arthralgia", "rash", "abdominal_pain"],
+        "other_symptoms": "Gum bleeding when brushing teeth",
+        "onset_days_ago": 7,
+        "route": [
+          {"country": "TH", "place": "Bangkok", "kind": "stay", "arrived_days_ago": 30, "left_days_ago": 21},
+          {"country": "ID", "place": "Ubud, Bali", "kind": "stay", "arrived_days_ago": 21, "left_days_ago": 12},
+          {"country": "QA", "place": "Doha", "kind": "transit", "arrived_days_ago": 12, "left_days_ago": 12, "left_airport": false}
+        ],
+        "transits_asked": true,
+        "vaccines": ["hav", "typhoid"], "vaccines_asked": true,
+        "malaria_prophylaxis": "no",
+        "exposures": ["mosquito"], "exposures_asked": true
+      }
+    },
+    {
+      "id": "nigeria_egypt",
+      "title": "Fever after visiting family in Lagos, with a stopover in Cairo",
+      "summary": "45-year-old visiting friends and relatives, no malaria prophylaxis. Incomplete history: press Assess risk to see what is missing (was the Cairo stop airport-only?).",
+      "patient": {
+        "age": 45, "sex": "male",
+        "medical_history": "Type 2 diabetes. Born in Nigeria, lives in the UK.",
+        "symptoms": ["fever", "chills", "headache", "myalgia"],
+        "onset_days_ago": 3,
+        "route": [
+          {"country": "NG", "place": "Lagos", "kind": "stay", "arrived_days_ago": 35, "left_days_ago": 12},
+          {"country": "EG", "place": "Cairo", "kind": "transit", "arrived_days_ago": 12, "left_days_ago": 12}
+        ],
+        "transits_asked": true,
+        "vaccines": ["yellow_fever"], "vaccines_asked": true,
+        "malaria_prophylaxis": "no",
+        "exposures": ["vfr"], "exposures_asked": false
+      }
+    },
+    {
+      "id": "ebola_hcw",
+      "title": "Healthcare worker back from North Kivu (viral haemorrhagic fever risk)",
+      "summary": "29-year-old nurse who worked in a treatment centre in Goma; fever 8 days after leaving.",
+      "patient": {
+        "age": 29, "sex": "female", "pregnant": false,
+        "medical_history": "Healthy. Took atovaquone-proguanil throughout.",
+        "symptoms": ["fever", "fatigue", "myalgia", "diarrhoea", "vomiting", "sore_throat"],
+        "onset_days_ago": 2,
+        "route": [
+          {"country": "CD", "place": "Goma", "kind": "stay", "arrived_days_ago": 40, "left_days_ago": 10},
+          {"country": "ET", "place": "Addis Ababa", "kind": "transit", "arrived_days_ago": 10, "left_days_ago": 10, "left_airport": false}
+        ],
+        "transits_asked": true,
+        "vaccines": ["yellow_fever", "hav"], "vaccines_asked": true,
+        "malaria_prophylaxis": "yes",
+        "exposures": ["healthcare", "sick_contacts", "mosquito"], "exposures_asked": true
+      }
+    },
+    {
+      "id": "not_travel",
+      "title": "Cough and breathlessness, holiday in Spain four months ago",
+      "summary": "67-year-old with COPD. Is the travel relevant at all?",
+      "patient": {
+        "age": 67, "sex": "male",
+        "medical_history": "COPD, current smoker.",
+        "symptoms": ["fever", "cough", "dyspnoea"],
+        "onset_days_ago": 3,
+        "route": [
+          {"country": "ES", "place": "Malaga", "kind": "stay", "arrived_days_ago": 130, "left_days_ago": 116}
+        ],
+        "transits_asked": true,
+        "vaccines": [], "vaccines_asked": true,
+        "malaria_prophylaxis": "unknown",
+        "exposures": [], "exposures_asked": true
+      }
+    },
+    {
+      "id": "lake_malawi",
+      "title": "Fever, cough and diarrhoea weeks after swimming in Lake Malawi",
+      "summary": "22-year-old gap-year student; the Nairobi stop included a night in the city. Incomplete history: one departure date and the vaccine check are missing.",
+      "patient": {
+        "age": 22, "sex": "female", "pregnant": false,
+        "medical_history": "Asthma. Full blood count today: eosinophilia.",
+        "symptoms": ["fever", "cough", "diarrhoea", "headache", "myalgia"],
+        "other_symptoms": "Itchy rash on legs a day after swimming (resolved)",
+        "onset_days_ago": 20,
+        "route": [
+          {"country": "KE", "place": "Nairobi", "kind": "transit", "arrived_days_ago": 77, "left_days_ago": 76, "left_airport": true},
+          {"country": "MW", "place": "Mangochi", "kind": "stay", "arrived_days_ago": 76, "left_days_ago": 50},
+          {"country": "TZ", "place": "Zanzibar", "kind": "stay", "arrived_days_ago": 50}
+        ],
+        "transits_asked": true,
+        "vaccines": [], "vaccines_asked": false,
+        "malaria_prophylaxis": "yes",
+        "exposures": ["freshwater", "mosquito"], "exposures_asked": true
+      }
+    },
+    {
+      "id": "hajj",
+      "title": "Pneumonia after Umrah in Makkah and Madinah",
+      "summary": "58-year-old pilgrim who also visited a camel farm; fever and breathlessness 5 days after return.",
+      "patient": {
+        "age": 58, "sex": "male",
+        "medical_history": "Hypertension, type 2 diabetes.",
+        "symptoms": ["fever", "cough", "dyspnoea"],
+        "onset_days_ago": 4,
+        "route": [
+          {"country": "SA", "place": "Mecca", "kind": "stay", "arrived_days_ago": 21, "left_days_ago": 14},
+          {"country": "SA", "place": "Medina", "kind": "stay", "arrived_days_ago": 14, "left_days_ago": 9}
+        ],
+        "transits_asked": true,
+        "vaccines": ["men_acwy"], "vaccines_asked": true,
+        "malaria_prophylaxis": "unknown",
+        "exposures": ["mass_gathering", "camel"], "exposures_asked": true
+      }
+    }
+  ]
+}

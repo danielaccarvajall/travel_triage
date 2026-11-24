@@ -1,0 +1,158 @@
+/* Travel Triage visual layer (on top of .streamlit/config.toml).
+   Bold colour bands per section, cards with depth, full-width responsive layout. */
+
+:root {
+  --tt-navy: #0b2545; --tt-blue: #1d5fa8; --tt-teal: #0e8a8c; --tt-green: #2e8b57;
+  --tt-amber: #e8a317; --tt-coral: #d64545; --tt-purple: #6a3fa0;
+  --tt-muted: #4f5b67; --tt-line: #dde3ea;
+}
+
+/* Larger type on every Streamlit version (rem-based layout follows the root size). */
+html { font-size: 19px; }
+/* the typeface itself is set in .streamlit/config.toml (theme.font); this is a fallback for our own HTML */
+.tt-banner, .tt-section, .tt-card, .tt-guide, .tt-ask, .tt-errors { font-family: "Public Sans", "Segoe UI", Arial, sans-serif; }
+p, li, .stMarkdown { line-height: 1.55; }
+/* widget labels: Streamlit draws them small; make them readable and firm */
+[data-testid="stWidgetLabel"] p, [data-testid="stWidgetLabel"] label { font-size: 1rem !important; font-weight: 600 !important;
+  color: #1d2733 !important; }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { font-size: .95rem !important; }
+[data-testid="stSidebar"] { font-size: 1rem; }
+[data-testid="stSidebar"] h3 { font-size: 1.15rem !important; font-weight: 700; margin-top: .6rem; }
+[data-testid="stExpander"] summary p { font-size: 1rem !important; font-weight: 600; }
+/* inline line icons (Tabler, MIT) */
+.tt-i { display: inline-flex; vertical-align: -0.2em; margin-right: .4rem; }
+.tt-i svg { width: 1.15em; height: 1.15em; }
+
+/* use the whole window, with comfortable side margins */
+.block-container { max-width: 100% !important; padding: 3.2rem 2.5rem 4rem 2.5rem !important; }
+@media (max-width: 900px) { .block-container { padding: 3rem 1rem 3rem 1rem !important; } }
+
+/* ---------- header band ---------- */
+.tt-banner { position: relative; overflow: hidden; border-radius: 22px 22px 0 0; margin: .4rem 0 0 0;
+             padding: 2.4rem 2.6rem 2.2rem 2.6rem; min-height: 15rem; color: #fff;
+             background:
+               radial-gradient(circle at 85% 20%, rgba(14,138,140,.55), rgba(14,138,140,0) 45%),
+               radial-gradient(circle at 70% 110%, rgba(232,163,23,.35), rgba(232,163,23,0) 40%),
+               linear-gradient(115deg, #0b2545 0%, #133e73 55%, #1d5fa8 100%); }
+.tt-banner-art { position: absolute; inset: 0; left: 35%; background: url("app/static/img/world.svg") center / cover no-repeat;
+                  opacity: .85; pointer-events: none;
+                  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 40%);
+                          mask-image: linear-gradient(to right, transparent 0%, #000 40%); }
+.tt-banner-text { position: relative; }
+.tt-kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; font-weight: 700; color: #f6c453; margin-bottom: .4rem; }
+.tt-banner h1 { color: #fff; font-size: 3rem; font-weight: 800; margin: 0; padding: 0; letter-spacing: -.02em; }
+.tt-banner h1 span { color: #7fe0d9; }
+.tt-banner .tt-sub { color: #dbe8f6; font-size: 1.15rem; margin-top: .35rem; max-width: 44rem; }
+.tt-chips { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1.1rem; }
+.tt-chip { display: inline-flex; align-items: center; background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.3); color: #fff;
+           border-radius: 999px; padding: .3rem .85rem; font-size: .9rem; font-weight: 600; }
+.tt-stripe { display: flex; height: 8px; margin: 0 0 1.2rem 0; border-radius: 0 0 8px 8px; overflow: hidden; }
+.tt-stripe span { flex: 1; }
+@media (max-width: 900px) {
+  .tt-banner { padding: 1.6rem 1.2rem; }
+  .tt-banner h1 { font-size: 2rem; }
+}
+
+.tt-disclaimer { background: #fff7e0; border: 1px solid #f2d38a; border-left: 7px solid var(--tt-amber); color: #5a4200;
+                 border-radius: 12px; padding: .8rem 1.1rem; font-size: .95rem; margin: 0 0 1rem 0;
+                 box-shadow: 0 3px 10px rgba(90,66,0,.06); }
+
+/* ---------- coloured section bands ---------- */
+.tt-section { display: flex; align-items: center; gap: .8rem; margin: 1.6rem 0 .7rem 0; padding: .75rem 1.1rem;
+              border-radius: 14px; color: #fff; box-shadow: 0 6px 18px rgba(11,37,69,.14); }
+.tt-section .tt-ico svg { width: 1.5rem; height: 1.5rem; }
+.tt-section .tt-ico { font-size: 1.5rem; line-height: 1; background: rgba(255,255,255,.18); border-radius: 10px;
+                      width: 2.4rem; height: 2.4rem; display: inline-flex; align-items: center; justify-content: center; }
+.tt-section h2 { color: #fff; font-size: 1.45rem; font-weight: 800; margin: 0; padding: 0; }
+.tt-section .tt-num { margin-left: auto; font-weight: 800; opacity: .55; font-size: 1.6rem; }
+.tt-section.blue { background: linear-gradient(100deg, #133e73, #1d5fa8); }
+.tt-section.teal { background: linear-gradient(100deg, #0b6e70, #0e8a8c); }
+.tt-section.green { background: linear-gradient(100deg, #23734a, #2e8b57); }
+.tt-section.amber { background: linear-gradient(100deg, #b87500, #e8a317); }
+.tt-section.coral { background: linear-gradient(100deg, #a62f2f, #d64545); }
+.tt-section.purple { background: linear-gradient(100deg, #4d2c78, #6a3fa0); }
+.tt-hint { color: var(--tt-muted); font-size: .95rem; margin: -.25rem 0 .6rem .2rem; }
+
+/* containers made by st.container(border=True) get depth */
+[data-testid="stVerticalBlockBorderWrapper"] { background: #fff; border-radius: 16px !important;
+                                               box-shadow: 0 6px 20px rgba(11,37,69,.07); }
+
+/* ---------- ask the patient ---------- */
+.tt-ask { background: #fffaf0; border: 1px solid #f3dca6; border-radius: 16px; padding: 1rem 1.2rem;
+          box-shadow: 0 6px 20px rgba(184,117,0,.10); }
+.tt-ask ul { margin: 0; padding-left: 0; list-style: none; }
+.tt-ask li { margin: .5rem 0; line-height: 1.45; display: flex; gap: .6rem; align-items: flex-start; }
+.tt-pill { flex: none; display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+           border-radius: 999px; padding: .2rem .6rem; margin-top: .15rem; }
+.tt-pill.urgent { background: var(--tt-coral); color: #fff; }
+.tt-pill.important { background: var(--tt-blue); color: #fff; }
+.tt-pill.routine { background: #e3e8ee; color: #3a4655; }
+
+/* ---------- summary tiles ---------- */
+.tt-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin: .2rem 0 1rem 0; }
+.tt-tile { border-radius: 16px; padding: 1rem 1.1rem; color: #fff; box-shadow: 0 8px 22px rgba(11,37,69,.15); }
+.tt-tile .n { font-size: 2.6rem; font-weight: 900; line-height: 1; }
+.tt-tile .l { font-size: .95rem; opacity: .95; margin-top: .3rem; font-weight: 600; }
+.tt-tile.high { background: linear-gradient(135deg, #b52f2f, #e05a4a); }
+.tt-tile.low { background: linear-gradient(135deg, #c97a00, #f0b232); }
+.tt-tile.nf { background: linear-gradient(135deg, #5b6b7c, #8a9aab); }
+@media (max-width: 700px) { .tt-tiles { grid-template-columns: 1fr; } }
+
+.tt-redflags { background: #fdecea; border: 1px solid #f4bdb6; border-left: 7px solid var(--tt-coral); border-radius: 14px;
+               padding: .9rem 1.2rem; color: #6e1a12; margin-bottom: 1rem; box-shadow: 0 6px 18px rgba(214,69,69,.12); }
+.tt-redflags ul { margin: .3rem 0 0 0; padding-left: 1.1rem; }
+
+/* ---------- disease cards ---------- */
+.tt-group { font-size: 1.3rem; font-weight: 800; margin: 1.2rem 0 .2rem 0; padding-left: .8rem; border-left: 6px solid #8a9aab; }
+.tt-group.high { color: #b52f2f; border-color: #d64545; } .tt-group.low { color: #a86600; border-color: #e8a317; }
+.tt-card { border-radius: 16px; background: #fff; overflow: hidden; margin: .8rem 0 .25rem 0;
+           box-shadow: 0 8px 24px rgba(11,37,69,.10); border: 1px solid var(--tt-line); }
+.tt-card-head { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; padding: .75rem 1.1rem; color: #fff; }
+.tt-card.high .tt-card-head { background: linear-gradient(100deg, #b52f2f, #e05a4a); }
+.tt-card.low .tt-card-head { background: linear-gradient(100deg, #c97a00, #f0b232); }
+.tt-card.not_flagged .tt-card-head { background: linear-gradient(100deg, #5b6b7c, #8a9aab); }
+.tt-card-body { padding: .7rem 1.1rem .8rem 1.1rem; }
+.tt-name { font-size: 1.25rem; font-weight: 800; }
+.tt-badge { font-size: .78rem; font-weight: 900; letter-spacing: .06em; border-radius: 6px; padding: .18rem .55rem;
+            background: rgba(255,255,255,.95); }
+.tt-card.high .tt-badge { color: #b52f2f; } .tt-card.low .tt-badge { color: #a86600; } .tt-card.not_flagged .tt-badge { color: #4f5b67; }
+.tt-tag { font-size: .78rem; font-weight: 700; border-radius: 999px; padding: .15rem .6rem; background: rgba(255,255,255,.22);
+          border: 1px solid rgba(255,255,255,.4); }
+.tt-why { margin: .2rem 0 .3rem 0; padding-left: 1.1rem; }
+.tt-why li { margin: .25rem 0; line-height: 1.45; }
+.tt-flag { background: #fdecea; color: #7b1d14; border-radius: 10px; padding: .45rem .75rem; margin: .5rem 0; font-weight: 700;
+           display: flex; align-items: flex-start; }
+.tt-tests .tt-i { color: #1d5fa8; }
+.tt-tests { margin: .4rem 0 0 0; background: #eef6fb; border-radius: 10px; padding: .45rem .75rem; }
+.tt-muted { color: var(--tt-muted); font-size: .9rem; }
+
+/* ---------- form: submit and missing fields ---------- */
+[data-testid="stFormSubmitButton"] button { font-size: 1.1rem !important; font-weight: 700 !important; padding: .7rem 1.4rem !important;
+  border-radius: 12px !important; box-shadow: 0 8px 20px rgba(29,95,168,.28); }
+[data-testid="stForm"] { padding: 0 !important; border: none !important; }
+.tt-errors { background: #fdecea; border: 1px solid #f4bdb6; border-left: 7px solid var(--tt-coral); border-radius: 14px;
+             padding: .9rem 1.2rem; color: #6e1a12; margin: 1rem 0; box-shadow: 0 6px 18px rgba(214,69,69,.12); }
+.tt-errors-head { font-weight: 800; display: flex; align-items: center; }
+.tt-errors ul, .tt-redflags ul { margin: .4rem 0 0 0; padding-left: 1.2rem; }
+.tt-errors li { margin: .2rem 0; }
+
+/* ---------- guidance panel (before assessment) ---------- */
+.tt-guide { background: #fff; border: 1px solid var(--tt-line); border-radius: 16px; padding: 1.2rem 1.3rem;
+            box-shadow: 0 6px 20px rgba(11,37,69,.07); }
+.tt-steps { list-style: none; margin: 0; padding: 0; }
+.tt-steps li { display: flex; gap: .9rem; align-items: flex-start; margin: 0 0 1rem 0; }
+.tt-steps span { color: var(--tt-muted); }
+.tt-step { flex: none; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--tt-blue); color: #fff !important;
+           font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.tt-guide-sub { font-weight: 800; color: #a86600; text-transform: uppercase; letter-spacing: .06em; font-size: .85rem;
+                border-top: 1px solid var(--tt-line); padding-top: 1rem; margin-top: .4rem; }
+.tt-checks { list-style: none; margin: .6rem 0 0 0; padding: 0; }
+.tt-checks li { display: flex; align-items: flex-start; margin: .45rem 0; }
+.tt-checks .tt-i { color: var(--tt-green); margin-top: .1rem; }
+
+/* ---------- sidebar source list ---------- */
+.tt-src { display: flex; gap: .6rem; align-items: flex-start; font-size: .92rem; color: var(--tt-muted); margin: .45rem 0; }
+.tt-src b { color: #1d2733; }
+.tt-dot { flex: none; width: .65rem; height: .65rem; border-radius: 50%; margin-top: .4rem; }
+.tt-dot.ok { background: #2e8b57; box-shadow: 0 0 0 3px rgba(46,139,87,.18); }
+.tt-dot.bad { background: #d64545; box-shadow: 0 0 0 3px rgba(214,69,69,.18); }

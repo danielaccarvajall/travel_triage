@@ -1,0 +1,394 @@
+"""The explainable, rule-based risk engine.
+
+For every disease in the reference table, and every place on the patient's
+route, the engine asks four questions. Each answer becomes a written reason
+the clinician can check:
+
+1. **Link**: is there a reason this disease could have been caught there?
+   * an *outbreak report* (WHO, CDC, ECDC...) at that place whose period
+     overlaps the stay, or
+   * the place is in an *endemic area* (config/endemic_areas.toml).
+2. **Timing**: does symptom onset fall inside the incubation period?
+   Exposure could have happened on any day of the stay, so the onset must be
+   at least ``incubation_min`` days after arriving and at most
+   ``incubation_max + margin`` days after leaving.
+3. **Symptoms**: are the recorded symptoms typical of the disease?
+   (keywords of each symptom are searched in the table's key_symptoms text)
+4. **Modifiers**: exposures that make it likelier (mosquito bites, fresh
+   water...), vaccines that make it less likely, airport-only transits.
+
+Classification (deliberately simple, so it can be explained in one line).
+"Specific" symptoms are those other than fever, chills, headache, muscle
+pain, fatigue and vomiting, which fit almost every infection.
+
+* **NOT FLAGGED** (shown, with the reason, under "considered") if timing is
+  impossible, no symptom fits, or the only link is endemicity and the only
+  fitting symptoms are non-specific with no matching exposure.
+* **HIGH** if any of:
+  - an outbreak near a visited place + a specific symptom, a matching
+    exposure, or a *must-not-miss* disease (e.g. Ebola);
+  - a *must-not-miss* disease, in season, with a specific symptom or a
+    matching exposure (falciparum malaria: fever alone is enough);
+  - strong symptoms (2 or more, at least one specific) + a matching exposure;
+  - 2 or more specific symptoms;
+  - animal bite in a rabies-endemic country.
+  Diseases spread by close contact (Ebola, Lassa, MERS...) also need a
+  matching exposure for HIGH, as in the UK viral haemorrhagic fever
+  risk assessment.
+* otherwise **LOW** (possible, but weaker evidence).
+
+This engine prompts the clinician. It does not diagnose, and symptoms may
+have nothing to do with travel.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field, replace
+from datetime import date, timedelta
+from enum import Enum
+from typing import Callable
+
+from .alerts import AlertPlace, OutbreakAlert
+from .patient import Patient, Stop
+from .reference import Disease, Reference, months_between
+
+
+class Level(str, Enum):
+    HIGH = "high"
+    LOW = "low"
+    NOT_FLAGGED = "not_flagged"   # considered and set aside, with the reason shown
+
+    @property
+    def rank(self) -> int:
+        return {"high": 0, "low": 1, "not_flagged": 2}[self.value]
+
+
+class Timing(str, Enum):
+    COMPATIBLE = "compatible"
+    TOO_EARLY = "too_early"
+    TOO_LATE = "too_late"
+    UNKNOWN = "unknown"
+
+
+@dataclass(frozen=True)
+class Reason:
+    """One explanation line. ``code`` selects the sentence in locales/*.json."""
+
+    code: str
+    kind: str                 # "for" (raises risk), "against" (lowers it), "info"
+    params: dict = field(default_factory=dict)
+
+    def __hash__(self) -> int:
+        return hash((self.code, self.kind, tuple(sorted((k, str(v)) for k, v in self.params.items()))))
+
+
+@dataclass
+class Evidence:
+    """An outbreak report that matches a stop on the route."""
+
+    alert: OutbreakAlert
+    place: AlertPlace
+    stop_index: int
+    distance_km: float | None
+    context_only: bool = False
+
+
+@dataclass
+class StopFinding:
+    """The engine's answer for one (disease, stop) pair."""
+
+    stop_index: int
+    stop_label: str
+    link: str                     # "outbreak", "outbreak_far", "endemic"
+    endemic_partial: bool
+    timing: Timing
+    level: Level
+    reasons: list[Reason]
+    evidence: list[Evidence]
+
+
+@dataclass
+class DiseaseAssessment:
+    disease: Disease
+    level: Level
+    findings: list[StopFinding]
+    matched_symptoms: list[str]
+    matched_exposures: list[str]
+    must_not_miss: bool
+    modifiers: list[Reason] = field(default_factory=list)  # vaccines, prophylaxis
+
+    @property
+    def reasons(self) -> list[Reason]:
+        """Reasons of the stops that gave the final level, plus modifiers, without repeats."""
+        seen, out = set(), []
+        for f in self.findings:
+            if f.level != self.level:
+                continue
+            for r in f.reasons + self.modifiers:
+                if r not in seen:
+                    seen.add(r)
+                    out.append(r)
+        return out
+
+    @property
+    def evidence(self) -> list[Evidence]:
+        return [e for f in self.findings for e in f.evidence]
+
+
+@dataclass
+class Assessment:
+    diseases: list[DiseaseAssessment]
+    margin_days: int
+
+    def by_level(self, level: Level) -> list[DiseaseAssessment]:
+        return [d for d in self.diseases if d.level == level]
+
+
+# --------------------------------------------------------------------------
+# helpers
+# --------------------------------------------------------------------------
+
+def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    r = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
+
+def check_timing(stop: Stop, onset: date | None, disease: Disease, margin_days: int
+                 ) -> tuple[Timing, Reason]:
+    """Is onset compatible with exposure on any day of the stay?"""
+    label = {"stop": stop.place or stop.country_code}
+    if onset is None:
+        return Timing.UNKNOWN, Reason("timing_unknown_onset", "info", label)
+    first, last = stop.arrived or stop.left, stop.left or stop.arrived
+    if first is None:
+        return Timing.UNKNOWN, Reason("timing_unknown_dates", "info", label)
+    since_first = (onset - first).days   # longest possible incubation
+    since_last = (onset - last).days     # shortest possible incubation
+    lo, hi = disease.incubation_min_days, disease.incubation_max_days
+    params = {**label, "first": since_first, "last": since_last, "min": _fmt(lo), "max": _fmt(hi),
+              "margin": margin_days}
+    if since_first < lo:
+        return Timing.TOO_EARLY, Reason("timing_too_early", "against", params)
+    if since_last > hi + margin_days:
+        return Timing.TOO_LATE, Reason("timing_too_late", "against", params)
+    return Timing.COMPATIBLE, Reason("timing_ok", "for", params)
+
+
+def _fmt(x: float) -> str:
+    return str(int(x)) if float(x).is_integer() else str(x)
+
+
+def alert_window(alert: OutbreakAlert, ref: Reference) -> tuple[date, date]:
+    """Period during which a report is evidence of circulation.
+
+    From ``lead_days`` before publication (outbreaks are reported late) to
+    the end date the source gives, or else ``validity_days`` after
+    publication (a rule of this app, shown to the clinician as such).
+    """
+    lead, validity = ref.alert_window_days(alert.source)
+    start = alert.published - timedelta(days=lead)
+    end = alert.ends if alert.ends else alert.published + timedelta(days=validity)
+    return start, end
+
+
+AUTHORITY_RANK = {"official_agency": 0, "government_advisory": 1, "secondary": 2, "news": 3}
+
+
+def alert_overlaps_stay(alert: OutbreakAlert, stop: Stop, ref: Reference) -> bool:
+    """Does the stay intersect [published - lead, published + validity]?"""
+    if alert.published is None:
+        return True
+    start, end = alert_window(alert, ref)
+    first, last = stop.arrived or stop.left, stop.left or stop.arrived
+    if first is None:
+        return True   # dates missing: keep the alert, the follow-up asks for dates
+    return first <= end and last >= start
+
+
+def match_alerts(disease_id: str, stop: Stop, stop_index: int, alerts: list[OutbreakAlert],
+                 ref: Reference) -> list[Evidence]:
+    context_sources = set(ref.settings["alerts"]["context_only_sources"])
+    out = []
+    for a in alerts:
+        if a.disease_id != disease_id or not alert_overlaps_stay(a, stop, ref):
+            continue
+        for p in a.places:
+            if p.country_code != stop.country_code:
+                continue
+            dist = None
+            if (stop.place_found and p.precision in ("city", "admin1")
+                    and p.lat is not None and stop.lat is not None):
+                dist = round(haversine_km(stop.lat, stop.lon, p.lat, p.lon))
+            out.append(Evidence(a, p, stop_index, dist, a.is_advice or a.source in context_sources))
+    return out
+
+
+def fill_missing_dates(route: list[Stop]) -> list[Stop]:
+    """Copy of the route where a missing date is taken from the neighbouring stop.
+
+    If the patient arrived in Zanzibar on 1 Oct and the next stop starts on
+    10 Oct, they most likely left Zanzibar on 10 Oct. Using that is better than
+    ignoring the stay; the follow-up prompts still ask for the real date.
+    """
+    out = []
+    for i, s in enumerate(route):
+        arrived, left = s.arrived, s.left
+        if arrived is None and i > 0 and route[i - 1].left:
+            arrived = route[i - 1].left
+        if left is None and i + 1 < len(route) and route[i + 1].arrived:
+            left = route[i + 1].arrived
+        out.append(replace(s, arrived=arrived, left=left))
+    return out
+
+
+# --------------------------------------------------------------------------
+# the engine
+# --------------------------------------------------------------------------
+
+def assess(patient: Patient, alerts: list[OutbreakAlert], ref: Reference,
+           margin_days: int | None = None,
+           country_name: Callable[[str], str] = lambda c: c) -> Assessment:
+    margin = ref.settings["timing"]["incubation_margin_days"] if margin_days is None else margin_days
+    far_km = ref.settings["alerts"]["far_km"]
+    results = []
+
+    route = fill_missing_dates(patient.route)
+
+    for did, disease in ref.diseases.items():
+        compatible = ref.compatible_symptoms(did)
+        symptoms = [s for s in patient.symptoms if s in compatible]
+        specific = [s for s in symptoms if s not in ref.generic_symptoms]
+        strong = len(symptoms) >= 2 and len(specific) >= 1
+        very_specific = len(specific) >= 2
+        exposures = [e for e in patient.exposures if e in ref.exposures_for(did)]
+        mnm = did in ref.must_not_miss
+        bite_rabies = did == "rabies" and "animal_bite" in patient.exposures
+
+        findings = []
+        for i, stop in enumerate(route):
+            label = stop.place or country_name(stop.country_code)
+            cname = country_name(stop.country_code)
+            evidence = match_alerts(did, stop, i, alerts, ref)
+            case_evidence = [e for e in evidence if not e.context_only]
+            area = ref.endemic.get(did)
+            endemic = bool(area and stop.country_code in area.countries)
+            partial = bool(endemic and stop.country_code in area.partial)
+
+            reasons: list[Reason] = []
+            near = [e for e in case_evidence if e.distance_km is None or e.distance_km <= far_km]
+            if near:
+                link = "outbreak"
+                best = min(near, key=lambda e: AUTHORITY_RANK.get(e.alert.source_authority, 9))
+                reasons.append(Reason("link_outbreak", "for", {
+                    "stop": label, "n": len({e.alert.alert_id for e in near}),
+                    "authority": best.alert.source_authority}))
+            elif case_evidence:
+                link = "outbreak_far"
+                closest = min(case_evidence, key=lambda e: e.distance_km)
+                reasons.append(Reason("link_outbreak_far", "for", {
+                    "stop": label, "country": cname, "km": closest.distance_km, "place": closest.place.label}))
+            elif endemic:
+                link = "endemic"
+            else:
+                continue   # no reason to think this disease was caught here
+
+            if endemic:
+                reasons.append(Reason("link_endemic_partial" if partial else "link_endemic", "for",
+                                      {"country": cname}))
+                in_season = ref.in_season(did, stop.country_code, months_between(stop.arrived, stop.left))
+                if in_season is True:
+                    reasons.append(Reason("in_season", "for", {"stop": label}))
+                elif in_season is False:
+                    reasons.append(Reason("out_of_season", "against", {"stop": label}))
+            for e in evidence:
+                if e.context_only:
+                    reasons.append(Reason("context_advice", "info",
+                                          {"source": e.alert.source_label, "country": cname}))
+                    break
+
+            timing, timing_reason = check_timing(stop, patient.onset, disease, margin)
+            reasons.append(timing_reason)
+            if symptoms:
+                reasons.append(Reason("symptoms_match", "for", {"symptoms": symptoms}))
+            else:
+                reasons.append(Reason("symptoms_none", "against", {}))
+            if exposures:
+                reasons.append(Reason("exposure_match", "for", {"exposures": exposures}))
+
+            # --- classification -------------------------------------------
+            fever_enough = did in ref.fever_alone_enough
+            if timing in (Timing.TOO_EARLY, Timing.TOO_LATE) and not bite_rabies:
+                level = Level.NOT_FLAGGED
+            elif not symptoms and not bite_rabies:
+                level = Level.NOT_FLAGGED
+            elif (link == "endemic" and not specific and not exposures and not fever_enough
+                  and not bite_rabies):
+                level = Level.NOT_FLAGGED
+                reasons.append(Reason("unspecific_only", "against", {}))
+            else:
+                out_of_season = any(r.code == "out_of_season" for r in reasons)
+                high = False
+                if bite_rabies and endemic:
+                    high = True
+                    reasons.append(Reason("rabies_bite", "for", {}))
+                elif link == "outbreak" and (specific or exposures or mnm):
+                    high = True
+                    if mnm and not (specific or exposures):
+                        reasons.append(Reason("must_not_miss", "for", {}))
+                elif mnm and not out_of_season and (specific or exposures or fever_enough):
+                    high = True
+                    reasons.append(Reason("must_not_miss", "for", {}))
+                elif strong and exposures:
+                    high = True
+                elif very_specific:
+                    high = True
+                if high and did in ref.exposure_required and not exposures and not bite_rabies:
+                    high = False
+                    reasons.append(Reason("exposure_required", "against", {}))
+                level = Level.HIGH if high else Level.LOW
+
+                if level == Level.HIGH and stop.is_airside_transit and not bite_rabies:
+                    level = Level.LOW
+                    reasons.append(Reason("airside_transit", "against", {"stop": label}))
+                elif stop.is_airside_transit:
+                    reasons.append(Reason("airside_transit_note", "info", {"stop": label}))
+                # Partly endemic countries (e.g. malaria only in rural areas):
+                # stay LOW unless the patient went rural / off the usual routes.
+                if (level == Level.HIGH and link == "endemic" and partial
+                        and "rural" not in patient.exposures and not bite_rabies):
+                    level = Level.LOW
+                    reasons.append(Reason("partial_cap", "against", {"country": cname}))
+
+            findings.append(StopFinding(i, label, link, partial, timing, level, reasons, evidence))
+
+        if not findings:
+            continue
+        level = min((f.level for f in findings), key=lambda lv: lv.rank)
+
+        # Patient-level modifiers (apply once per disease).
+        extra: list[Reason] = []
+        for v in ref.vaccines_for(did):
+            if v.id in patient.vaccines:
+                if v.downgrade and level == Level.HIGH:
+                    level = Level.LOW
+                    extra.append(Reason("vaccinated_downgrade", "against", {"vaccine": v.label}))
+                else:
+                    extra.append(Reason("vaccinated_note", "against", {"vaccine": v.label}))
+        if did.startswith("malaria") and level != Level.NOT_FLAGGED:
+            if patient.malaria_prophylaxis == "yes":
+                extra.append(Reason("prophylaxis_yes", "info", {}))
+            elif patient.malaria_prophylaxis == "no":
+                extra.append(Reason("prophylaxis_no", "for", {}))
+        for f in findings:   # keep stop levels consistent with a vaccine downgrade
+            if f.level.rank < level.rank:
+                f.level = level
+
+        results.append(DiseaseAssessment(disease, level, findings, symptoms, exposures, mnm, extra))
+
+    results.sort(key=lambda d: (d.level.rank, not d.must_not_miss,
+                                not any(f.link == "outbreak" for f in d.findings), d.disease.name))
+    return Assessment(results, margin)

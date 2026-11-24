@@ -1,0 +1,116 @@
+# Rules and vocabularies used by the clinician app's risk engine
+# (src/travel_triage/rules.py). Kept as data so a clinician can review and
+# tune them without reading Python. Every number here is shown in the app's
+# "Method" tab.
+
+[timing]
+# Extra days added to a disease's maximum incubation period before we say
+# "symptoms started too late to be this infection". Real incubation periods
+# have long tails and patients misremember dates. Adjustable in the app.
+incubation_margin_days = 7
+
+[alerts]
+# An outbreak report is evidence that the disease was circulating some time
+# before it was published (outbreaks are detected late) and for a while after.
+# A visit "overlaps" an alert if the stay intersects
+#   [published - lead_days, published + validity_days].
+lead_days = 30
+default_validity_days = 90
+# CDC Travel Health Notices stay on CDC's list while they are active, so they
+# remain valid longer. FCDO pages are travel advice, not case reports.
+validity_days = { cdc_notices = 365, fcdo = 180, who_don = 120, ecdc = 90 }
+# Sources whose items are travel advice rather than reports of cases in that
+# country (e.g. "Ebola screening on arrival in Ghana"). Shown as context; on
+# their own they never make an "outbreak at a visited place" link.
+context_only_sources = ["fcdo"]
+# Patient place and alert both have a precise location (city or region) and
+# they are further apart than this: treated as "same country, far away".
+far_km = 500
+# Alerts within this distance of the route are drawn on the map.
+map_radius_km = 1500
+
+[classification]
+# Diseases where missing the diagnosis can kill within days or needs
+# isolation: a lower bar for HIGH (see rules.py).
+must_not_miss = ["malaria_pf", "ebola", "marburg", "lassa", "cchf", "mening", "yellow_fever", "mers", "h5n1"]
+# Spread person-to-person or by a specific contact: an outbreak in the
+# country is not enough for HIGH without a matching exposure (UK ACDP viral
+# haemorrhagic fever risk assessment works the same way).
+exposure_required = ["ebola", "marburg", "lassa", "cchf", "mpox", "h5n1", "mers"]
+# Diseases where fever alone after exposure must trigger same-day testing
+# (UK and CDC guidance for malaria).
+fever_alone_enough = ["malaria_pf"]
+# Symptoms too common to count as "specific" on their own.
+generic_symptoms = ["fever", "chills", "headache", "myalgia", "fatigue", "vomiting"]
+
+# Symptom vocabulary. `keywords` are searched in the `key_symptoms` column of
+# disease_reference.csv to decide which diseases a symptom is compatible with.
+[symptoms]
+fever = { label = "Fever", keywords = ["fever", "flu-like"] }
+chills = { label = "Chills / rigors", keywords = ["chills"] }
+headache = { label = "Headache", keywords = ["headache"] }
+retro_orbital = { label = "Pain behind the eyes", keywords = ["retro-orbital"] }
+myalgia = { label = "Muscle pain", keywords = ["myalgia", "muscle pain", "calves"] }
+arthralgia = { label = "Joint pain", keywords = ["arthralgia", "joint pain", "polyarthralgia"] }
+fatigue = { label = "Fatigue / malaise", keywords = ["fatigue", "malaise", "weakness"] }
+rash = { label = "Rash", keywords = ["rash", "rose spots"] }
+vesicular_rash = { label = "Vesicular / pustular rash", keywords = ["vesiculopustular"] }
+petechiae = { label = "Petechiae / purpura", keywords = ["petechial", "purpuric"] }
+bleeding = { label = "Bleeding", keywords = ["bleeding", "haemorrhage"] }
+conjunctivitis = { label = "Red eyes / conjunctivitis", keywords = ["conjunctivitis", "conjunctival"] }
+jaundice = { label = "Jaundice / dark urine", keywords = ["jaundice", "dark urine"] }
+diarrhoea = { label = "Diarrhoea", keywords = ["diarrhoea", "loose stools"] }
+vomiting = { label = "Nausea / vomiting", keywords = ["vomiting", "nausea"] }
+abdominal_pain = { label = "Abdominal pain", keywords = ["abdominal pain", "abdominal", "cramps"] }
+constipation = { label = "Constipation", keywords = ["constipation"] }
+cough = { label = "Cough", keywords = ["cough"] }
+dyspnoea = { label = "Shortness of breath", keywords = ["shortness of breath", "pneumonia", "respiratory"] }
+sore_throat = { label = "Sore throat", keywords = ["sore throat"] }
+coryza = { label = "Runny nose (coryza)", keywords = ["coryza"] }
+neck_stiffness = { label = "Neck stiffness", keywords = ["neck stiffness", "meningitis"] }
+confusion = { label = "Confusion / reduced consciousness", keywords = ["confusion", "encephalitis", "coma", "neuroinvasive"] }
+seizures = { label = "Seizures", keywords = ["seizures"] }
+paralysis = { label = "Limb weakness / paralysis", keywords = ["paralysis"] }
+lymphadenopathy = { label = "Swollen lymph nodes", keywords = ["lymphadenopathy"] }
+eschar = { label = "Eschar (black scab)", keywords = ["eschar"] }
+haematuria = { label = "Blood in urine", keywords = ["haematuria"] }
+facial_swelling = { label = "Facial swelling", keywords = ["facial swelling"] }
+bite_site_pain = { label = "Pain / tingling at an old bite", keywords = ["paraesthesia", "bite site"] }
+
+# Exposures: what the patient did. Each points at the diseases it makes
+# more likely. A matching exposure is shown as a reason and can turn an
+# endemic-only LOW into HIGH (see rules.py).
+[exposures]
+mosquito = { label = "Mosquito bites", diseases = ["malaria_pf", "malaria_pv", "dengue", "chikungunya", "zika", "yellow_fever", "jev", "wnv", "oropouche"] }
+rural = { label = "Rural stay / overnight outside cities", diseases = ["malaria_pf", "malaria_pv", "jev", "lassa", "lepto", "rickettsia", "cchf", "yellow_fever"] }
+freshwater = { label = "Swimming / wading in lakes, rivers, floods", diseases = ["schisto", "lepto"] }
+food_water = { label = "Street food / untreated water", diseases = ["typhoid", "cholera", "td_etec", "hav", "hev", "polio"] }
+vfr = { label = "Visiting friends and relatives", diseases = ["malaria_pf", "malaria_pv", "typhoid", "hav", "measles"] }
+animal_bite = { label = "Animal bite, scratch or lick on broken skin", diseases = ["rabies"] }
+tick = { label = "Tick bite / bush walking / safari", diseases = ["rickettsia", "tbe", "cchf"] }
+livestock = { label = "Livestock slaughter / raw milk", diseases = ["cchf", "tbe", "mers"] }
+camel = { label = "Camel contact or raw camel milk", diseases = ["mers"] }
+poultry = { label = "Live-bird markets, poultry or dairy cattle", diseases = ["h5n1"] }
+rodents = { label = "Rodents in accommodation", diseases = ["lassa", "lepto"] }
+bats_caves = { label = "Caves, mines or bats", diseases = ["marburg", "rabies"] }
+sick_contacts = { label = "Contact with sick people / funerals", diseases = ["ebola", "marburg", "lassa", "measles", "mening", "mpox", "mers"] }
+healthcare = { label = "Healthcare work or hospital visit abroad", diseases = ["ebola", "marburg", "lassa", "cchf", "mers"] }
+sexual = { label = "New sexual partner(s)", diseases = ["zika", "mpox"] }
+mass_gathering = { label = "Mass gathering (e.g. Hajj, festival)", diseases = ["mening", "mers", "measles"] }
+
+# Vaccines and prophylaxis. `downgrade = true`: a recorded, complete course
+# is protective enough to move HIGH to LOW (with the reason shown).
+# `downgrade = false`: mentioned only; protection is partial.
+[vaccines]
+yellow_fever = { label = "Yellow fever", diseases = ["yellow_fever"], downgrade = true }
+hav = { label = "Hepatitis A", diseases = ["hav"], downgrade = true }
+mmr = { label = "MMR (2 doses)", diseases = ["measles"], downgrade = true }
+polio = { label = "Polio", diseases = ["polio"], downgrade = true }
+typhoid = { label = "Typhoid", diseases = ["typhoid"], downgrade = false }
+jev = { label = "Japanese encephalitis", diseases = ["jev"], downgrade = false }
+tbe = { label = "Tick-borne encephalitis", diseases = ["tbe"], downgrade = false }
+rabies = { label = "Rabies (pre-exposure)", diseases = ["rabies"], downgrade = false }
+men_acwy = { label = "Meningococcal ACWY", diseases = ["mening"], downgrade = false }
+cholera = { label = "Cholera (oral)", diseases = ["cholera"], downgrade = false }
+dengue = { label = "Dengue (Qdenga)", diseases = ["dengue"], downgrade = false }
+chikungunya = { label = "Chikungunya", diseases = ["chikungunya"], downgrade = false }

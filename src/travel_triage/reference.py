@@ -1,0 +1,211 @@
+"""Clinical reference data: the disease table, endemic areas and rule settings.
+
+Everything here is read from ``config/`` so it can be reviewed by a clinician
+without reading code:
+
+* ``disease_reference.csv``  incubation periods, symptoms, tests, red flags
+* ``endemic_areas.toml``     countries where each disease is always present
+* ``risk_rules.toml``        symptom/exposure/vaccine vocabularies and thresholds
+"""
+
+from __future__ import annotations
+
+import csv
+import re
+import tomllib
+from dataclasses import dataclass, field
+from datetime import date
+from functools import lru_cache
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+CONFIG_DIR = PROJECT_ROOT / "config"
+
+
+@dataclass(frozen=True)
+class Disease:
+    id: str
+    name: str
+    transmission: str
+    key_symptoms: str
+    incubation_min_days: float
+    incubation_typical: str
+    incubation_max_days: float
+    endemic_regions: str
+    seasonality: str
+    suggested_tests: str
+    red_flag: str
+    followup_questions: str
+    source_cdc: str
+    source_who: str
+    verification: str           # "verified" or "partial" (provisional values)
+    verification_notes: str
+
+    @property
+    def provisional(self) -> bool:
+        return self.verification != "verified"
+
+    def followup_list(self) -> list[str]:
+        """'Took chemoprophylaxis? Rural stays?' -> ['Took chemoprophylaxis?', 'Rural stays?']"""
+        return [q.strip() for q in re.findall(r"[^?]+\?", self.followup_questions) if q.strip()]
+
+
+@dataclass(frozen=True)
+class EndemicArea:
+    countries: frozenset[str]
+    partial: frozenset[str]
+    season: dict[str, tuple[int, ...]] = field(default_factory=dict)  # region name -> months
+
+    def season_months(self, country: str, regions: dict[str, frozenset[str]]) -> tuple[int, ...] | None:
+        """High-transmission months for this country, or None if not stated."""
+        for region, months in self.season.items():
+            if region == "all" or country in regions.get(region, frozenset()):
+                return months
+            if region == "south_america" and country in regions.get("tropical_south_america", frozenset()):
+                return months
+        return None
+
+
+@dataclass(frozen=True)
+class Option:
+    """An item of a vocabulary (symptom, exposure or vaccine)."""
+
+    id: str
+    label: str
+    keywords: tuple[str, ...] = ()
+    diseases: tuple[str, ...] = ()
+    downgrade: bool = False
+
+
+@dataclass
+class Reference:
+    diseases: dict[str, Disease]
+    endemic: dict[str, EndemicArea]
+    regions: dict[str, frozenset[str]]
+    symptoms: dict[str, Option]
+    exposures: dict[str, Option]
+    vaccines: dict[str, Option]
+    settings: dict
+
+    # -- derived lookups ---------------------------------------------------
+    def compatible_symptoms(self, disease_id: str) -> set[str]:
+        """Symptom ids whose keywords appear in the disease's key_symptoms text."""
+        text = self.diseases[disease_id].key_symptoms.lower()
+        return {s.id for s in self.symptoms.values() if any(k in text for k in s.keywords)}
+
+    def exposures_for(self, disease_id: str) -> set[str]:
+        return {e.id for e in self.exposures.values() if disease_id in e.diseases}
+
+    def vaccines_for(self, disease_id: str) -> list[Option]:
+        return [v for v in self.vaccines.values() if disease_id in v.diseases]
+
+    @property
+    def must_not_miss(self) -> set[str]:
+        return set(self.settings["classification"]["must_not_miss"])
+
+    @property
+    def exposure_required(self) -> set[str]:
+        return set(self.settings["classification"].get("exposure_required", []))
+
+    @property
+    def fever_alone_enough(self) -> set[str]:
+        return set(self.settings["classification"].get("fever_alone_enough", []))
+
+    @property
+    def generic_symptoms(self) -> set[str]:
+        return set(self.settings["classification"]["generic_symptoms"])
+
+    def alert_window_days(self, source: str) -> tuple[int, int]:
+        a = self.settings["alerts"]
+        return a["lead_days"], a["validity_days"].get(source, a["default_validity_days"])
+
+    def in_season(self, disease_id: str, country: str, months: set[int]) -> bool | None:
+        area = self.endemic.get(disease_id)
+        if not area:
+            return None
+        season = area.season_months(country, self.regions)
+        if season is None:
+            return None
+        return bool(months & set(season))
+
+
+def _float(v: str) -> float:
+    return float(v) if v not in ("", None) else 0.0
+
+
+def _expand(items: list[str], regions: dict[str, frozenset[str]]) -> frozenset[str]:
+    out: set[str] = set()
+    for item in items:
+        if item.startswith("@"):
+            out |= regions[item[1:]]
+        else:
+            out.add(item)
+    return frozenset(out)
+
+
+def load_reference(config_dir: Path = CONFIG_DIR) -> Reference:
+    with open(config_dir / "disease_reference.csv", newline="", encoding="utf-8") as fh:
+        diseases = {
+            r["id"]: Disease(
+                id=r["id"], name=r["disease"], transmission=r["transmission"], key_symptoms=r["key_symptoms"],
+                incubation_min_days=_float(r["incubation_min_days"]),
+                incubation_typical=r["incubation_typical_days"],
+                incubation_max_days=_float(r["incubation_max_days"]),
+                endemic_regions=r["endemic_regions"], seasonality=r["seasonality"],
+                suggested_tests=r["suggested_tests"], red_flag=r["red_flag"],
+                followup_questions=r["followup_questions"], source_cdc=r["source_cdc"],
+                source_who=r["source_who"], verification=r["verification"],
+                verification_notes=r["verification_notes"],
+            )
+            for r in csv.DictReader(fh)
+        }
+
+    with open(config_dir / "endemic_areas.toml", "rb") as fh:
+        endemic_raw = tomllib.load(fh)
+    regions = {k: frozenset(v) for k, v in endemic_raw["regions"].items()}
+    endemic = {}
+    for did, spec in endemic_raw["endemic"].items():
+        if did not in diseases:
+            raise ValueError(f"endemic_areas.toml: unknown disease id {did!r}")
+        endemic[did] = EndemicArea(
+            countries=_expand(spec["countries"], regions),
+            partial=_expand(spec.get("partial", []), regions),
+            season={k: tuple(v) for k, v in spec.get("season", {}).items()},
+        )
+
+    with open(config_dir / "risk_rules.toml", "rb") as fh:
+        rules = tomllib.load(fh)
+
+    def options(section: str) -> dict[str, Option]:
+        return {
+            oid: Option(oid, spec["label"], tuple(spec.get("keywords", ())), tuple(spec.get("diseases", ())),
+                        bool(spec.get("downgrade", False)))
+            for oid, spec in rules[section].items()
+        }
+
+    ref = Reference(diseases, endemic, regions, options("symptoms"), options("exposures"),
+                    options("vaccines"), {k: rules[k] for k in ("timing", "alerts", "classification")})
+    for section in ("exposures", "vaccines"):
+        for opt in getattr(ref, section).values():
+            unknown = set(opt.diseases) - set(diseases)
+            if unknown:
+                raise ValueError(f"risk_rules.toml [{section}.{opt.id}]: unknown diseases {sorted(unknown)}")
+    return ref
+
+
+@lru_cache(maxsize=1)
+def default_reference() -> Reference:
+    return load_reference()
+
+
+def months_between(start: date | None, end: date | None) -> set[int]:
+    """Calendar months touched by a stay (used for seasonality)."""
+    if start is None and end is None:
+        return set()
+    start = start or end
+    end = end or start
+    months, y, m = set(), start.year, start.month
+    while (y, m) <= (end.year, end.month):
+        months.add(m)
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return months
