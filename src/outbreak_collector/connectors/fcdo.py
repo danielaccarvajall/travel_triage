@@ -68,7 +68,9 @@ class FcdoConnector(Connector):
                     published_at=datetime.fromisoformat(updated.replace("Z", "+00:00")) if updated else None,
                     text=change,
                     country_hints=[country],
-                    source_updated_at=datetime.fromisoformat(updated.replace("Z", "+00:00")) if updated else None,
+                    source_updated_at=datetime.fromisoformat(updated.replace("Z", "+00:00"))
+                    if updated
+                    else None,
                     status=AlertStatus.ACTIVE,
                     status_reason="Latest FCDO travel advice update for this country.",
                 )

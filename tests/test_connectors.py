@@ -1,6 +1,6 @@
 """Each connector's parse() on a saved real response."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from conftest import json_fixture, read_fixture
 
@@ -19,12 +19,14 @@ class TestWho:
         assert first.source == "who_don"
         assert first.title == "Influenza A(H5N1) - United States of America"
         assert first.url == "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON629"
-        assert first.published_at == datetime(2026, 11, 24, 19, 0, tzinfo=timezone.utc)
+        assert first.published_at == datetime(2026, 11, 24, 19, 0, tzinfo=UTC)
         assert first.country_hints == ["United States of America"]
         assert "<p>" not in first.text  # HTML stripped
 
     def test_title_with_several_countries(self):
-        title = "Ebola disease caused by Bundibugyo virus, Democratic Republic of the Congo, Kenya and Nigeria"
+        title = (
+            "Ebola disease caused by Bundibugyo virus, Democratic Republic of the Congo, Kenya and Nigeria"
+        )
         assert countries_from_title(title) == ["Democratic Republic of the Congo", "Kenya", "Nigeria"]
 
     def test_title_with_unspaced_dash(self):
@@ -133,9 +135,15 @@ class TestFcdo:
         # "New information about Ebola screening when arriving" -> kept
         assert c.accept(items["Bahamas"], ["ebola"])
         # generic review (real FCDO text, 24 Nov 2026) -> not an outbreak
-        chad = RawItem(source="fcdo", source_item_id="chad", title="Chad travel advice", url="",
-                       published_at=None, country_hints=["Chad"],
-                       text="updated information about ... health risks you may face in Chad, including Dengue")
+        chad = RawItem(
+            source="fcdo",
+            source_item_id="chad",
+            title="Chad travel advice",
+            url="",
+            published_at=None,
+            country_hints=["Chad"],
+            text="updated information about ... health risks you may face in Chad, including Dengue",
+        )
         assert not c.accept(chad, ["dengue"])
         # no disease at all -> never
         assert not c.accept(items["Bahamas"], [])

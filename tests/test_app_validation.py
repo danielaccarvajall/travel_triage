@@ -15,9 +15,16 @@ def codes(p, **kw):
 
 
 def complete() -> Patient:
-    return Patient(age=40, sex="male", symptoms=["fever"], onset=date(2026, 11, 20),
-                   route=[Stop("NG", "Lagos", StopKind.STAY, date(2026, 10, 1), date(2026, 11, 10))],
-                   transits_asked=True, vaccines_asked=True, exposures_asked=True)
+    return Patient(
+        age=40,
+        sex="male",
+        symptoms=["fever"],
+        onset=date(2026, 11, 20),
+        route=[Stop("NG", "Lagos", StopKind.STAY, date(2026, 10, 1), date(2026, 11, 10))],
+        transits_asked=True,
+        vaccines_asked=True,
+        exposures_asked=True,
+    )
 
 
 def test_complete_form_has_no_problems():
@@ -26,8 +33,17 @@ def test_complete_form_has_no_problems():
 
 def test_empty_form_lists_everything_in_form_order():
     got = codes(Patient(), sex_chosen=False, prophylaxis_chosen=False)
-    assert got == ["age", "sex", "symptoms", "onset", "route", "transits_asked",
-                   "vaccines_asked", "prophylaxis", "exposures_asked"]
+    assert got == [
+        "age",
+        "sex",
+        "symptoms",
+        "onset",
+        "route",
+        "transits_asked",
+        "vaccines_asked",
+        "prophylaxis",
+        "exposures_asked",
+    ]
 
 
 def test_pregnancy_required_only_for_women_of_childbearing_age():

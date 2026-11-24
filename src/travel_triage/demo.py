@@ -28,18 +28,30 @@ def to_patient(case: dict, today: date | None = None) -> Patient:
     today = today or date.today()
     p = case["patient"]
     route = [
-        Stop(country_code=s["country"], place=s.get("place", ""), kind=StopKind(s.get("kind", "stay")),
-             arrived=_ago(s.get("arrived_days_ago"), today), left=_ago(s.get("left_days_ago"), today),
-             left_airport=s.get("left_airport"))
+        Stop(
+            country_code=s["country"],
+            place=s.get("place", ""),
+            kind=StopKind(s.get("kind", "stay")),
+            arrived=_ago(s.get("arrived_days_ago"), today),
+            left=_ago(s.get("left_days_ago"), today),
+            left_airport=s.get("left_airport"),
+        )
         for s in p["route"]
     ]
     return Patient(
-        age=p.get("age"), sex=p.get("sex", "unknown"), pregnant=p.get("pregnant"),
-        medical_history=p.get("medical_history", ""), symptoms=list(p.get("symptoms", [])),
-        other_symptoms=p.get("other_symptoms", ""), onset=_ago(p.get("onset_days_ago"), today),
-        route=route, transits_asked=p.get("transits_asked", False),
-        vaccines=list(p.get("vaccines", [])), vaccines_asked=p.get("vaccines_asked", False),
+        age=p.get("age"),
+        sex=p.get("sex", "unknown"),
+        pregnant=p.get("pregnant"),
+        medical_history=p.get("medical_history", ""),
+        symptoms=list(p.get("symptoms", [])),
+        other_symptoms=p.get("other_symptoms", ""),
+        onset=_ago(p.get("onset_days_ago"), today),
+        route=route,
+        transits_asked=p.get("transits_asked", False),
+        vaccines=list(p.get("vaccines", [])),
+        vaccines_asked=p.get("vaccines_asked", False),
         malaria_prophylaxis=p.get("malaria_prophylaxis", "unknown"),
-        exposures=list(p.get("exposures", [])), exposures_asked=p.get("exposures_asked", False),
+        exposures=list(p.get("exposures", [])),
+        exposures_asked=p.get("exposures_asked", False),
         seen_on=today,
     )

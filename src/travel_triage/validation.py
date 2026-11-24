@@ -8,24 +8,33 @@ text comes from the locale files (key "form.err.<code>").
 
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 from .patient import Patient, Stop, StopKind
 
 PREGNANCY_AGES = (12, 55)
 
 
-def form_problems(p: Patient, *, sex_chosen: bool, prophylaxis_chosen: bool,
-                  rows_without_country: int = 0,
-                  stop_name: Callable[[Stop], str] = lambda s: s.place or s.country_code) -> list[tuple[str, dict]]:
+def form_problems(
+    p: Patient,
+    *,
+    sex_chosen: bool,
+    prophylaxis_chosen: bool,
+    rows_without_country: int = 0,
+    stop_name: Callable[[Stop], str] = lambda s: s.place or s.country_code,
+) -> list[tuple[str, dict]]:
     """Everything that blocks the assessment, in the order of the form."""
     out: list[tuple[str, dict]] = []
     if p.age is None:
         out.append(("age", {}))
     if not sex_chosen:
         out.append(("sex", {}))
-    if (p.sex == "female" and p.age is not None and PREGNANCY_AGES[0] <= p.age <= PREGNANCY_AGES[1]
-            and p.pregnant is None):
+    if (
+        p.sex == "female"
+        and p.age is not None
+        and PREGNANCY_AGES[0] <= p.age <= PREGNANCY_AGES[1]
+        and p.pregnant is None
+    ):
         out.append(("pregnant", {}))
     if not p.symptoms:
         out.append(("symptoms", {}))

@@ -1,15 +1,21 @@
 """Storage (de-duplication, updates, run log) and the whole pipeline offline."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
 from outbreak_collector.connectors.base import Connector
 from outbreak_collector.models import (
-    Alert, AlertKind, AlertStatus, GeoPrecision, Location, RawItem, SourceAuthority, SourceType,
+    Alert,
+    AlertKind,
+    AlertStatus,
+    GeoPrecision,
+    Location,
+    RawItem,
+    SourceAuthority,
+    SourceType,
 )
-from outbreak_collector.pipeline import HISTORICAL_AFTER_DAYS, decide_status
-from outbreak_collector.pipeline import Enricher, run_collection
+from outbreak_collector.pipeline import HISTORICAL_AFTER_DAYS, Enricher, decide_status, run_collection
 from outbreak_collector.storage import AlertRepository
 
 
@@ -22,12 +28,17 @@ def repo():
 
 def make_alert(text="Two cases", disease="mers", h="h1"):
     return Alert(
-        source="who_don", source_type=SourceType.OFFICIAL,
-        source_authority=SourceAuthority.OFFICIAL_AGENCY, alert_kind=AlertKind.OUTBREAK_REPORT,
+        source="who_don",
+        source_type=SourceType.OFFICIAL,
+        source_authority=SourceAuthority.OFFICIAL_AGENCY,
+        alert_kind=AlertKind.OUTBREAK_REPORT,
         source_item_id="2026-DON626",
-        title="MERS – Qatar", url="https://example.org/don626",
-        published_at=datetime(2026, 11, 13, tzinfo=timezone.utc), raw_text=text,
-        disease_id=disease, disease_name="MERS",
+        title="MERS – Qatar",
+        url="https://example.org/don626",
+        published_at=datetime(2026, 11, 13, tzinfo=UTC),
+        raw_text=text,
+        disease_id=disease,
+        disease_name="MERS",
         locations=[Location("QA", "Qatar", None, None, 25.3, 51.5, GeoPrecision.COUNTRY, "source_field")],
         content_hash=h,
     )
@@ -55,18 +66,41 @@ class TestRepository:
     def test_flat_view_has_dashboard_fields(self, repo):
         repo.upsert_alerts([make_alert()])
         row = repo.flat_rows()[0]
-        for field in ("source", "source_authority", "alert_kind", "alert_level", "alert_level_scale",
-                      "disease_id", "country_code", "admin1", "city", "lat", "lon", "precision",
-                      "method", "location_basis", "coords_approximate", "published_at",
-                      "source_updated_at", "first_seen_at", "last_seen_at", "status",
-                      "status_reason", "ends_at", "listed_by_source", "url", "raw_text"):
+        for field in (
+            "source",
+            "source_authority",
+            "alert_kind",
+            "alert_level",
+            "alert_level_scale",
+            "disease_id",
+            "country_code",
+            "admin1",
+            "city",
+            "lat",
+            "lon",
+            "precision",
+            "method",
+            "location_basis",
+            "coords_approximate",
+            "published_at",
+            "source_updated_at",
+            "first_seen_at",
+            "last_seen_at",
+            "status",
+            "status_reason",
+            "ends_at",
+            "listed_by_source",
+            "url",
+            "raw_text",
+        ):
             assert field in row, field
         assert "confidence" not in row and "severity" not in row
         assert row["source_authority"] == "official_agency" and row["country_code"] == "QA"
         assert row["location_basis"] == "stated_by_source" and row["coords_approximate"] in (1, True)
 
     def test_old_database_is_detected(self, tmp_path):
-        from sqlalchemy import create_engine, text as sql
+        from sqlalchemy import create_engine
+        from sqlalchemy import text as sql
 
         from outbreak_collector.storage.repository import SchemaVersionError
 
@@ -114,9 +148,15 @@ class FakeConnector(Connector):
 
 
 def raw(title="Ebola in Kenya", hints=("Kenya",)):
-    return RawItem(source="fake", source_item_id=title, title=title, url="https://example.org",
-                   published_at=datetime(2026, 11, 1, tzinfo=timezone.utc), text="Summary.",
-                   country_hints=list(hints))
+    return RawItem(
+        source="fake",
+        source_item_id=title,
+        title=title,
+        url="https://example.org",
+        published_at=datetime(2026, 11, 1, tzinfo=UTC),
+        text="Summary.",
+        country_hints=list(hints),
+    )
 
 
 class TestPipeline:
@@ -196,7 +236,7 @@ class TestPipeline:
 
 
 class TestStatus:
-    NOW = datetime(2026, 11, 24, tzinfo=timezone.utc)
+    NOW = datetime(2026, 11, 24, tzinfo=UTC)
 
     def test_source_status_wins(self):
         item = raw()
@@ -208,18 +248,18 @@ class TestStatus:
 
     def test_no_status_old_is_historical(self):
         item = raw()
-        item.published_at = datetime(2025, 1, 1, tzinfo=timezone.utc)
+        item.published_at = datetime(2025, 1, 1, tzinfo=UTC)
         assert decide_status(item, self.NOW)[0] is AlertStatus.HISTORICAL
         assert HISTORICAL_AFTER_DAYS == 365
 
     def test_past_end_date_is_closed(self):
         item = raw()
-        item.ends_at = datetime(2026, 11, 1, tzinfo=timezone.utc)
+        item.ends_at = datetime(2026, 11, 1, tzinfo=UTC)
         assert decide_status(item, self.NOW)[0] is AlertStatus.CLOSED
 
     def test_age_out_updates_stored_unknowns(self, repo):
         old = make_alert()
-        old.published_at = datetime(2024, 1, 1, tzinfo=timezone.utc)
+        old.published_at = datetime(2024, 1, 1, tzinfo=UTC)
         repo.upsert_alerts([old])
         assert repo.age_out(365, self.NOW) == 1
         assert repo.flat_rows()[0]["status"] == "historical"

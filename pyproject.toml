@@ -38,3 +38,20 @@ travel_triage = ["locales/*.json"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "tests"]
+
+# Lint and format rules (run `ruff check .` and `ruff format .`; CI checks both).
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["data", "assets", "static"]
+
+[tool.ruff.lint]
+# E/W: pycodestyle, F: pyflakes (real bugs), I: import order, B: likely bugs,
+# UP: modern Python syntax. Kept small on purpose so warnings stay meaningful.
+select = ["E", "W", "F", "I", "B", "UP"]
+# E501: long lines are left to the formatter. UP042: keep `str, Enum` (StrEnum
+# changes how values print).
+ignore = ["E501", "UP042"]
+
+[tool.ruff.format]
+quote-style = "double"

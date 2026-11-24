@@ -2,7 +2,7 @@ from outbreak_collector.models import GeoPrecision
 
 
 def places(locs):
-    return {(l.country_code, l.admin1, l.city, l.precision) for l in locs}
+    return {(loc.country_code, loc.admin1, loc.city, loc.precision) for loc in locs}
 
 
 class TestGazetteer:
@@ -36,14 +36,15 @@ class TestResolverWithoutNer:
     def test_region_found_by_dictionary_scan(self, resolver_no_ner):
         title = "Ebola Bundibugyo Virus Disease in Haut-Uélé and Tshopo Provinces of the Democratic Republic of the Congo"
         locs = resolver_no_ner.resolve(title, "", [])
-        assert {(l.admin1, l.precision) for l in locs} == {
-            ("Haut-Uele", GeoPrecision.ADMIN1), ("Tshopo", GeoPrecision.ADMIN1)
+        assert {(loc.admin1, loc.precision) for loc in locs} == {
+            ("Haut-Uele", GeoPrecision.ADMIN1),
+            ("Tshopo", GeoPrecision.ADMIN1),
         }
-        assert all(l.location_basis == "found_in_text" and l.coords_approximate for l in locs)
+        assert all(loc.location_basis == "found_in_text" and loc.coords_approximate for loc in locs)
 
     def test_source_countries_exclude_context_countries(self, resolver_no_ner):
         locs = resolver_no_ner.resolve("Cholera – Nigeria", "Similar to the outbreak in Kenya.", ["Nigeria"])
-        assert {l.country_code for l in locs} == {"NG"}
+        assert {loc.country_code for loc in locs} == {"NG"}
 
     def test_no_place_gives_no_location(self, resolver_no_ner):
         assert resolver_no_ner.resolve("Weekly respiratory overview EU/EEA", "", []) == []
@@ -57,13 +58,15 @@ class TestResolverWithNer:
             ["Kenya"],
         )
         assert ("KE", "Nairobi Area", "Nairobi", GeoPrecision.CITY) in places(locs) or any(
-            l.city == "Nairobi" and l.precision is GeoPrecision.CITY for l in locs
+            loc.city == "Nairobi" and loc.precision is GeoPrecision.CITY for loc in locs
         )
 
     def test_region_wins_over_small_namesake_city(self, resolver):
         # Oregon, Ohio is a city; "Oregon" in a US report means the state.
-        locs = resolver.resolve("H5N1 – United States", "A human case was reported in Oregon.", ["United States"])
-        assert any(l.admin1 == "Oregon" and l.precision is GeoPrecision.ADMIN1 for l in locs)
+        locs = resolver.resolve(
+            "H5N1 – United States", "A human case was reported in Oregon.", ["United States"]
+        )
+        assert any(loc.admin1 == "Oregon" and loc.precision is GeoPrecision.ADMIN1 for loc in locs)
 
     def test_region_dropped_when_city_inside_it(self, resolver):
         locs = resolver.resolve(
@@ -71,22 +74,22 @@ class TestResolverWithNer:
             "The case lives in Yakima County, Washington.",
             ["United States of America"],
         )
-        cities = [l for l in locs if l.precision is GeoPrecision.CITY]
-        regions = [l for l in locs if l.precision is GeoPrecision.ADMIN1]
+        cities = [loc for loc in locs if loc.precision is GeoPrecision.CITY]
+        regions = [loc for loc in locs if loc.precision is GeoPrecision.ADMIN1]
         assert any(c.city == "Yakima" for c in cities)
         assert all(not c.coords_approximate and c.location_basis == "found_in_text" for c in cities)
         assert not any(r.admin1 == "Washington" for r in regions)
 
     def test_ner_finds_country_when_source_gives_none(self, resolver):
         locs = resolver.resolve("Seasonal dengue report", "Locally acquired cases in Italy and France.", [])
-        assert {l.country_code for l in locs} == {"IT", "FR"}
+        assert {loc.country_code for loc in locs} == {"IT", "FR"}
 
     def test_disease_names_are_not_places(self, resolver):
         locs = resolver.resolve("Bundibugyo virus disease", "Bundibugyo virus spreads.", ["Kenya"])
-        assert {l.country_code for l in locs} == {"KE"}
+        assert {loc.country_code for loc in locs} == {"KE"}
 
 
 def test_multi_country_name_prefers_region(resolver):
     # "Santa Cruz" is a Bolivian department and a small Brazilian town.
     locs = resolver.resolve("Chikungunya – Multi-country", "Cases rose in Santa Cruz.", ["Brazil", "Bolivia"])
-    assert not any(l.city == "Santa Cruz" for l in locs)
+    assert not any(loc.city == "Santa Cruz" for loc in locs)
