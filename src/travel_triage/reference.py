@@ -77,6 +77,29 @@ class Option:
     downgrade: bool = False
 
 
+@dataclass(frozen=True)
+class LocalArea:
+    """A place inside a country where the endemic risk differs (config/local_areas.toml)."""
+
+    country: str
+    name: str
+    points: tuple[tuple[float, float, float], ...]  # (lat, lon, radius_km)
+    diseases: frozenset[str]
+    effect: str  # "none" or "risk"
+    reason: str
+    source: str
+
+    def contains(self, lat: float, lon: float) -> bool:
+        from math import asin, cos, radians, sin, sqrt
+
+        for plat, plon, radius in self.points:
+            dlat, dlon = radians(lat - plat), radians(lon - plon)
+            h = sin(dlat / 2) ** 2 + cos(radians(plat)) * cos(radians(lat)) * sin(dlon / 2) ** 2
+            if 2 * 6371 * asin(sqrt(h)) <= radius:
+                return True
+        return False
+
+
 @dataclass
 class Reference:
     diseases: dict[str, Disease]
@@ -86,6 +109,21 @@ class Reference:
     exposures: dict[str, Option]
     vaccines: dict[str, Option]
     settings: dict
+    local_areas: tuple[LocalArea, ...] = ()
+
+    def altitude_limit(self, disease_id: str) -> int | None:
+        """Elevation (m) above which an endemic country does not count for this disease."""
+        return self.settings.get("altitude", {}).get(disease_id)
+
+    def local_area(self, disease_id: str, country: str, lat, lon, place_found: bool) -> LocalArea | None:
+        """The local area a stop falls in for this disease, if any. Only stops placed at
+        a city or region count: a whole-country stop never matches."""
+        if not place_found or lat is None or lon is None:
+            return None
+        for area in self.local_areas:
+            if area.country == country and disease_id in area.diseases and area.contains(lat, lon):
+                return area
+        return None
 
     # -- derived lookups ---------------------------------------------------
     def compatible_symptoms(self, disease_id: str) -> set[str]:
@@ -202,7 +240,8 @@ def load_reference(config_dir: Path = CONFIG_DIR) -> Reference:
         options("symptoms"),
         options("exposures"),
         options("vaccines"),
-        {k: rules[k] for k in ("timing", "alerts", "classification")},
+        {k: rules[k] for k in ("timing", "alerts", "classification", "altitude") if k in rules},
+        _load_local_areas(config_dir / "local_areas.toml", diseases),
     )
     for section in ("exposures", "vaccines"):
         for opt in getattr(ref, section).values():
@@ -210,6 +249,37 @@ def load_reference(config_dir: Path = CONFIG_DIR) -> Reference:
             if unknown:
                 raise ValueError(f"risk_rules.toml [{section}.{opt.id}]: unknown diseases {sorted(unknown)}")
     return ref
+
+
+def _load_local_areas(path, diseases) -> tuple[LocalArea, ...]:
+    if not path.exists():
+        return ()
+    with open(path, "rb") as fh:
+        raw = tomllib.load(fh)
+    groups = raw.get("groups", {})
+    out = []
+    for spec in raw.get("area", []):
+        ids: set[str] = set()
+        for d in spec["diseases"]:
+            ids |= set(groups[d[1:]]) if d.startswith("@") else {d}
+        unknown = ids - set(diseases)
+        if unknown:
+            raise ValueError(f"local_areas.toml [{spec['name']}]: unknown diseases {sorted(unknown)}")
+        if spec["effect"] not in ("none", "risk"):
+            raise ValueError(f"local_areas.toml [{spec['name']}]: effect must be 'none' or 'risk'")
+        points = spec.get("points") or [[spec["lat"], spec["lon"], spec["radius_km"]]]
+        out.append(
+            LocalArea(
+                spec["country"],
+                spec["name"],
+                tuple(tuple(float(x) for x in p) for p in points),
+                frozenset(ids),
+                spec["effect"],
+                spec["reason"],
+                spec["source"],
+            )
+        )
+    return tuple(out)
 
 
 @lru_cache(maxsize=1)

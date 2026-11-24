@@ -1,0 +1,236 @@
+# Places inside a country where the endemic risk is clearly different from the
+# rest of the country. `endemic_areas.toml` works by country; this file refines it
+# for the cities travellers visit most ("Bogotá is not Buenaventura").
+#
+# STATUS: PROVISIONAL. Compiled from the CDC Yellow Book 2024 table "Yellow Fever
+# Vaccine & Malaria Prevention Information, by Country" (malaria "none in ..." city
+# lists and altitude limits) and general entomology (Aedes and Anopheles mosquitoes
+# rarely transmit above about 2,000-2,500 m). The CDC page could not be downloaded
+# automatically when this file was written, so each entry must be checked against
+# the current Yellow Book before clinical use.
+#
+# Each [[area]]:
+#   country, name        where it is (name is shown to the clinician)
+#   lat, lon, radius_km  a circle; a stop whose city was found inside it matches.
+#   points               instead of lat/lon: several circles [lat, lon, radius_km].
+#                        Only stops placed at a city or region match, never a
+#                        whole country.
+#   diseases             disease ids, or "@group" (see [groups])
+#   effect               "none": no transmission there; the endemic link is
+#                                removed (an outbreak report still counts)
+#                        "risk": a known transmission area inside a partly
+#                                endemic country; the "only in parts" cap is lifted
+#   reason               shown on the card (English; the app adds the stop name)
+#   source               shown with the reason
+
+[groups]
+malaria = ["malaria_pf", "malaria_pv"]
+mosquito = ["malaria_pf", "malaria_pv", "dengue", "chikungunya", "zika", "yellow_fever"]
+
+# ---- Colombia -------------------------------------------------------------------
+[[area]]
+country = "CO"
+name = "Bogotá"
+lat = 4.61
+lon = -74.08
+radius_km = 30
+diseases = ["@mosquito"]
+effect = "none"
+reason = "about 2,600 m above sea level, too high for the mosquitoes that carry malaria, dengue, chikungunya, Zika and yellow fever"
+source = "CDC Yellow Book (malaria: none in Bogotá; yellow fever vaccine generally not recommended above 2,300 m)"
+
+[[area]]
+country = "CO"
+name = "Cartagena, Medellín, Cali, Barranquilla, San Andrés (cities)"
+points = [[10.40, -75.49, 20], [6.25, -75.57, 20], [3.43, -76.52, 20], [10.97, -74.78, 20], [12.58, -81.70, 15]]
+diseases = ["@malaria"]
+effect = "none"
+reason = "no malaria transmission reported in the city itself"
+source = "CDC Yellow Book (malaria: none in Barranquilla, Bogotá, Cali, Cartagena, Medellín, San Andrés)"
+
+[[area]]
+country = "CO"
+name = "Pacific coast (Buenaventura, Tumaco, Quibdó)"
+points = [[3.88, -77.03, 40], [1.79, -78.79, 40], [5.69, -76.66, 40]]
+diseases = ["@malaria"]
+effect = "risk"
+reason = "Pacific coast lowlands, among the areas with the most malaria in Colombia"
+source = "CDC Yellow Book (malaria in areas below 1,700 m); Colombian national surveillance (INS)"
+
+[[area]]
+country = "CO"
+name = "Amazon (Leticia)"
+lat = -4.21
+lon = -69.94
+radius_km = 60
+diseases = ["@malaria"]
+effect = "risk"
+reason = "Amazon lowlands, a malaria transmission area"
+source = "CDC Yellow Book (malaria in areas below 1,700 m)"
+
+# ---- Peru ---------------------------------------------------------------------------
+[[area]]
+country = "PE"
+name = "Cusco, Puno and the Andean highlands"
+points = [[-13.53, -71.97, 40], [-15.84, -70.02, 40], [-16.40, -71.54, 30]]
+diseases = ["@mosquito"]
+effect = "none"
+reason = "high altitude (Cusco about 3,400 m, Puno about 3,800 m, Arequipa about 2,300 m): no mosquito-borne transmission"
+source = "CDC Yellow Book (malaria: none in Arequipa, Cusco, Lima, Machu Picchu, Puno, Lake Titicaca)"
+
+[[area]]
+country = "PE"
+name = "Lima"
+lat = -12.05
+lon = -77.03
+radius_km = 40
+diseases = ["@malaria"]
+effect = "none"
+reason = "no malaria transmission in Lima (dengue outbreaks do occur on the coast)"
+source = "CDC Yellow Book (malaria: none in Lima)"
+
+[[area]]
+country = "PE"
+name = "Amazon (Iquitos, Puerto Maldonado)"
+points = [[-3.75, -73.25, 60], [-12.59, -69.20, 60]]
+diseases = ["@malaria"]
+effect = "risk"
+reason = "Amazon lowlands, where most of Peru's malaria occurs"
+source = "CDC Yellow Book (malaria in areas below 2,000 m, mainly Loreto)"
+
+# ---- Ecuador and Bolivia ---------------------------------------------------------------
+[[area]]
+country = "EC"
+name = "Quito and Cuenca"
+points = [[-0.23, -78.52, 25], [-2.90, -79.00, 20]]
+diseases = ["@mosquito"]
+effect = "none"
+reason = "highland cities (Quito about 2,850 m, Cuenca about 2,500 m): no mosquito-borne transmission"
+source = "CDC Yellow Book (malaria: none in Quito, Cuenca, Guayaquil, Galápagos)"
+
+[[area]]
+country = "EC"
+name = "Guayaquil"
+lat = -2.20
+lon = -79.89
+radius_km = 25
+diseases = ["@malaria"]
+effect = "none"
+reason = "no malaria transmission in the city (dengue does occur)"
+source = "CDC Yellow Book (malaria: none in Guayaquil)"
+
+[[area]]
+country = "BO"
+name = "La Paz and the Altiplano"
+lat = -16.50
+lon = -68.15
+radius_km = 40
+diseases = ["@mosquito"]
+effect = "none"
+reason = "about 3,600 m above sea level: no mosquito-borne transmission"
+source = "CDC Yellow Book (malaria in areas below 2,500 m only)"
+
+# ---- Brazil and Mexico -------------------------------------------------------------------
+[[area]]
+country = "BR"
+name = "Large coastal and southern cities"
+points = [[-22.91, -43.18, 40], [-23.55, -46.64, 50], [-12.98, -38.49, 30], [-15.78, -47.93, 30], [-8.05, -34.90, 30], [-3.73, -38.53, 30]]
+diseases = ["@malaria"]
+effect = "none"
+reason = "no malaria transmission in the city (dengue, chikungunya and Zika do occur)"
+source = "CDC Yellow Book (malaria: none in Rio de Janeiro, São Paulo, Salvador, Brasília, Recife, Fortaleza)"
+
+[[area]]
+country = "BR"
+name = "Amazon (Manaus)"
+lat = -3.10
+lon = -60.03
+radius_km = 80
+diseases = ["@malaria"]
+effect = "risk"
+reason = "Amazon region, where almost all of Brazil's malaria occurs"
+source = "CDC Yellow Book (malaria mainly in the Amazon states)"
+
+[[area]]
+country = "MX"
+name = "Mexico City"
+lat = 19.43
+lon = -99.13
+radius_km = 40
+diseases = ["@mosquito"]
+effect = "none"
+reason = "about 2,240 m above sea level: no mosquito-borne transmission"
+source = "CDC Yellow Book (malaria: very low risk, none in the major cities)"
+
+[[area]]
+country = "MX"
+name = "Cancún and the Riviera Maya"
+lat = 21.17
+lon = -86.85
+radius_km = 80
+diseases = ["@malaria"]
+effect = "none"
+reason = "no malaria transmission in the resort areas (dengue does occur)"
+source = "CDC Yellow Book (malaria: none in the main tourist areas)"
+
+# ---- Africa ---------------------------------------------------------------------------------
+[[area]]
+country = "KE"
+name = "Nairobi"
+lat = -1.28
+lon = 36.82
+radius_km = 25
+diseases = ["@malaria"]
+effect = "none"
+reason = "about 1,700 m above sea level; no malaria in the city itself (risk returns in game parks and the coast)"
+source = "CDC Yellow Book (malaria: all areas below 2,500 m, except none in the city of Nairobi)"
+
+[[area]]
+country = "ET"
+name = "Addis Ababa"
+lat = 9.03
+lon = 38.75
+radius_km = 25
+diseases = ["@malaria"]
+effect = "none"
+reason = "about 2,350 m above sea level: no malaria in the city"
+source = "CDC Yellow Book (malaria in areas below 2,500 m, none in Addis Ababa)"
+
+[[area]]
+country = "ZA"
+name = "Cape Town and Johannesburg"
+points = [[-33.93, 18.42, 50], [-26.20, 28.04, 50]]
+diseases = ["@malaria"]
+effect = "none"
+reason = "no malaria in the city (risk is limited to the north-east, e.g. Kruger National Park)"
+source = "CDC Yellow Book (malaria only in north-eastern provinces)"
+
+# ---- Asia -----------------------------------------------------------------------------------
+[[area]]
+country = "TH"
+name = "Bangkok, Chiang Mai, Phuket, Pattaya (cities and resorts)"
+points = [[13.75, 100.50, 40], [18.79, 98.98, 15], [7.89, 98.40, 25], [12.93, 100.88, 20]]
+diseases = ["@malaria"]
+effect = "none"
+reason = "no malaria transmission in the city or resort (dengue does occur)"
+source = "CDC Yellow Book (malaria: none in Bangkok, Chiang Mai, Chiang Rai, Koh Samui, Pattaya, Phuket)"
+
+[[area]]
+country = "VN"
+name = "Hanoi and Ho Chi Minh City"
+points = [[21.02, 105.84, 30], [10.82, 106.63, 30]]
+diseases = ["@malaria"]
+effect = "none"
+reason = "no malaria transmission in the city (dengue does occur)"
+source = "CDC Yellow Book (malaria: rural areas only; none in urban areas)"
+
+[[area]]
+country = "ID"
+name = "Jakarta"
+lat = -6.21
+lon = 106.85
+radius_km = 40
+diseases = ["@malaria"]
+effect = "none"
+reason = "no malaria transmission in the city (dengue does occur)"
+source = "CDC Yellow Book (malaria: none in Jakarta)"

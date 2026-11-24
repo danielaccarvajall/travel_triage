@@ -40,6 +40,7 @@ class Place:
     lat: float
     lon: float
     population: int
+    elevation_m: int | None = None  # GeoNames elevation or DEM; None for regions/countries
 
 
 class Gazetteer:
@@ -64,29 +65,17 @@ class Gazetteer:
         places = []
         with gzip.open(path, "rt", encoding="utf-8", newline="") as fh:
             for r in csv.DictReader(fh):
-                places.append(
-                    Place(
-                        r["kind"],
-                        r["country_code"],
-                        r["name"],
-                        r["admin1"],
-                        float(r["lat"]),
-                        float(r["lon"]),
-                        int(r["population"]),
-                    )
+                elevation = r.get("elevation_m") or ""
+                args = (
+                    r["admin1"],
+                    float(r["lat"]),
+                    float(r["lon"]),
+                    int(r["population"]),
+                    int(elevation) if elevation else None,
                 )
+                places.append(Place(r["kind"], r["country_code"], r["name"], *args))
                 if r["ascii_name"] != r["name"]:
-                    places.append(
-                        Place(
-                            r["kind"],
-                            r["country_code"],
-                            r["ascii_name"],
-                            r["admin1"],
-                            float(r["lat"]),
-                            float(r["lon"]),
-                            int(r["population"]),
-                        )
-                    )
+                    places.append(Place(r["kind"], r["country_code"], r["ascii_name"], *args))
         return cls(places)
 
     def country_name(self, code: str) -> str:
@@ -102,9 +91,15 @@ class Gazetteer:
         if not place.strip():
             return None
         # "Ubud, Bali" -> try "Ubud" first, then "Bali"
-        for part in [place, *place.split(",")]:
+        parts = [part.strip() for part in place.split(",") if part.strip()]
+        for part in [place, *parts]:
             hits = self._by_name.get((country_code, key(part)))
             if hits:
+                # "Buenaventura, Valle del Cauca": prefer the town in the region typed.
+                others = {key(x) for x in parts if key(x) != key(part)}
+                for h in hits:
+                    if others and key(h.admin1) in others or _ADMIN_SUFFIX.sub("", key(h.admin1)) in others:
+                        return h
                 return hits[0]
         return None
 
@@ -113,6 +108,7 @@ class Gazetteer:
         hit = self.find(stop.country_code, stop.place)
         if hit:
             stop.lat, stop.lon, stop.place_found = hit.lat, hit.lon, True
+            stop.elevation_m = hit.elevation_m
         elif stop.country_code in self.countries:
             c = self.countries[stop.country_code]
             stop.lat, stop.lon, stop.place_found = c.lat, c.lon, False

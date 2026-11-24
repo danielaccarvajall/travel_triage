@@ -3,8 +3,11 @@
 Run once (or when you want fresher boundaries / names); the outputs are
 committed so the app never needs the network to place a patient's route:
 
-* ``data/places.csv.gz``  countries, first-level regions and cities
-  (> 15,000 people) with coordinates, from GeoNames (CC BY 4.0).
+* ``data/places.csv.gz``  countries, first-level regions and towns
+  (> 1,000 people) with coordinates and elevation, from GeoNames (CC BY 4.0).
+  Elevation is the GeoNames value, or its digital elevation model (SRTM3 /
+  GTOPO30) when none is given; it drives the altitude rule (no malaria or
+  dengue high in the Andes, for example).
 * ``data/world_countries.geojson``  simplified country borders, from
   Natural Earth 1:110m (public domain), used to shade countries on the map.
 
@@ -14,7 +17,7 @@ what lets us say "patient data never leaves the app".
 
 Usage:  python scripts/build_app_geodata.py [--src DIR]
 ``--src`` is a folder with countryInfo.txt, admin1CodesASCII.txt,
-cities15000.zip and ne_110m_admin_0_countries.geojson; files missing there
+cities1000.zip and ne_110m_admin_0_countries.geojson; files missing there
 are downloaded.
 """
 
@@ -52,6 +55,18 @@ def _round_coords(geom, ndigits: int = 2):
             return [round(geom[0], ndigits), round(geom[1], ndigits)]
         return [_round_coords(g, ndigits) for g in geom]
     return geom
+
+
+def _elevation(c: list[str]) -> str:
+    """Metres above sea level: GeoNames 'elevation', else its DEM value ('' if unknown)."""
+    for value in (c[15] if len(c) > 15 else "", c[16] if len(c) > 16 else ""):
+        try:
+            v = int(float(value))
+        except ValueError:
+            continue
+        if v > -500:  # -9999 = no data (sea)
+            return str(v)
+    return ""
 
 
 def main() -> None:
@@ -101,9 +116,9 @@ def main() -> None:
             cc, code = cols[0].split(".", 1)
             admin1_names[(cc, code)] = cols[1]
 
-    raw = zipfile.ZipFile(io.BytesIO(_get(args.src, "cities15000.zip", GEONAMES + "cities15000.zip")))
+    raw = zipfile.ZipFile(io.BytesIO(_get(args.src, "cities1000.zip", GEONAMES + "cities1000.zip")))
     reader = csv.reader(
-        io.StringIO(raw.read("cities15000.txt").decode()), delimiter="\t", quoting=csv.QUOTE_NONE
+        io.StringIO(raw.read("cities1000.txt").decode()), delimiter="\t", quoting=csv.QUOTE_NONE
     )
     rows = []
     weights: dict[tuple, list[float]] = defaultdict(lambda: [0.0, 0.0, 0.0])
@@ -112,7 +127,8 @@ def main() -> None:
             continue
         lat, lon, pop = float(c[4]), float(c[5]), int(c[14] or 0)
         region = admin1_names.get((c[8], c[10]), "")
-        rows.append(["city", c[8], c[1], c[2], region, round(lat, 4), round(lon, 4), pop])
+        elevation = _elevation(c)
+        rows.append(["city", c[8], c[1], c[2], region, round(lat, 4), round(lon, 4), pop, elevation])
         for key in ((c[8],), (c[8], region)):
             w = weights[key]
             w[0] += lat * max(pop, 1)
@@ -123,7 +139,7 @@ def main() -> None:
         w = weights.get((cc, name))
         if cc in countries and w:
             rows.append(
-                ["admin1", cc, name, name, name, round(w[0] / w[2], 4), round(w[1] / w[2], 4), int(w[2])]
+                ["admin1", cc, name, name, name, round(w[0] / w[2], 4), round(w[1] / w[2], 4), int(w[2]), ""]
             )
     for cc, name in countries.items():
         if cc in label_point:
@@ -133,12 +149,24 @@ def main() -> None:
             lat, lon = w[0] / w[2], w[1] / w[2]
         else:
             continue
-        rows.append(["country", cc, name, name, "", round(lat, 4), round(lon, 4), 0])
+        rows.append(["country", cc, name, name, "", round(lat, 4), round(lon, 4), 0, ""])
 
     out = ROOT / "data" / "places.csv.gz"
     with gzip.open(out, "wt", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["kind", "country_code", "name", "ascii_name", "admin1", "lat", "lon", "population"])
+        w.writerow(
+            [
+                "kind",
+                "country_code",
+                "name",
+                "ascii_name",
+                "admin1",
+                "lat",
+                "lon",
+                "population",
+                "elevation_m",
+            ]
+        )
         w.writerows(rows)
     print(f"{out}: {len(rows)} places")
 
