@@ -27,7 +27,7 @@ Below the map are:
 
 The sidebar has two more features:
 - **View** switches to the **worldwide outbreak map**, which shows every report without a patient and can be filtered by disease, publisher, status and period. The form keeps its values when you switch views.
-- **Guided demo** (`src/travel_triage/tour.py`) runs a five-step story for presentations. Back and Next load each stage, and the page scrolls to the part being discussed.
+- **Guided demo** (`src/travel_triage/tour.py`) walks down the page in seven steps (patient, route, prevention, Assess risk, results, map, note) for a three-minute presentation. Back and Next load each stage, and the page scrolls to the part being discussed.
 
 The interface is available in **English and Spanish** (sidebar). Every sentence lives in `src/travel_triage/locales/<language>.json`, so adding a language is a translation job: copy `en.json` and translate the values. Disease names, tests and red flags come from the reference table and stay in English. The look (colours, cards, larger type) is in `assets/style.css` and `.streamlit/config.toml`.
 

@@ -51,10 +51,19 @@ def test_tour_complete_history_passes_and_flags_falciparum_malaria(ref, gaz):
     assert "malaria_pf" in {d.disease.id for d in a.by_level(Level.HIGH)}
 
 
-def test_tour_steps_tell_a_story():
-    assert len(STEPS) == 5
-    assert STEPS[0].show_errors and not STEPS[0].submitted
-    assert all(s.submitted for s in STEPS[2:])
+def test_tour_walks_down_the_page():
+    assert len(STEPS) == 7
+    assert [s.anchor for s in STEPS] == [
+        "tt-patient",
+        "tt-travel",
+        "tt-prevention",
+        "tt-assess",
+        "tt-results",
+        "tt-map",
+        "tt-note",
+    ]
+    assert not any(s.show_errors for s in STEPS)  # no step opens on an error
+    assert [s.submitted for s in STEPS] == [False] * 4 + [True] * 3
     en = Translator("en")
     for n in range(1, len(STEPS) + 1):
         assert not en(f"tour.{n}.title").startswith("tour.")

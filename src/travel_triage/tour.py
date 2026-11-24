@@ -1,10 +1,12 @@
-"""Guided demo: a five-step story for presentations.
+"""Guided demo: a seven-step walk down the page, for a three-minute presentation.
 
-A man returns from visiting family in Lagos with fever. The first history
-misses the stopover in Cairo; the required-field check catches it; the
-assessment flags falciparum malaria as HIGH; the map shows the route; the
-clinical note is ready for the record. The patient is synthetic (the
-``nigeria_egypt`` demo case), with dates relative to today.
+A man returns from visiting family in Lagos with fever. The demo follows the
+page from top to bottom, as a clinician would: the patient, the route (with the
+Cairo stopover the form makes sure is asked about), prevention and exposures,
+the Assess risk button and its required-field check, the results (a potential
+exposure to falciparum malaria, marked "act today"), the map and the clinical
+note. The patient is synthetic (the ``nigeria_egypt`` demo case), with dates
+relative to today.
 
 Each step says which form values to load, whether the form counts as
 submitted, and where the page should scroll. The words live in the locale
@@ -32,8 +34,10 @@ class TourStep:
 
 
 STEPS = [
-    TourStep("first_history", submitted=False, show_errors=True, anchor="tt-errors-box"),
+    TourStep("complete", submitted=False, show_errors=False, anchor="tt-patient"),
     TourStep("complete", submitted=False, show_errors=False, anchor="tt-travel"),
+    TourStep("complete", submitted=False, show_errors=False, anchor="tt-prevention"),
+    TourStep("complete", submitted=False, show_errors=False, anchor="tt-assess"),
     TourStep("complete", submitted=True, show_errors=False, anchor="tt-results"),
     TourStep("complete", submitted=True, show_errors=False, anchor="tt-map"),
     TourStep("complete", submitted=True, show_errors=False, anchor="tt-note"),
