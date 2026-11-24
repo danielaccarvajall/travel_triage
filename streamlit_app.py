@@ -463,10 +463,10 @@ with left:
                                format_func=lambda v: t.label("exposure", v, ref.exposures[v].label))
                 st.checkbox(req(t("history.exposures_asked")), key="exposures_asked")
 
-        s1, s2 = st.columns([1, 2], vertical_alignment="center")
-        pressed = s1.form_submit_button(t("form.submit"), type="primary", width="stretch",
+        # The note sits above a full-width button, so the label never gets cut off on narrow screens.
+        st.caption(t("form.required_note"))
+        pressed = st.form_submit_button(t("form.submit"), type="primary", width="stretch",
                                         icon=":material/fact_check:", key="assess")
-        s2.caption(t("form.required_note"))
 
 # ---- on submit: check required fields, then keep the patient in session memory only ---------------------
 if pressed:

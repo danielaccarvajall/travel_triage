@@ -19,7 +19,7 @@ primaryColor = "#1d5fa8"
 backgroundColor = "#eef2f7"
 secondaryBackgroundColor = "#eceff3"
 textColor = "#1d2733"
-baseFontSize = 19
+baseFontSize = 17
 baseRadius = "10px"
 showWidgetBorder = true
 # Public Sans: a free (SIL Open Font Licence), highly legible typeface made for

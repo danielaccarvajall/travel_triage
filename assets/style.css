@@ -8,7 +8,7 @@
 }
 
 /* Larger type on every Streamlit version (rem-based layout follows the root size). */
-html { font-size: 19px; }
+html { font-size: 17px; }
 /* the typeface itself is set in .streamlit/config.toml (theme.font); this is a fallback for our own HTML */
 .tt-banner, .tt-section, .tt-card, .tt-guide, .tt-ask, .tt-errors { font-family: "Public Sans", "Segoe UI", Arial, sans-serif; }
 p, li, .stMarkdown { line-height: 1.55; }
@@ -40,7 +40,7 @@ p, li, .stMarkdown { line-height: 1.55; }
                           mask-image: linear-gradient(to right, transparent 0%, #000 40%); }
 .tt-banner-text { position: relative; }
 .tt-kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; font-weight: 700; color: #f6c453; margin-bottom: .4rem; }
-.tt-banner h1 { color: #fff; font-size: 3rem; font-weight: 800; margin: 0; padding: 0; letter-spacing: -.02em; }
+.tt-banner h1 { color: #fff; font-size: 2.6rem; font-weight: 800; margin: 0; padding: 0; letter-spacing: -.02em; }
 .tt-banner h1 span { color: #7fe0d9; }
 .tt-banner .tt-sub { color: #dbe8f6; font-size: 1.15rem; margin-top: .35rem; max-width: 44rem; }
 .tt-chips { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1.1rem; }
@@ -63,7 +63,7 @@ p, li, .stMarkdown { line-height: 1.55; }
 .tt-section .tt-ico svg { width: 1.5rem; height: 1.5rem; }
 .tt-section .tt-ico { font-size: 1.5rem; line-height: 1; background: rgba(255,255,255,.18); border-radius: 10px;
                       width: 2.4rem; height: 2.4rem; display: inline-flex; align-items: center; justify-content: center; }
-.tt-section h2 { color: #fff; font-size: 1.45rem; font-weight: 800; margin: 0; padding: 0; }
+.tt-section h2 { color: #fff; font-size: 1.25rem; font-weight: 800; margin: 0; padding: 0; }
 .tt-section .tt-num { margin-left: auto; font-weight: 800; opacity: .55; font-size: 1.6rem; }
 .tt-section.blue { background: linear-gradient(100deg, #133e73, #1d5fa8); }
 .tt-section.teal { background: linear-gradient(100deg, #0b6e70, #0e8a8c); }
@@ -127,7 +127,8 @@ p, li, .stMarkdown { line-height: 1.55; }
 .tt-muted { color: var(--tt-muted); font-size: .9rem; }
 
 /* ---------- form: submit and missing fields ---------- */
-[data-testid="stFormSubmitButton"] button { font-size: 1.1rem !important; font-weight: 700 !important; padding: .7rem 1.4rem !important;
+[data-testid="stFormSubmitButton"] button p { white-space: nowrap; overflow: visible; font-size: 1.15rem !important; }
+[data-testid="stFormSubmitButton"] button { min-height: 3.4rem; font-size: 1.1rem !important; font-weight: 700 !important; padding: .7rem 1.4rem !important;
   border-radius: 12px !important; box-shadow: 0 8px 20px rgba(29,95,168,.28); }
 [data-testid="stForm"] { padding: 0 !important; border: none !important; }
 .tt-errors { background: #fdecea; border: 1px solid #f4bdb6; border-left: 7px solid var(--tt-coral); border-radius: 14px;
