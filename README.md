@@ -153,12 +153,21 @@ Incubation periods, symptoms, tests and red flags come from `config/disease_refe
 - More interface languages. Adding one is a translation of a single JSON file.
 - A hospital-hosted deployment linked to local guidelines (UKHSA, NaTHNaC).
 
+## Reliability and roadmap to production
+
+- **Monitoring.** After each collection, and separately every ~3 hours, a health check looks at every source. If a source fails or the data is more than 24 hours old, a GitHub issue opens and e-mails the owner; it closes itself when the problem is gone. The app shows a "data may be out of date" banner in the same situation.
+- **Source changes.** A weekly live test against the real websites opens an issue if a source changes its format.
+- **Quality.** Every pull request runs lint (ruff) and the offline tests. Dependabot proposes dependency and security updates weekly.
+- **Privacy guards.** Automated tests fail the build if the app logs, caches or puts patient input in URLs.
+
+The prototype is free and public on purpose. Running it in a hospital would need hosting inside the hospital network with NHS sign-in, managed PostgreSQL with backups, a DPIA under UK GDPR, a clinical safety case, clinical validation of the rules by infectious-disease specialists and an epidemiologist, and a named owner with an on-call rota. See [docs/architecture.md](docs/architecture.md) for the full roadmap and [CONTRIBUTING.md](CONTRIBUTING.md) for how to contribute.
+
 ## Repository layout
 
 | Path | What |
 |---|---|
 | `src/outbreak_collector/` | Part A: connectors, enrichment, storage, CLI |
-| `.github/workflows/` | scheduled collection and tests |
+| `.github/workflows/` | scheduled collection, health checks, live source checks, CI |
 | `streamlit_app.py` | Part B: the interface |
 | `src/travel_triage/` | Part B: risk engine, follow-up questions, validation, map, translations |
 | `config/` | disease reference table, rules, endemic areas, demo patients |

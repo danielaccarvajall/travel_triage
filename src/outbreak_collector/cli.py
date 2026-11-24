@@ -5,6 +5,7 @@ python -m outbreak_collector collect --sources who_don,cdc_notices
 python -m outbreak_collector collect --refresh  # re-process stored items
 python -m outbreak_collector stats              # counts and geo precision
 python -m outbreak_collector status             # last update per source
+python -m outbreak_collector health             # exit 1 if stale (>24 h) or a source fails
 python -m outbreak_collector export alerts.geojson --days 90
 """
 
@@ -83,6 +84,33 @@ def cmd_stats(args, settings) -> int:
     return 0
 
 
+def cmd_health(args, settings) -> int:
+    """Exit 0 if every source updated within --max-age-hours and its last run
+    succeeded; exit 1 otherwise. Used by the workflows to raise an alert."""
+    from .connectors import build_connectors
+    from .health import check_health
+    from .storage import AlertRepository
+
+    repo = AlertRepository(settings.database_url)
+    repo.init_schema()
+    report = check_health(
+        repo, max_age_hours=args.max_age_hours, expected_sources=list(build_connectors(settings))
+    )
+    if args.markdown:
+        with open(args.markdown, "w", encoding="utf-8") as fh:
+            fh.write(report.summary_markdown() + "\n")
+    if args.json:
+        print(json.dumps(report.to_dict(), indent=2, default=str))
+    else:
+        print(report.summary_markdown())
+        print(
+            "\nHEALTHY"
+            if report.healthy
+            else f"\nPROBLEM: stale={report.stale} failing={', '.join(report.failing) or '-'}"
+        )
+    return 0 if report.healthy else 1
+
+
 def cmd_status(args, settings) -> int:
     from .storage import AlertRepository
 
@@ -149,6 +177,12 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("stats", help="alert counts and geographic precision").set_defaults(func=cmd_stats)
     sub.add_parser("status", help="last update time per source").set_defaults(func=cmd_status)
+
+    p = sub.add_parser("health", help="exit 1 if data is stale or a source is failing")
+    p.add_argument("--max-age-hours", type=float, default=24)
+    p.add_argument("--json", action="store_true", help="print the report as JSON")
+    p.add_argument("--markdown", help="also write a Markdown summary to this file")
+    p.set_defaults(func=cmd_health)
 
     p = sub.add_parser("export", help="export alerts as GeoJSON for the map")
     p.add_argument("output")

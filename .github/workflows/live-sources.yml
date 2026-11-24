@@ -1,0 +1,47 @@
+# Weekly check against the real websites.
+#
+# The normal tests use saved copies of each source's response, so they keep
+# passing even if CDC or ECDC redesign their pages. This job fetches the live
+# pages once a week and checks that every connector still finds what it
+# expects. If not, it opens a "source-changed" issue so the parser can be
+# fixed before the data quietly goes stale.
+name: Live source check
+
+on:
+  schedule:
+    - cron: "23 7 * * 1"     # Mondays about 07:23 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - name: Live tests
+        id: live
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          pytest -m live -v 2>&1 | tee live.log
+      - name: Open or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ steps.live.outcome }}" = "success" ]; then
+            .github/scripts/health_issue.sh source-changed "A data source may have changed its format" ok
+          else
+            { echo "The weekly live check failed. A source website may have changed, or be down."; echo;
+              echo '```'; grep -E "PASSED|FAILED|ERROR|assert" live.log | tail -40; echo '```'; } > summary.md
+            .github/scripts/health_issue.sh source-changed "A data source may have changed its format" problem summary.md
+            exit 1
+          fi

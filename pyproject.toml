@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "ruff>=0.6"]
 # The clinician web app (streamlit_app.py). Streamlit Community Cloud reads
 # requirements.txt instead, which lists the same packages.
 # numpy>=2 and pyarrow are pinned because Streamlit's tables need pyarrow, and
@@ -38,6 +38,10 @@ travel_triage = ["locales/*.json"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "tests"]
+# Tests marked "live" contact the real websites; they run weekly in CI
+# (`pytest -m live`) and are skipped by a plain `pytest`.
+addopts = "-m 'not live'"
+markers = ["live: contacts the real source websites (weekly workflow only)"]
 
 # Lint and format rules (run `ruff check .` and `ruff format .`; CI checks both).
 [tool.ruff]
