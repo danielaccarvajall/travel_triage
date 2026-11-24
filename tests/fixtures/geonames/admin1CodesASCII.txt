@@ -1,0 +1,375 @@
+BR.22	Rio Grande do Norte	Rio Grande do Norte	3390290
+BR.20	Piauí	Piaui	3392213
+BR.30	Pernambuco	Pernambuco	3392268
+BR.17	Paraíba	Paraiba	3393098
+BR.16	Pará	Para	3393129
+BR.13	Maranhão	Maranhao	3395443
+BR.06	Ceará	Ceara	3402362
+BR.03	Amapá	Amapa	3407762
+BR.02	Alagoas	Alagoas	3408096
+BR.28	Sergipe	Sergipe	3447799
+BR.27	São Paulo	Sao Paulo	3448433
+BR.26	Santa Catarina	Santa Catarina	3450387
+BR.23	Rio Grande do Sul	Rio Grande do Sul	3451133
+BR.21	Rio de Janeiro	Rio de Janeiro	3451189
+BR.18	Paraná	Parana	3455077
+BR.15	Minas Gerais	Minas Gerais	3457153
+BR.11	Mato Grosso do Sul	Mato Grosso do Sul	3457415
+BR.14	Mato Grosso	Mato Grosso	3457419
+BR.29	Goiás	Goias	3462372
+BR.07	Federal District	Federal District	3463504
+BR.08	Espírito Santo	Espirito Santo	3463930
+BR.05	Bahia	Bahia	3471168
+BR.31	Tocantins	Tocantins	3474575
+BR.25	Roraima	Roraima	3662560
+BR.04	Amazonas	Amazonas	3665361
+BR.01	Acre	Acre	3665474
+BR.24	Rondônia	Rondonia	3924825
+CD.31	Tshuapa	Tshuapa	204697
+CD.30	Tshopo	Tshopo	204704
+CD.29	Tanganyika	Tanganyika	205253
+CD.12	South Kivu	South Kivu	205413
+CD.27	Sankuru	Sankuru	205828
+CD.11	North Kivu	North Kivu	206938
+CD.25	Mongala	Mongala	208741
+CD.10	Maniema	Maniema	209610
+CD.23	Kasai-Central	Kasai-Central	210596
+CD.04	East Kasai	East Kasai	214138
+CD.18	Kasai	Kasai	214140
+CD.17	Ituri	Ituri	215709
+CD.16	Haut-Uele	Haut-Uele	216140
+CD.15	Haut-Lomami	Haut-Lomami	216141
+CD.02	Équateur	Equateur	216661
+CD.13	Bas-Uele	Bas-Uele	219402
+CD.22	Lualaba	Lualaba	922727
+CD.24	Mai-Ndombe	Mai-Ndombe	2313191
+CD.20	Kwilu	Kwilu	2313847
+CD.19	Kwango	Kwango	2313860
+CD.06	Kinshasa	Kinshasa	2314300
+CD.08	Bas-Congo	Bas-Congo	2317277
+CD.14	Haut-Katanga	Haut-Katanga	11288213
+CD.21	Lomami	Lomami	11288214
+CD.26	Nord-Ubangi	Nord-Ubangi	11288215
+CD.28	Sud-Ubangi	Sud-Ubangi	11288216
+CH.ZH	Zurich	Zurich	2657895
+CH.ZG	Zug	Zug	2657907
+CH.VD	Vaud	Vaud	2658182
+CH.VS	Valais	Valais	2658205
+CH.UR	Uri	Uri	2658226
+CH.TI	Ticino	Ticino	2658370
+CH.TG	Thurgau	Thurgau	2658372
+CH.SO	Solothurn	Solothurn	2658563
+CH.SZ	Schwyz	Schwyz	2658664
+CH.SH	Schaffhausen	Schaffhausen	2658760
+CH.SG	Saint Gallen	Saint Gallen	2658821
+CH.OW	Obwalden	Obwalden	2659315
+CH.NW	Nidwalden	Nidwalden	2659471
+CH.NE	Neuchâtel	Neuchatel	2659495
+CH.LU	Lucerne	Lucerne	2659810
+CH.JU	Jura	Jura	2660207
+CH.GR	Grisons	Grisons	2660522
+CH.GL	Glarus	Glarus	2660593
+CH.GE	Geneva	Geneva	2660645
+CH.FR	Fribourg	Fribourg	2660717
+CH.BE	Bern	Bern	2661551
+CH.BS	Basel-City	Basel-City	2661602
+CH.BL	Basel-Landschaft	Basel-Landschaft	2661603
+CH.AR	Appenzell Ausserrhoden	Appenzell Ausserrhoden	2661739
+CH.AI	Appenzell Innerrhoden	Appenzell Innerrhoden	2661741
+CH.AG	Aargau	Aargau	2661876
+CN.14	Tibet	Tibet	1279685
+CN.06	Qinghai	Qinghai	1280239
+CN.13	Xinjiang	Xinjiang	1529047
+CN.02	Zhejiang	Zhejiang	1784764
+CN.29	Yunnan	Yunnan	1785694
+CN.28	Tianjin	Tianjin	1792943
+CN.32	Sichuan	Sichuan	1794299
+CN.24	Shanxi	Shanxi	1795912
+CN.23	Shanghai	Shanghai	1796231
+CN.25	Shandong	Shandong	1796328
+CN.26	Shaanxi	Shaanxi	1796480
+CN.21	Ningxia	Ningxia	1799355
+CN.03	Jiangxi	Jiangxi	1806222
+CN.04	Jiangsu	Jiangsu	1806260
+CN.11	Hunan	Hunan	1806691
+CN.12	Hubei	Hubei	1806949
+CN.09	Henan	Henan	1808520
+CN.10	Hebei	Hebei	1808773
+CN.31	Hainan	Hainan	1809054
+CN.18	Guizhou	Guizhou	1809445
+CN.16	Guangxi	Guangxi	1809867
+CN.30	Guangdong	Guangdong	1809935
+CN.15	Gansu	Gansu	1810676
+CN.07	Fujian	Fujian	1811017
+CN.33	Chongqing	Chongqing	1814905
+CN.01	Anhui	Anhui	1818058
+CN.20	Inner Mongolia	Inner Mongolia	2035607
+CN.19	Liaoning	Liaoning	2036115
+CN.05	Jilin	Jilin	2036500
+CN.08	Heilongjiang	Heilongjiang	2036965
+CN.22	Beijing	Beijing	2038349
+FR.93	Provence-Alpes-Côte d'Azur	Provence-Alpes-Cote d'Azur	2985244
+FR.52	Pays de la Loire	Pays de la Loire	2988289
+FR.11	Île-de-France	Ile-de-France	3012874
+FR.94	Corsica	Corsica	3023519
+FR.24	Centre-Val de Loire	Centre-Val de Loire	3027939
+FR.53	Brittany	Brittany	3030293
+FR.27	Bourgogne-Franche-Comté	Bourgogne-Franche-Comte	11071619
+FR.75	New Aquitaine	New Aquitaine	11071620
+FR.28	Normandy	Normandy	11071621
+FR.44	Grand Est	Grand Est	11071622
+FR.76	Occitanie	Occitanie	11071623
+FR.32	Hauts-de-France	Hauts-de-France	11071624
+FR.84	Auvergne-Rhône-Alpes	Auvergne-Rhone-Alpes	11071625
+GH.09	Western	Western	2294076
+GH.08	Volta	Volta	2294234
+GH.11	Upper West	Upper West	2294286
+GH.10	Upper East	Upper East	2294291
+GH.06	Northern	Northern	2297169
+GH.01	Greater Accra	Greater Accra	2300569
+GH.05	Eastern	Eastern	2301360
+GH.04	Central	Central	2302353
+GH.02	Ashanti	Ashanti	2304116
+GH.13	Bono	Bono	12105069
+GH.16	Oti	Oti	12105070
+GH.15	North East	North East	12105071
+GH.12	Ahafo	Ahafo	12105072
+GH.14	Bono East	Bono East	12105073
+GH.17	Savannah	Savannah	12105074
+GH.18	Western North	Western North	12105075
+IT.15	Sicily	Sicily	2523119
+IT.14	Sardinia	Sardinia	2523228
+IT.03	Calabria	Calabria	2525468
+IT.20	Veneto	Veneto	3164604
+IT.19	Aosta Valley	Aosta Valley	3164857
+IT.18	Umbria	Umbria	3165048
+IT.17	Trentino-Alto Adige	Trentino-Alto Adige	3165244
+IT.16	Tuscany	Tuscany	3165361
+IT.13	Apulia	Apulia	3169778
+IT.12	Piedmont	Piedmont	3170831
+IT.11	Molise	Molise	3173222
+IT.10	The Marches	The Marches	3174004
+IT.09	Lombardy	Lombardy	3174618
+IT.08	Liguria	Liguria	3174725
+IT.07	Lazio	Lazio	3174976
+IT.06	Friuli Venezia Giulia	Friuli Venezia Giulia	3176525
+IT.05	Emilia-Romagna	Emilia-Romagna	3177401
+IT.04	Campania	Campania	3181042
+IT.02	Basilicate	Basilicate	3182306
+IT.01	Abruzzo	Abruzzo	3183560
+KE.55	West Pokot County	West Pokot County	178145
+KE.54	Wajir County	Wajir County	178440
+KE.52	Uasin Gishu County	Uasin Gishu County	178837
+KE.51	Turkana County	Turkana County	178914
+KE.50	Trans Nzoia	Trans Nzoia	179068
+KE.49	Tharaka - Nithi	Tharaka - Nithi	179380
+KE.48	Tana River County	Tana River County	179585
+KE.46	Siaya County	Siaya County	180320
+KE.45	Samburu County	Samburu County	180782
+KE.05	Nairobi County	Nairobi County	184742
+KE.38	Murang'A	Murang'A	185578
+KE.37	Mombasa County	Mombasa County	186298
+KE.35	Meru County	Meru County	186824
+KE.34	Marsabit County	Marsabit County	187583
+KE.33	Mandera County	Mandera County	187895
+KE.29	Laikipia	Laikipia	189794
+KE.28	Kwale County	Kwale County	190106
+KE.27	Kitui County	Kitui County	191037
+KE.26	Kisumu County	Kisumu County	191242
+KE.25	Kisii County	Kisii County	191298
+KE.24	Kirinyaga County	Kirinyaga County	191420
+KE.23	Kilifi County	Kilifi County	192064
+KE.22	Kiambu County	Kiambu County	192709
+KE.21	Kericho County	Kericho County	192898
+KE.20	Kakamega County	Kakamega County	195271
+KE.18	Isiolo County	Isiolo County	196228
+KE.16	Garissa County	Garissa County	197744
+KE.15	Embu County	Embu County	198474
+KE.13	Busia County	Busia County	199987
+KE.12	Bungoma County	Bungoma County	200066
+KE.10	Baringo	Baringo	200573
+KE.43	Nyandarua County	Nyandarua County	7603036
+KE.53	Vihiga County	Vihiga County	7667638
+KE.30	Lamu	Lamu	7667643
+KE.31	Machakos County	Machakos County	7667644
+KE.32	Makueni County	Makueni County	7667645
+KE.14	Elegeyo-Marakwet	Marakwet District	7667646
+KE.47	Taita Taveta	Taita Taveta	7667652
+KE.19	Kajiado County	Kajiado County	7667657
+KE.44	Nyeri County	Nyeri County	7667661
+KE.17	Homa Bay County	Homa Bay County	7667665
+KE.11	Bomet County	Bomet County	7667666
+KE.36	Migori County	Migori County	7667678
+KE.39	Nakuru County	Nakuru County	7668902
+KE.41	Narok County	Narok County	7668904
+KE.42	Nyamira county	Nyamira county	7806857
+KE.40	Nandi	Nandi	8051212
+MX.31	Yucatán	Yucatan	3514211
+MX.30	Veracruz	Veracruz	3514780
+MX.29	Tlaxcala	Tlaxcala	3515359
+MX.28	Tamaulipas	Tamaulipas	3516391
+MX.27	Tabasco	Tabasco	3516458
+MX.23	Quintana Roo	Quintana Roo	3520887
+MX.22	Querétaro	Queretaro	3520914
+MX.21	Puebla	Puebla	3521082
+MX.20	Oaxaca	Oaxaca	3522509
+MX.19	Nuevo León	Nuevo Leon	3522542
+MX.17	Morelos	Morelos	3522961
+MX.15	México	Mexico	3523272
+MX.13	Hidalgo	Hidalgo	3527115
+MX.12	Guerrero	Guerrero	3527213
+MX.09	Mexico City	Mexico City	3527646
+MX.05	Chiapas	Chiapas	3531011
+MX.04	Campeche	Campeche	3531730
+MX.32	Zacatecas	Zacatecas	3979840
+MX.26	Sonora	Sonora	3982846
+MX.25	Sinaloa	Sinaloa	3983035
+MX.24	San Luis Potosí	San Luis Potosi	3985605
+MX.18	Nayarit	Nayarit	3995012
+MX.16	Michoacán	Michoacan	3995955
+MX.14	Jalisco	Jalisco	4004156
+MX.11	Guanajuato	Guanajuato	4005267
+MX.10	Durango	Durango	4011741
+MX.08	Colima	Colima	4013513
+MX.07	Coahuila	Coahuila	4013674
+MX.06	Chihuahua	Chihuahua	4014336
+MX.03	Baja California Sur	Baja California Sur	4017698
+MX.02	Baja California	Baja California	4017700
+MX.01	Aguascalientes	Aguascalientes	4019231
+NG.51	Sokoto	Sokoto	2322907
+NG.50	Rivers State	Rivers State	2324433
+NG.49	Plateau State	Plateau State	2324828
+NG.32	Oyo State	Oyo State	2325190
+NG.48	Ondo State	Ondo State	2326168
+NG.16	Ogun State	Ogun State	2327546
+NG.31	Niger State	Niger State	2328925
+NG.05	Lagos	Lagos	2332453
+NG.30	Kwara State	Kwara State	2332785
+NG.24	Katsina State	Katsina State	2334797
+NG.29	Kano State	Kano State	2335196
+NG.23	Kaduna State	Kaduna State	2335722
+NG.28	Imo State	Imo State	2337542
+NG.22	Cross River State	Cross River State	2345891
+NG.27	Borno State	Borno State	2346794
+NG.26	Benue State	Benue State	2347266
+NG.46	Bauchi	Bauchi	2347468
+NG.25	Anambra	Anambra	2349961
+NG.21	Akwa Ibom State	Akwa Ibom State	2350813
+NG.11	FCT	FCT	2352776
+NG.45	Abia State	Abia State	2565340
+NG.36	Delta	Delta	2565341
+NG.35	Adamawa	Adamawa	2565342
+NG.37	Edo State	Edo State	2565343
+NG.47	Enugu State	Enugu State	2565344
+NG.39	Jigawa State	Jigawa State	2565345
+NG.52	Bayelsa State	Bayelsa State	2595344
+NG.53	Ebonyi State	Ebonyi State	2595345
+NG.54	Ekiti State	Ekiti State	2595346
+NG.55	Gombe State	Gombe State	2595347
+NG.56	Nasarawa State	Nasarawa State	2595348
+NG.57	Zamfara State	Zamfara State	2595349
+NG.40	Kebbi	Kebbi	2597363
+NG.41	Kogi State	Kogi State	2597364
+NG.42	Osun State	Osun State	2597365
+NG.43	Taraba State	Taraba State	2597366
+NG.44	Yobe State	Yobe State	2597367
+PA.10	Veraguas Province	Veraguas Province	3700159
+PA.09	Guna Yala	Guna Yala	3701537
+PA.08	Panamá	Panama	3703433
+PA.07	Los Santos Province	Los Santos Province	3704961
+PA.06	Herrera Province	Herrera Province	3708710
+PA.05	Darién	Darien	3711671
+PA.04	Colón	Colon	3712073
+PA.03	Coclé	Cocle	3712162
+PA.02	Chiriquí Province	Chiriqui Province	3712410
+PA.01	Bocas del Toro Province	Bocas del Toro Province	3713954
+PA.11	Embera	Embera	7303686
+PA.12	Ngöbe-Buglé Comarca	Ngoebe-Bugle Comarca	7303688
+PA.13	Panamá Oeste Province	Panama Oeste Province	11353126
+PA.NT	Naso Tjër Di	Naso Tjer Di	12508964
+QA.08	Madinat ash Shamal	Madinat ash Shamal	389462
+QA.04	Al Khor	Al Khor	389465
+QA.09	Umm Salal	Umm Salal	389467
+QA.06	Baladiyat ar Rayyan	Baladiyat ar Rayyan	389469
+QA.01	Baladiyat ad Dawhah	Baladiyat ad Dawhah	389470
+QA.10	Al Wakrah	Al Wakrah	389472
+QA.13	Al Daayen	Al Daayen	8030540
+QA.14	Al-Shahaniya	Al-Shahaniya	11777514
+SY.14	Tartus	Tartus	163342
+SY.13	Damascus Governorate	Damascus Governorate	167541
+SY.12	Idlib	Idlib	169387
+SY.11	Homs	Homs	169575
+SY.10	Hama	Hama	170015
+SY.09	Aleppo	Aleppo	170062
+SY.08	Rif-dimashq	Rif-dimashq	170652
+SY.07	Deir ez-Zor	Deir ez-Zor	170792
+SY.06	Daraa	Daraa	170903
+SY.05	Suwayda	Suwayda	172410
+SY.04	Raqqa	Raqqa	172957
+SY.03	Quneitra	Quneitra	173336
+SY.02	Latakia	Latakia	173578
+SY.01	Al-Hasakah	Al-Hasakah	173813
+UG.C	Central Region	Central Region	234594
+UG.E	Eastern Region	Eastern Region	8260673
+UG.N	Northern Region	Northern Region	8260674
+UG.W	Western Region	Western Region	8260675
+US.AR	Arkansas	Arkansas	4099753
+US.DC	District of Columbia	District of Columbia	4138106
+US.DE	Delaware	Delaware	4142224
+US.FL	Florida	Florida	4155751
+US.GA	Georgia	Georgia	4197000
+US.KS	Kansas	Kansas	4273857
+US.LA	Louisiana	Louisiana	4331987
+US.MD	Maryland	Maryland	4361885
+US.MO	Missouri	Missouri	4398678
+US.MS	Mississippi	Mississippi	4436296
+US.NC	North Carolina	North Carolina	4482348
+US.OK	Oklahoma	Oklahoma	4544379
+US.SC	South Carolina	South Carolina	4597040
+US.TN	Tennessee	Tennessee	4662168
+US.TX	Texas	Texas	4736286
+US.WV	West Virginia	West Virginia	4826850
+US.AL	Alabama	Alabama	4829764
+US.CT	Connecticut	Connecticut	4831725
+US.IA	Iowa	Iowa	4862182
+US.IL	Illinois	Illinois	4896861
+US.IN	Indiana	Indiana	4921868
+US.ME	Maine	Maine	4971068
+US.MI	Michigan	Michigan	5001836
+US.MN	Minnesota	Minnesota	5037779
+US.NE	Nebraska	Nebraska	5073708
+US.NH	New Hampshire	New Hampshire	5090174
+US.NJ	New Jersey	New Jersey	5101760
+US.NY	New York	New York	5128638
+US.OH	Ohio	Ohio	5165418
+US.RI	Rhode Island	Rhode Island	5224323
+US.VT	Vermont	Vermont	5242283
+US.WI	Wisconsin	Wisconsin	5279468
+US.CA	California	California	5332921
+US.CO	Colorado	Colorado	5417618
+US.NM	New Mexico	New Mexico	5481136
+US.NV	Nevada	Nevada	5509151
+US.UT	Utah	Utah	5549030
+US.AZ	Arizona	Arizona	5551752
+US.ID	Idaho	Idaho	5596512
+US.MT	Montana	Montana	5667009
+US.ND	North Dakota	North Dakota	5690763
+US.OR	Oregon	Oregon	5744337
+US.SD	South Dakota	South Dakota	5769223
+US.WA	Washington	Washington	5815135
+US.WY	Wyoming	Wyoming	5843591
+US.HI	Hawaii	Hawaii	5855797
+US.AK	Alaska	Alaska	5879092
+US.KY	Kentucky	Kentucky	6254925
+US.MA	Massachusetts	Massachusetts	6254926
+US.PA	Pennsylvania	Pennsylvania	6254927
+US.VA	Virginia	Virginia	6254928
+BO.09	Tarija Department	Tarija Department	3903319
+BO.08	Santa Cruz Department	Santa Cruz Department	3904907
+BO.07	Potosí Department	Potosi Department	3907580
+BO.06	Pando	Pando	3908600
+BO.05	Oruro	Oruro	3909233
+BO.04	La Paz Department	La Paz Department	3911924
+BO.02	Cochabamba	Cochabamba	3919966
+BO.01	Chuquisaca Department	Chuquisaca Department	3920177
+BO.03	Beni Department	Beni Department	3923172

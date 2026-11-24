@@ -1,0 +1,38 @@
+# Words and phrases that identify each disease of config/disease_reference.csv in
+# free text. Matching is case-insensitive, accent-insensitive and on whole words.
+#
+# Kept as data (not code) so a clinician can extend it without touching Python.
+# A phrase may point to several ids: generic "malaria" maps to BOTH malaria
+# rows because reports rarely give the species, and P. vivax/ovale can appear
+# up to years after travel. Dropping it would hide a real risk.
+
+[aliases]
+malaria_pf = ["malaria", "plasmodium falciparum", "p. falciparum", "falciparum"]
+malaria_pv = ["malaria", "plasmodium vivax", "p. vivax", "vivax", "plasmodium ovale", "ovale malaria"]
+dengue = ["dengue"]
+chikungunya = ["chikungunya"]
+zika = ["zika"]
+yellow_fever = ["yellow fever"]
+jev = ["japanese encephalitis"]
+tbe = ["tick-borne encephalitis", "tick borne encephalitis", "TBE"]
+typhoid = ["typhoid", "paratyphoid", "enteric fever", "salmonella typhi"]
+cholera = ["cholera"]
+td_etec = ["travellers' diarrhoea", "travelers' diarrhea", "traveler's diarrhea", "traveller's diarrhoea", "travellers diarrhoea", "travelers diarrhea"]
+hav = ["hepatitis a"]
+hev = ["hepatitis e"]
+lepto = ["leptospirosis"]
+rickettsia = ["rickettsiosis", "rickettsioses", "rickettsial", "spotted fever", "tick-bite fever", "scrub typhus", "murine typhus"]
+schisto = ["schistosomiasis", "bilharzia", "katayama"]
+measles = ["measles"]
+mers = ["MERS", "MERS-CoV", "middle east respiratory syndrome"]
+h5n1 = ["avian influenza", "bird flu", "h5n1", "a(h5n1)", "h5n6", "h5n5", "h5n2", "h9n2", "a(h9n2)", "h7n9", "zoonotic influenza", "swine influenza", "variant influenza"]
+ebola = ["ebola", "bundibugyo virus", "sudan virus disease", "sudan ebolavirus"]
+marburg = ["marburg"]
+lassa = ["lassa"]
+cchf = ["crimean-congo", "crimean congo", "CCHF"]
+mpox = ["mpox", "monkeypox"]
+rabies = ["rabies"]
+mening = ["meningococcal", "meningitis", "neisseria meningitidis"]
+oropouche = ["oropouche"]
+wnv = ["west nile"]
+polio = ["polio", "poliovirus", "poliomyelitis", "cvdpv", "cvdpv1", "cvdpv2", "cvdpv3", "wpv1"]

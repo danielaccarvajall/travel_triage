@@ -1,0 +1,335 @@
+{
+ "links": {
+  "children": [
+   {
+    "api_path": "/api/content/foreign-travel-advice/bahamas",
+    "api_url": "https://www.gov.uk/api/content/foreign-travel-advice/bahamas",
+    "base_path": "/foreign-travel-advice/bahamas",
+    "content_id": "ac5f0376-62ef-4f8f-8fbe-6dc6c2e4a671",
+    "details": {
+     "change_description": "New information about Ebola screening when arriving in country ('Entry requirements' page). ",
+     "country": {
+      "name": "Bahamas",
+      "slug": "bahamas",
+      "synonyms": []
+     }
+    },
+    "document_type": "travel_advice",
+    "links": {
+     "parent": [
+      {
+       "api_path": "/api/content/foreign-travel-advice",
+       "api_url": "https://www.gov.uk/api/content/foreign-travel-advice",
+       "base_path": "/foreign-travel-advice",
+       "content_id": "08d48cdd-6b50-43ff-a53b-beab47f4aab0",
+       "document_type": "travel_advice_index",
+       "links": {},
+       "locale": "en",
+       "public_updated_at": "2024-08-05T07:23:09Z",
+       "schema_name": "travel_advice_index",
+       "title": "Foreign travel advice",
+       "web_url": "https://www.gov.uk/foreign-travel-advice",
+       "withdrawn": false
+      }
+     ]
+    },
+    "locale": "en",
+    "public_updated_at": "2026-05-28T16:01:45Z",
+    "schema_name": "travel_advice",
+    "title": "Bahamas travel advice",
+    "web_url": "https://www.gov.uk/foreign-travel-advice/bahamas",
+    "withdrawn": false
+   },
+   {
+    "api_path": "/api/content/foreign-travel-advice/liberia",
+    "api_url": "https://www.gov.uk/api/content/foreign-travel-advice/liberia",
+    "base_path": "/foreign-travel-advice/liberia",
+    "content_id": "2bb95e1c-fdf2-4210-8047-210d5c0d6044",
+    "details": {
+     "change_description": "Updated information about heightened health screening measures for travellers arriving into Liberia (See 'Ebola screening' on the \u2018Entry requirements\u2019 page).",
+     "country": {
+      "name": "Liberia",
+      "slug": "liberia",
+      "synonyms": []
+     }
+    },
+    "document_type": "travel_advice",
+    "links": {
+     "parent": [
+      {
+       "api_path": "/api/content/foreign-travel-advice",
+       "api_url": "https://www.gov.uk/api/content/foreign-travel-advice",
+       "base_path": "/foreign-travel-advice",
+       "content_id": "08d48cdd-6b50-43ff-a53b-beab47f4aab0",
+       "document_type": "travel_advice_index",
+       "links": {},
+       "locale": "en",
+       "public_updated_at": "2024-08-05T07:23:09Z",
+       "schema_name": "travel_advice_index",
+       "title": "Foreign travel advice",
+       "web_url": "https://www.gov.uk/foreign-travel-advice",
+       "withdrawn": false
+      }
+     ]
+    },
+    "locale": "en",
+    "public_updated_at": "2026-11-11T16:56:17Z",
+    "schema_name": "travel_advice",
+    "title": "Liberia travel advice",
+    "web_url": "https://www.gov.uk/foreign-travel-advice/liberia",
+    "withdrawn": false
+   },
+   {
+    "api_path": "/api/content/foreign-travel-advice/cote-d-ivoire",
+    "api_url": "https://www.gov.uk/api/content/foreign-travel-advice/cote-d-ivoire",
+    "base_path": "/foreign-travel-advice/cote-d-ivoire",
+    "content_id": "9652542c-e5bd-4416-bbbd-5e3e19609863",
+    "details": {
+     "change_description": "New information about Ebola screening and health declarations when arriving in country (\u2018Entry requirements\u2019 page).",
+     "country": {
+      "name": "C\u00f4te d'Ivoire",
+      "slug": "cote-d-ivoire",
+      "synonyms": [
+       "Ivory Coast",
+       "Cote d'Ivoire",
+       "Cote dIvoire"
+      ]
+     }
+    },
+    "document_type": "travel_advice",
+    "links": {
+     "parent": [
+      {
+       "api_path": "/api/content/foreign-travel-advice",
+       "api_url": "https://www.gov.uk/api/content/foreign-travel-advice",
+       "base_path": "/foreign-travel-advice",
+       "content_id": "08d48cdd-6b50-43ff-a53b-beab47f4aab0",
+       "document_type": "travel_advice_index",
+       "links": {},
+       "locale": "en",
+       "public_updated_at": "2024-08-05T07:23:09Z",
+       "schema_name": "travel_advice_index",
+       "title": "Foreign travel advice",
+       "web_url": "https://www.gov.uk/foreign-travel-advice",
+       "withdrawn": false
+      }
+     ]
+    },
+    "locale": "en",
+    "public_updated_at": "2026-11-09T16:16:31Z",
+    "schema_name": "travel_advice",
+    "title": "C\u00f4te d'Ivoire travel advice",
+    "web_url": "https://www.gov.uk/foreign-travel-advice/cote-d-ivoire",
+    "withdrawn": false
+   },
+   {
+    "api_path": "/api/content/foreign-travel-advice/eswatini",
+    "api_url": "https://www.gov.uk/api/content/foreign-travel-advice/eswatini",
+    "base_path": "/foreign-travel-advice/eswatini",
+    "content_id": "cb0448b6-91b4-44fd-b54f-508b554971d1",
+    "details": {
+     "change_description": "Updated information about visa requirements, LGBT+ travellers, road travel and conditions and the health risks you\u2019ll face in Eswatini (\u2018Entry requirements\u2019, \u2018Safety and security\u2019 and \u2018Health\u2019 pages).\r\n\r\n",
+     "country": {
+      "name": "Eswatini",
+      "slug": "eswatini",
+      "synonyms": [
+       "Swaziland"
+      ]
+     }
+    },
+    "document_type": "travel_advice",
+    "links": {
+     "parent": [
+      {
+       "api_path": "/api/content/foreign-travel-advice",
+       "api_url": "https://www.gov.uk/api/content/foreign-travel-advice",
+       "base_path": "/foreign-travel-advice",
+       "content_id": "08d48cdd-6b50-43ff-a53b-beab47f4aab0",
+       "document_type": "travel_advice_index",
+       "links": {},
+       "locale": "en",
+       "public_updated_at": "2024-08-05T07:23:09Z",
+       "schema_name": "travel_advice_index",
+       "title": "Foreign travel advice",
+       "web_url": "https://www.gov.uk/foreign-travel-advice",
+       "withdrawn": false
+      }
+     ]
+    },
+    "locale": "en",
+    "public_updated_at": "2026-11-09T14:38:31Z",
+    "schema_name": "travel_advice",
+    "title": "Eswatini travel advice",
+    "web_url": "https://www.gov.uk/foreign-travel-advice/eswatini",
+    "withdrawn": false
+   },
+   {
+    "api_path": "/api/content/foreign-travel-advice/cameroon",
+    "api_url": "https://www.gov.uk/api/content/foreign-travel-advice/cameroon",
+    "base_path": "/foreign-travel-advice/cameroon",
+    "content_id": "677b18e8-cec2-4d2b-b978-708d14565c94",
+    "details": {
+     "change_description": "New information about the introduction of health screening on arrival at Nsimalen International Airport and Douala International Airport ('Entry requirements' page).",
+     "country": {
+      "name": "Cameroon",
+      "slug": "cameroon",
+      "synonyms": [
+       "Sahel",
+       "Yauonde",
+       "Yaounde",
+       "Yaunde",
+       "Cameroun",
+       "Camaroon",
+       "Camaroun"
+      ]
+     }
+    },
+    "document_type": "travel_advice",
+    "links": {
+     "parent": [
+      {
+       "api_path": "/api/content/foreign-travel-advice",
+       "api_url": "https://www.gov.uk/api/content/foreign-travel-advice",
+       "base_path": "/foreign-travel-advice",
+       "content_id": "08d48cdd-6b50-43ff-a53b-beab47f4aab0",
+       "document_type": "travel_advice_index",
+       "links": {},
+       "locale": "en",
+       "public_updated_at": "2024-08-05T07:23:09Z",
+       "schema_name": "travel_advice_index",
+       "title": "Foreign travel advice",
+       "web_url": "https://www.gov.uk/foreign-travel-advice",
+       "withdrawn": false
+      }
+     ]
+    },
+    "locale": "en",
+    "public_updated_at": "2026-11-06T16:22:46Z",
+    "schema_name": "travel_advice",
+    "title": "Cameroon travel advice",
+    "web_url": "https://www.gov.uk/foreign-travel-advice/cameroon",
+    "withdrawn": false
+   },
+   {
+    "api_path": "/api/content/foreign-travel-advice/uganda",
+    "api_url": "https://www.gov.uk/api/content/foreign-travel-advice/uganda",
+    "base_path": "/foreign-travel-advice/uganda",
+    "content_id": "77488676-da3d-4752-a6b2-f99c7691bf67",
+    "details": {
+     "change_description": "Updated information about precautionary measures in response to the Ebola outbreak in the region (\u2018Health\u2019 page).",
+     "country": {
+      "name": "Uganda",
+      "slug": "uganda",
+      "synonyms": []
+     }
+    },
+    "document_type": "travel_advice",
+    "links": {
+     "parent": [
+      {
+       "api_path": "/api/content/foreign-travel-advice",
+       "api_url": "https://www.gov.uk/api/content/foreign-travel-advice",
+       "base_path": "/foreign-travel-advice",
+       "content_id": "08d48cdd-6b50-43ff-a53b-beab47f4aab0",
+       "document_type": "travel_advice_index",
+       "links": {},
+       "locale": "en",
+       "public_updated_at": "2024-08-05T07:23:09Z",
+       "schema_name": "travel_advice_index",
+       "title": "Foreign travel advice",
+       "web_url": "https://www.gov.uk/foreign-travel-advice",
+       "withdrawn": false
+      }
+     ]
+    },
+    "locale": "en",
+    "public_updated_at": "2026-11-06T10:16:14Z",
+    "schema_name": "travel_advice",
+    "title": "Uganda travel advice",
+    "web_url": "https://www.gov.uk/foreign-travel-advice/uganda",
+    "withdrawn": false
+   },
+   {
+    "api_path": "/api/content/foreign-travel-advice/mexico",
+    "api_url": "https://www.gov.uk/api/content/foreign-travel-advice/mexico",
+    "base_path": "/foreign-travel-advice/mexico",
+    "content_id": "34dafa2b-24e5-4625-b542-bf5e0bb8cd80",
+    "details": {
+     "change_description": "Updated information about travelling with children (\u2018Entry requirements\u2019 page).",
+     "country": {
+      "name": "Mexico",
+      "slug": "mexico",
+      "synonyms": []
+     }
+    },
+    "document_type": "travel_advice",
+    "links": {
+     "parent": [
+      {
+       "api_path": "/api/content/foreign-travel-advice",
+       "api_url": "https://www.gov.uk/api/content/foreign-travel-advice",
+       "base_path": "/foreign-travel-advice",
+       "content_id": "08d48cdd-6b50-43ff-a53b-beab47f4aab0",
+       "document_type": "travel_advice_index",
+       "links": {},
+       "locale": "en",
+       "public_updated_at": "2024-08-05T07:23:09Z",
+       "schema_name": "travel_advice_index",
+       "title": "Foreign travel advice",
+       "web_url": "https://www.gov.uk/foreign-travel-advice",
+       "withdrawn": false
+      }
+     ]
+    },
+    "locale": "en",
+    "public_updated_at": "2026-11-24T10:36:16Z",
+    "schema_name": "travel_advice",
+    "title": "Mexico travel advice",
+    "web_url": "https://www.gov.uk/foreign-travel-advice/mexico",
+    "withdrawn": false
+   },
+   {
+    "api_path": "/api/content/foreign-travel-advice/france",
+    "api_url": "https://www.gov.uk/api/content/foreign-travel-advice/france",
+    "base_path": "/foreign-travel-advice/france",
+    "content_id": "05a8e85c-5a65-406e-923d-79c04a4433f6",
+    "details": {
+     "change_description": "Updated information about demonstrations (\u2018Warnings and insurance\u2019 page).",
+     "country": {
+      "name": "France",
+      "slug": "france",
+      "synonyms": [
+       "Paris",
+       "Corsica"
+      ]
+     }
+    },
+    "document_type": "travel_advice",
+    "links": {
+     "parent": [
+      {
+       "api_path": "/api/content/foreign-travel-advice",
+       "api_url": "https://www.gov.uk/api/content/foreign-travel-advice",
+       "base_path": "/foreign-travel-advice",
+       "content_id": "08d48cdd-6b50-43ff-a53b-beab47f4aab0",
+       "document_type": "travel_advice_index",
+       "links": {},
+       "locale": "en",
+       "public_updated_at": "2024-08-05T07:23:09Z",
+       "schema_name": "travel_advice_index",
+       "title": "Foreign travel advice",
+       "web_url": "https://www.gov.uk/foreign-travel-advice",
+       "withdrawn": false
+      }
+     ]
+    },
+    "locale": "en",
+    "public_updated_at": "2026-10-22T16:57:33Z",
+    "schema_name": "travel_advice",
+    "title": "France travel advice",
+    "web_url": "https://www.gov.uk/foreign-travel-advice/france",
+    "withdrawn": false
+   }
+  ]
+ }
+}
