@@ -35,6 +35,7 @@ class PoliteHttpClient:
         max_retries: int = 3,
         session: requests.Session | None = None,
         sleep=time.sleep,
+        host_delays: dict[str, float] | None = None,
     ):
         self.user_agent = user_agent
         self.timeout_s = timeout_s
@@ -43,6 +44,8 @@ class PoliteHttpClient:
         self.session = session or requests.Session()
         self.session.headers["User-Agent"] = user_agent
         self._sleep = sleep
+        # Per-host minimum pause for sites that throttle harder than robots.txt says.
+        self.host_delays = host_delays or {}
         self._robots: dict[str, urllib.robotparser.RobotFileParser | None] = {}
         self._last_request: dict[str, float] = {}
 
@@ -70,7 +73,8 @@ class PoliteHttpClient:
     def _delay_for(self, url: str) -> float:
         robots = self._robots_for(url)
         crawl_delay = robots.crawl_delay(self.user_agent) if robots else None
-        return max(self.min_delay_s, float(crawl_delay or 0))
+        host_delay = self.host_delays.get(urlsplit(url).netloc, 0)
+        return max(self.min_delay_s, float(crawl_delay or 0), host_delay)
 
     def _wait_turn(self, url: str) -> None:
         host = urlsplit(url).netloc

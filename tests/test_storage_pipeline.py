@@ -167,6 +167,24 @@ class TestPipeline:
         run_collection([FakeConnector([a, b])], None, enricher, repo)
         assert all(r["listed_by_source"] in (1, True) for r in repo.flat_rows())
 
+    def test_failed_detail_page_is_retried_next_run(self, repo, diseases, resolver_no_ner):
+        enricher = Enricher(diseases, resolver_no_ner)
+
+        class Flaky(FakeConnector):
+            fail_details = True
+
+            def fetch_detail(self, http, item):
+                if self.fail_details:
+                    raise ConnectionError("429")
+                return super().fetch_detail(http, item)
+
+        conn = Flaky([raw()])
+        first = run_collection([conn], None, enricher, repo)[0]
+        assert first.deferred == 1 and repo.count_alerts() == 0
+        conn.fail_details = False
+        second = run_collection([conn], None, enricher, repo)[0]
+        assert second.result.new == 1 and "Nairobi" in repo.flat_rows()[0]["raw_text"]
+
     def test_one_failing_source_does_not_stop_others(self, repo, diseases, resolver_no_ner):
         enricher = Enricher(diseases, resolver_no_ner)
         bad = FakeConnector([], fail=True)

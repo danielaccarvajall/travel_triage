@@ -156,8 +156,11 @@ def run_collection(
                     try:
                         connector.fetch_detail(http, item)
                         report.details_fetched += 1
-                    except Exception as exc:  # noqa: BLE001 - the list text is still usable
-                        log.warning("Detail page failed for %s: %s", item.url, exc)
+                    except Exception as exc:  # noqa: BLE001
+                        # Not stored this run, so it is retried (with its detail page) next run.
+                        log.warning("Detail page failed for %s (%s); deferred to next run", item.url, exc)
+                        report.deferred += 1
+                        continue
                 found.extend(enricher.enrich(item, connector))
 
             now = datetime.now(timezone.utc)

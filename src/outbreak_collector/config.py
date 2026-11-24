@@ -53,6 +53,10 @@ class Settings:
     # ECDC answered 429 (too many requests) at 1 request/second, so we use 3 s.
     min_delay_s: float = float(os.getenv("TT_MIN_DELAY_S", "3"))
 
+    # ECDC answers 429 even at one request every 3 s during long runs, and its
+    # robots.txt sets no Crawl-delay, so we slow down further for that host only.
+    host_delays: dict = field(default_factory=lambda: {"www.ecdc.europa.eu": 8.0})
+
     # How much history to read per run.
     who_max_items: int = int(os.getenv("TT_WHO_MAX_ITEMS", "50"))
     ecdc_event_pages: int = int(os.getenv("TT_ECDC_EVENT_PAGES", "4"))  # 25 events per page

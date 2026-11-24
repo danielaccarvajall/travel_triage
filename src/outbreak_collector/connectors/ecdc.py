@@ -10,6 +10,7 @@ Two inputs, both under CC BY 4.0 (reuse allowed with attribution):
 
 from __future__ import annotations
 
+import logging
 import re
 from datetime import datetime
 from email.utils import parsedate_to_datetime
@@ -20,6 +21,8 @@ from bs4 import BeautifulSoup
 
 from ..models import AlertKind, AlertStatus, RawItem, SourceAuthority, SourceType
 from .base import Connector, html_to_text
+
+log = logging.getLogger(__name__)
 
 BASE = "https://www.ecdc.europa.eu"
 EVENTS_URL = f"{BASE}/en/public-health-events"
@@ -52,11 +55,24 @@ class EcdcConnector(Connector):
         self.event_pages = event_pages
 
     def fetch(self, http):
-        pages = [
-            http.get_text(EVENTS_URL, params={"page": p} if p else None)
-            for p in range(self.event_pages)
-        ]
-        feeds = {term: http.get_text(FEED_URL.format(term=term)) for term in FEED_TERMS}
+        # Each page/feed is fetched independently: if ECDC throttles one of
+        # them, we keep the others instead of losing the whole source. Only if
+        # nothing at all could be read does the source count as failed.
+        pages, feeds, errors = [], {}, []
+        for p in range(self.event_pages):
+            try:
+                pages.append(http.get_text(EVENTS_URL, params={"page": p} if p else None))
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"events page {p}: {exc}")
+        for term in FEED_TERMS:
+            try:
+                feeds[term] = http.get_text(FEED_URL.format(term=term))
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"feed {term}: {exc}")
+        if not pages and not feeds:
+            raise RuntimeError("; ".join(errors))
+        for e in errors:
+            log.warning("ECDC partial fetch: %s", e)
         return {"event_pages": pages, "feeds": feeds}
 
     # -- parsing ---------------------------------------------------------

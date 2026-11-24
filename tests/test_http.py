@@ -70,3 +70,12 @@ def test_gives_up_after_max_retries():
     session = FakeSession("", [FakeResponse(503)] * 5)
     with pytest.raises(requests.HTTPError):
         client(session, []).get("https://example.org/x")
+
+
+def test_host_delay_overrides_default():
+    sleeps = []
+    c = PoliteHttpClient("TravelTriageBot/0.1", session=FakeSession(""), sleep=sleeps.append,
+                         min_delay_s=1, host_delays={"slow.example.org": 8})
+    c.get("https://slow.example.org/a")
+    c.get("https://slow.example.org/b")
+    assert sleeps and max(sleeps) > 7
