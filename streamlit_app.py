@@ -43,6 +43,7 @@ from travel_triage.rules import (  # noqa: E402
     Level,
     alert_window,
     assess,
+    evidence_block,
 )
 from travel_triage.tour import STEPS as TOUR_STEPS  # noqa: E402
 from travel_triage.tour import tour_patient
@@ -362,28 +363,55 @@ def evidence_rows(d: DiseaseAssessment, t, advice: bool) -> pd.DataFrame | None:
     return pd.DataFrame(rows) if rows else None
 
 
-def card_summary(d: DiseaseAssessment, t) -> list[str]:
-    """The 3 most telling reasons, for the card face."""
+CATEGORY_CLASS = {
+    "potential_exposure": "high",
+    "possible_match": "low",
+    "insufficient": "low",
+    "no_match": "not_flagged",
+}
+BLOCKS = ("alert", "timing", "symptoms", "exposure")
+LEVEL_KEY = {
+    "potential_exposure": "high",
+    "possible_match": "low",
+    "insufficient": "insufficient",
+    "no_match": "not_flagged",
+}
+
+
+def card_blocks(d: DiseaseAssessment, t) -> str:
+    """The evidence behind the result, in separate blocks: report or endemic area,
+    dates and incubation, symptoms, then exposures, vaccines and transits."""
     best = next((f for f in d.findings if f.level == d.level), d.findings[0])
-    picks = [r for r in best.reasons if r.kind == "for"][:2] + [
-        r for r in best.reasons + d.modifiers if r.kind == "against"
-    ][:1]
-    if d.level == Level.NOT_FLAGGED:
-        picks = [r for r in best.reasons if r.kind == "against"][:2]
-    return [t.reason(r) for r in picks]
+    grouped: dict[str, list[str]] = {b: [] for b in BLOCKS}
+    seen = set()
+    for r in best.reasons + d.modifiers:
+        text = t.reason(r)
+        if text not in seen:
+            seen.add(text)
+            grouped[evidence_block(r.code)].append(f"<li class='{r.kind}'>{esc(text)}</li>")
+    return "".join(
+        f"<div class='tt-block'><div class='tt-block-h'>{esc(t('block.' + b))}</div>"
+        f"<ul class='tt-why'>{''.join(items[:3])}</ul></div>"
+        for b, items in grouped.items()
+        if items
+    )
 
 
 def render_disease(d: DiseaseAssessment, t) -> None:
     dis = d.disease
-    lvl = d.level.value
+    lvl = CATEGORY_CLASS[d.category]
     tags = []
     if any(f.link == "outbreak" for f in d.findings):
         tags.append(t("tag.outbreak"))
     if any(f.link == "endemic" for f in d.findings):
         tags.append(t("tag.endemic"))
-    if d.must_not_miss:
+    if d.must_not_miss and not d.act_today:
         tags.append(t("tag.must_not_miss"))
-    why = "".join(f"<li>{esc(x)}</li>" for x in card_summary(d, t))
+    act = (
+        f"<span class='tt-act' title='{esc(t('act_today.help'))}'>{esc(t('tag.act_today'))}</span>"
+        if d.act_today
+        else ""
+    )
     flag = (
         f"<div class='tt-flag'>{icon('alert-triangle')}{esc(dis.red_flag)}</div>"
         if dis.red_flag and d.level != Level.NOT_FLAGGED
@@ -396,9 +424,10 @@ def render_disease(d: DiseaseAssessment, t) -> None:
     )
     st.markdown(
         f"<div class='tt-card {lvl}'><div class='tt-card-head'>"
-        f"<span class='tt-badge'>{esc(t('level.' + lvl))}</span><span class='tt-name'>{esc(dis.name)}</span>"
+        f"<span class='tt-badge'>{esc(t('level.' + LEVEL_KEY[d.category]))}</span>"
+        f"<span class='tt-name'>{esc(dis.name)}</span>{act}"
         + "".join(f"<span class='tt-tag'>{esc(x)}</span>" for x in tags)
-        + f"</div><div class='tt-card-body'><ul class='tt-why'>{why}</ul>{flag}{tests}</div></div>",
+        + f"</div><div class='tt-card-body'>{card_blocks(d, t)}{flag}{tests}</div></div>",
         unsafe_allow_html=True,
     )
 
@@ -972,12 +1001,15 @@ if patient is not None:
             "</div>",
             unsafe_allow_html=True,
         )
-        flags = [d for d in high if d.disease.red_flag]
+        flags = [d for d in high if d.act_today]
         if flags:
             st.markdown(
                 f"<div class='tt-redflags'><div class='tt-errors-head'>{icon('alert-triangle')}"
-                f"{esc(t('assess.red_flags'))}</div><ul>"
-                + "".join(f"<li><b>{esc(d.disease.name)}</b>: {esc(d.disease.red_flag)}</li>" for d in flags)
+                f"{esc(t('assess.red_flags'))}</div><div class='tt-act-help'>{esc(t('act_today.help'))}</div><ul>"
+                + "".join(
+                    f"<li><b>{esc(d.disease.name)}</b>: {esc(d.disease.red_flag or t('assess.tests') + ': ' + d.disease.suggested_tests)}</li>"
+                    for d in flags
+                )
                 + "</ul></div>",
                 unsafe_allow_html=True,
             )
@@ -1006,12 +1038,15 @@ if patient is not None:
             with cols[i % 2]:
                 render_disease(d, t)
 
-    if high:
-        st.markdown(f"<div class='tt-group high'>{esc(t('assess.high'))}</div>", unsafe_allow_html=True)
-        card_grid(high)
-    if low:
-        st.markdown(f"<div class='tt-group low'>{esc(t('assess.low'))}</div>", unsafe_allow_html=True)
-        card_grid(low)
+    groups = (
+        ("high", "assess.high", [d for d in high + low if d.category == "potential_exposure"]),
+        ("low", "assess.low", [d for d in high + low if d.category == "possible_match"]),
+        ("low", "assess.insufficient", [d for d in high + low if d.category == "insufficient"]),
+    )
+    for css, title, items in groups:
+        if items:
+            st.markdown(f"<div class='tt-group {css}'>{esc(t(title))}</div>", unsafe_allow_html=True)
+            card_grid(items)
     if not (high or low):
         st.markdown(f"<div class='tt-group'>{esc(t('assess.none_flagged'))}</div>", unsafe_allow_html=True)
 

@@ -67,7 +67,7 @@ def test_app_in_spanish():
     _load_demo(at, "dengue_delayed")
     at.button(key="assess").click().run()
     assert not at.exception
-    assert any("ALTO" in c and "Dengue" in c for c in _cards(at))
+    assert any("Exposición potencial identificada" in c and "Dengue" in c for c in _cards(at))
 
 
 def test_guided_demo_walks_through_the_story():
@@ -172,3 +172,17 @@ def test_fresh_data_shows_no_warning(tmp_path, monkeypatch):
     at = _app_with_runs(tmp_path, monkeypatch, hours_ago=5)
     assert not at.exception
     assert _stale_banner(at) == []
+
+
+def test_results_use_categories_not_probabilities():
+    at = _app()
+    at.sidebar.button(key="tour_start").click().run()
+    at.sidebar.button(key="tour_next").click().run()
+    at.sidebar.button(key="tour_next").click().run()  # step 3: results
+    assert not at.exception
+    cards = _cards(at)
+    malaria = next(c for c in cards if "falciparum" in c)
+    assert "Potential exposure identified" in malaria
+    assert "Must not miss · act today" in malaria  # separate warning, not a probability
+    assert "Dates and incubation" in malaria and "Symptoms" in malaria  # evidence in blocks
+    assert not any(">HIGH<" in c or ">LOW<" in c for c in cards)
