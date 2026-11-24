@@ -27,6 +27,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 
 from outbreak_collector.config import load_settings  # noqa: E402
+from outbreak_collector.health import check_health  # noqa: E402
 from travel_triage.alerts import load_alerts  # noqa: E402
 from travel_triage.demo import load_demo_cases, to_patient  # noqa: E402
 from travel_triage.followup import follow_ups  # noqa: E402
@@ -80,8 +81,18 @@ def alerts_and_status():
     return load_alerts(load_settings().database_url)
 
 
+@st.cache_data(ttl=900, show_spinner=False)
+def data_health():
+    """Freshness of the outbreak data (reads only the collector's run log). None if unknown."""
+    try:
+        return check_health(load_settings().database_url)
+    except Exception:  # a missing or older database must never break the page
+        return None
+
+
 ref, gaz = reference(), gazetteer()
 alerts, statuses = alerts_and_status()
+health = data_health()
 COUNTRIES = gaz.country_options()  # [(code, name)]
 NAME_TO_CODE = {name: code for code, name in COUNTRIES}
 CODE_TO_NAME = {code: name for code, name in COUNTRIES}
@@ -547,6 +558,23 @@ st.markdown(
     f"<div class='tt-disclaimer'>{md_inline(t('app.disclaimer'))}</div>",
     unsafe_allow_html=True,
 )
+
+# Data freshness: the collector should update the database about every 6 hours.
+# If no update has succeeded for a day, say so clearly before anything else.
+if health is not None and health.stale:
+    oldest = health.oldest_success_at
+    age = (datetime.now(oldest.tzinfo) - oldest).total_seconds() / 3600 if oldest else None
+    if age is None:
+        body = t("stale.body_never")
+    elif age >= 48:
+        body = t("stale.body_days", days=f"{age / 24:.0f}")
+    else:
+        body = t("stale.body", age=f"{age:.0f} h")
+    st.markdown(
+        f"<div class='tt-stale' id='tt-stale'><div class='tt-stale-head'>{icon('alert-triangle')}"
+        f"{esc(t('stale.title'))}</div>{md_inline(body)}</div>",
+        unsafe_allow_html=True,
+    )
 
 
 # ---- worldwide outbreak map (no patient) ----------------------------------------------------------
