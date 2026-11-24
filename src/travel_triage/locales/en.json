@@ -277,5 +277,9 @@
   "note.copy_hint": "The note is built in your browser session and is not saved.",
   "note.pdf": "Download PDF",
   "note.txt": "Download text",
-  "note.pdf_missing": "PDF export needs the fpdf2 package (pip install fpdf2)."
+  "note.pdf_missing": "PDF export needs the fpdf2 package (pip install fpdf2).",
+  "stale.title": "Outbreak data may be out of date",
+  "stale.body": "At least one outbreak source has not updated successfully for more than a day (oldest update: {age} ago). Recent outbreaks may be missing, so check the official sources directly before relying on the outbreak links.",
+  "stale.body_days": "At least one outbreak source has not updated successfully for more than a day (oldest update: {days} days ago). Recent outbreaks may be missing, so check the official sources directly before relying on the outbreak links.",
+  "stale.body_never": "No successful update of the outbreak sources has been recorded. Outbreak links may be missing, so check the official sources directly; endemic areas are still used."
 }
