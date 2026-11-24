@@ -1,0 +1,34 @@
+# Risk engine and follow-up prompts (technical reference)
+
+Back to the [README](../README.md). The code is in `src/travel_triage/rules.py` and `followup.py`; every threshold is in `config/risk_rules.toml`.
+
+## How a disease is classified
+
+For every disease of `config/disease_reference.csv` and every place on the route, four questions, each answer shown as a reason:
+
+1. **Link**: an outbreak report at that place whose period overlaps the stay (from 30 days before publication to 90-365 days after, depending on the source), or the country is endemic (`config/endemic_areas.toml`). A report more than 500 km from the city the patient visited counts as a weaker "same country, far away" link. UK FCDO travel advice is shown as context but never creates a link on its own ("Ebola screening at Ghana's airport" is not an outbreak in Ghana).
+2. **Timing**: exposure could have happened any day of the stay, so onset must be at least the minimum incubation after *arriving* and at most the maximum incubation + a margin (default 7 days, adjustable) after *leaving*. A missing departure date is taken from the arrival at the next place.
+3. **Symptoms**: the symptoms ticked are compared with the table's `key_symptoms` text. Fever, chills, headache, muscle pain, fatigue and vomiting are *non-specific*.
+4. **Modifiers**: matching exposures, effective vaccines (yellow fever, hepatitis A, MMR, polio lower HIGH to LOW), airport-only transits and partly endemic countries cap at LOW.
+
+| Result | When (simplified) |
+|---|---|
+| **HIGH** | outbreak near a visited place + a specific symptom, a matching exposure or a must-not-miss disease; *or* must-not-miss disease (falciparum malaria, viral haemorrhagic fevers, meningococcal disease, MERS...) in season with a specific symptom or exposure (malaria: fever alone); *or* strong symptoms + matching exposure; *or* 2+ specific symptoms; *or* animal bite in a rabies area. Diseases spread by close contact (Ebola, Lassa, MERS...) also need a matching exposure, as in the UK viral haemorrhagic fever risk assessment. |
+| **LOW** | a link and plausible timing, but weaker evidence. |
+| **Not flagged** | timing impossible, no fitting symptom, or endemic-only with only non-specific symptoms. Still listed with the reason. |
+
+All thresholds and vocabularies (symptoms, exposures, vaccines, must-not-miss list, alert windows) are in `config/risk_rules.toml`, so a clinician can review them without reading Python. Follow-up prompts (`followup.py`) are rules over the patient record: stopovers not asked, transit without "left the airport?", missing dates, gaps between places, onset missing, prophylaxis, vaccines and exposures relevant to the route, pregnancy when it changes management, and older travel (P. vivax up to 3 years).
+
+
+## Reading a report: publisher, level, status and place
+
+Each outbreak report shows the following separately, so that none of them is mistaken for the patient's risk:
+
+* **Publisher** (`source_authority`): official public-health agency (WHO, CDC, ECDC), government travel advice (UK FCDO), secondary source or news. Map colours mean this, not risk.
+* **Source's own level** (`alert_level`): e.g. CDC travel notice Level 1–4, with the source's explanation of its scale. It is travel advice, not a probability of infection. HIGH/LOW in the app are prompts, not probabilities either.
+* **Kind**: FCDO items are `travel_advice`. They appear under *Travel advice (context)* and never count as an outbreak at a visited place.
+* **Status and dates**: active / closed / historical / not stated, the publication date, and *used as evidence until*. That date is the source's end date when it gives one; otherwise it is this app's rule (publication + 90–365 days, depending on the source).
+* **Location basis**: country stated by the source, or country / region / city found automatically in the text, which can be wrong. A region is drawn as a dashed ring around its approximate centre, an area rather than the place of cases.
+
+The collector refreshes about every 6 hours. GitHub's scheduled runs can be delayed, so the app shows the real time of each source's last successful check.
+
