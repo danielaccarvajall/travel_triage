@@ -337,7 +337,7 @@
   "note.txt": "Descargar texto",
   "note.pdf_missing": "Para exportar PDF hace falta el paquete fpdf2 (pip install fpdf2).",
   "stale.title": "Los datos de brotes pueden estar desactualizados",
-  "stale.body": "La última actualización correcta de alguna fuente tiene más de un día (la más antigua: hace {age}). Pueden faltar brotes recientes, así que consulte directamente las fuentes oficiales antes de fiarse de los vínculos con brotes.",
-  "stale.body_days": "La última actualización correcta de alguna fuente tiene más de un día (la más antigua: hace {days} días). Pueden faltar brotes recientes, así que consulte directamente las fuentes oficiales antes de fiarse de los vínculos con brotes.",
+  "stale.body": "Al menos una fuente de brotes lleva más de un día sin actualizarse correctamente (la actualización más antigua: hace {age}). Pueden faltar brotes recientes, así que consulte directamente las fuentes oficiales antes de fiarse de los vínculos con brotes.",
+  "stale.body_days": "Al menos una fuente de brotes lleva más de un día sin actualizarse correctamente (la actualización más antigua: hace {days} días). Pueden faltar brotes recientes, así que consulte directamente las fuentes oficiales antes de fiarse de los vínculos con brotes.",
   "stale.body_never": "No consta ninguna actualización correcta de las fuentes de brotes. Pueden faltar vínculos con brotes, así que consulte directamente las fuentes oficiales; las zonas endémicas se siguen usando."
 }
