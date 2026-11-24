@@ -100,10 +100,10 @@ class PoliteHttpClient:
             except requests.RequestException:
                 if attempt == self.max_retries:
                     raise
-                self._sleep(2 ** attempt * 5)
+                self._sleep(2**attempt * 5)
                 continue
             if resp.status_code in RETRY_STATUS and attempt < self.max_retries:
-                backoff = 2 ** attempt * 5  # 5 s, 10 s, 20 s
+                backoff = 2**attempt * 5  # 5 s, 10 s, 20 s
                 try:
                     wait = max(backoff, float(resp.headers.get("Retry-After", 0)))
                 except ValueError:  # Retry-After can also be an HTTP date

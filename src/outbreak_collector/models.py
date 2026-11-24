@@ -32,15 +32,15 @@ from enum import Enum
 class SourceType(str, Enum):
     """Broad origin of the information."""
 
-    OFFICIAL = "official"    # public-health agency or government
+    OFFICIAL = "official"  # public-health agency or government
     SECONDARY = "secondary"  # curated aggregator that re-reports others (e.g. BEACON)
-    NEWS = "news"            # crawled news, unconfirmed
+    NEWS = "news"  # crawled news, unconfirmed
 
 
 class SourceAuthority(str, Enum):
     """Who publishes the information (reliability of the publisher)."""
 
-    OFFICIAL_AGENCY = "official_agency"          # WHO, CDC, ECDC: public-health agencies
+    OFFICIAL_AGENCY = "official_agency"  # WHO, CDC, ECDC: public-health agencies
     GOVERNMENT_ADVISORY = "government_advisory"  # FCDO: foreign-office travel advice
     SECONDARY = "secondary"
     NEWS = "news"
@@ -50,24 +50,24 @@ class AlertKind(str, Enum):
     """What kind of document the alert comes from."""
 
     OUTBREAK_REPORT = "outbreak_report"  # epidemiological report of an event (WHO DON, ECDC)
-    TRAVEL_NOTICE = "travel_notice"      # health notice for travellers with a level (CDC)
-    TRAVEL_ADVICE = "travel_advice"      # general travel/safety advice mentioning a disease (FCDO)
+    TRAVEL_NOTICE = "travel_notice"  # health notice for travellers with a level (CDC)
+    TRAVEL_ADVICE = "travel_advice"  # general travel/safety advice mentioning a disease (FCDO)
 
 
 class AlertStatus(str, Enum):
-    ACTIVE = "active"          # the source currently lists it as active
-    CLOSED = "closed"          # the source says it is over / not active
+    ACTIVE = "active"  # the source currently lists it as active
+    CLOSED = "closed"  # the source says it is over / not active
     HISTORICAL = "historical"  # old, or superseded by a newer update of the same source
-    UNKNOWN = "unknown"        # the source does not say
+    UNKNOWN = "unknown"  # the source does not say
 
 
 class GeoPrecision(str, Enum):
     """How specific a location is. Ordered from most to least precise."""
 
     CITY = "city"
-    ADMIN1 = "admin1"      # first-level region: state, province, governorate...
+    ADMIN1 = "admin1"  # first-level region: state, province, governorate...
     COUNTRY = "country"
-    NONE = "none"          # we could not place the alert at all
+    NONE = "none"  # we could not place the alert at all
 
     @property
     def rank(self) -> int:
@@ -78,20 +78,20 @@ class GeoPrecision(str, Enum):
 class RawItem:
     """One record as published by a source, before enrichment."""
 
-    source: str                      # connector name, e.g. "who_don"
-    source_item_id: str              # stable id inside that source (URL, DON id...)
+    source: str  # connector name, e.g. "who_don"
+    source_item_id: str  # stable id inside that source (URL, DON id...)
     title: str
     url: str
     published_at: datetime | None
-    text: str                        # short text from the list/feed (summary)
+    text: str  # short text from the list/feed (summary)
     country_hints: list[str] = field(default_factory=list)  # names the source states explicitly
-    alert_level: str | None = None   # the source's own level, e.g. CDC "Level 2"
+    alert_level: str | None = None  # the source's own level, e.g. CDC "Level 2"
     source_updated_at: datetime | None = None  # last modification according to the source
-    status: AlertStatus | None = None          # only when the source states it
+    status: AlertStatus | None = None  # only when the source states it
     status_reason: str | None = None
-    ends_at: datetime | None = None            # only when the source states it
+    ends_at: datetime | None = None  # only when the source states it
     extra: dict = field(default_factory=dict)
-    detail_text: str = ""            # longer text from the item's own page, if fetched
+    detail_text: str = ""  # longer text from the item's own page, if fetched
 
     @property
     def full_text(self) -> str:
@@ -104,10 +104,18 @@ class RawItem:
         Used to tell whether a report changed since the last run, and so
         whether it must be re-processed and its detail page fetched again.
         """
-        basis = "|".join(str(x) for x in (
-            self.title, self.published_at, self.source_updated_at, self.alert_level,
-            self.status.value if self.status else None, self.ends_at, self.text,
-        ))
+        basis = "|".join(
+            str(x)
+            for x in (
+                self.title,
+                self.published_at,
+                self.source_updated_at,
+                self.alert_level,
+                self.status.value if self.status else None,
+                self.ends_at,
+                self.text,
+            )
+        )
         return hashlib.sha1(basis.encode("utf-8")).hexdigest()
 
 
@@ -117,14 +125,14 @@ STATED_BY_SOURCE_METHODS = {"source_field"}
 
 @dataclass
 class Location:
-    country_code: str | None         # ISO 3166-1 alpha-2
+    country_code: str | None  # ISO 3166-1 alpha-2
     country_name: str | None
     admin1: str | None = None
     city: str | None = None
     lat: float | None = None
     lon: float | None = None
     precision: GeoPrecision = GeoPrecision.NONE
-    method: str = ""                 # "source_field", "title", "ner", "gazetteer"
+    method: str = ""  # "source_field", "title", "ner", "gazetteer"
     geonames_id: int | None = None
 
     @property
@@ -155,7 +163,7 @@ class Alert:
     url: str
     published_at: datetime | None
     raw_text: str
-    disease_id: str | None           # id from config/disease_reference.csv, None if unknown
+    disease_id: str | None  # id from config/disease_reference.csv, None if unknown
     disease_name: str | None
     alert_level: str | None = None
     alert_level_scale: str | None = None
@@ -164,7 +172,7 @@ class Alert:
     status_reason: str | None = None
     ends_at: datetime | None = None
     locations: list[Location] = field(default_factory=list)
-    content_hash: str = ""           # copied from RawItem.content_hash
+    content_hash: str = ""  # copied from RawItem.content_hash
 
     @property
     def alert_key(self) -> str:

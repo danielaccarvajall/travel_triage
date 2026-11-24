@@ -11,12 +11,12 @@ render the same content, so the two downloads always agree.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from .patient import Patient, StopKind
 from .rules import AUTHORITY_RANK, Assessment, DiseaseAssessment, Level
 
-MAX_SOURCES = 3     # reports listed per disease in the note
+MAX_SOURCES = 3  # reports listed per disease in the note
 
 
 @dataclass
@@ -49,22 +49,44 @@ def _best_reasons(d: DiseaseAssessment, t) -> list[str]:
 def _sources(d: DiseaseAssessment, t) -> list[str]:
     seen, out = set(), []
     items = [e for e in d.evidence if not e.context_only]
-    for e in sorted(items, key=lambda e: (AUTHORITY_RANK.get(e.alert.source_authority, 9),
-                                          -(e.alert.published or date.min).toordinal())):
+    for e in sorted(
+        items,
+        key=lambda e: (
+            AUTHORITY_RANK.get(e.alert.source_authority, 9),
+            -(e.alert.published or date.min).toordinal(),
+        ),
+    ):
         a = e.alert
         if a.alert_id in seen:
             continue
         seen.add(a.alert_id)
-        out.append(t("note.source_line", source=a.source_label, authority=a.source_authority,
-                     published=a.published or "?", status=t(f"status.{a.status}"), place=e.place.label, url=a.url))
+        out.append(
+            t(
+                "note.source_line",
+                source=a.source_label,
+                authority=a.source_authority,
+                published=a.published or "?",
+                status=t(f"status.{a.status}"),
+                place=e.place.label,
+                url=a.url,
+            )
+        )
         if len(out) == MAX_SOURCES:
             break
     return out
 
 
-def build_note(p: Patient, a: Assessment, fus, t, ref, country_name=lambda c: c,
-               data_checked: str = "", now: datetime | None = None) -> ClinicalNote:
-    now = now or datetime.now(timezone.utc)
+def build_note(
+    p: Patient,
+    a: Assessment,
+    fus,
+    t,
+    ref,
+    country_name=lambda c: c,
+    data_checked: str = "",
+    now: datetime | None = None,
+) -> ClinicalNote:
+    now = now or datetime.now(UTC)
     sections: list[Section] = []
     vocab = {"symptom": ref.symptoms, "vaccine": ref.vaccines, "exposure": ref.exposures}
 
@@ -73,11 +95,14 @@ def build_note(p: Patient, a: Assessment, fus, t, ref, country_name=lambda c: c,
         return t.label(kind, value, opt.label if opt else value)
 
     sex = t(f"sex.{p.sex}") if p.sex else "?"
-    patient = Section(t("note.patient"), [
-        t("note.age_sex", age=p.age if p.age is not None else "?", sex=sex),
-        f"{t('patient.onset')}: {p.onset or '?'}",
-        f"{t('patient.symptoms')}: {', '.join(label('symptom', s) for s in p.symptoms) or '-'}",
-    ])
+    patient = Section(
+        t("note.patient"),
+        [
+            t("note.age_sex", age=p.age if p.age is not None else "?", sex=sex),
+            f"{t('patient.onset')}: {p.onset or '?'}",
+            f"{t('patient.symptoms')}: {', '.join(label('symptom', s) for s in p.symptoms) or '-'}",
+        ],
+    )
     if p.other_symptoms:
         patient.lines.append(f"{t('note.other_symptoms')}: {p.other_symptoms}")
     if p.medical_history:
@@ -96,11 +121,16 @@ def build_note(p: Patient, a: Assessment, fus, t, ref, country_name=lambda c: c,
         route.lines.append(f"{i}. {place} ({kind}) {s.arrived or '?'} to {s.left or '?'}{extra}")
     sections.append(route)
 
-    sections.append(Section(t("note.prevention"), [
-        f"{t('note.vaccines')}: {', '.join(label('vaccine', v) for v in p.vaccines) or t('note.none_recorded')}",
-        f"{t('history.prophylaxis')}: {t('prophylaxis.' + p.malaria_prophylaxis)}",
-        f"{t('note.exposures')}: {', '.join(label('exposure', x) for x in p.exposures) or t('note.none_recorded')}",
-    ]))
+    sections.append(
+        Section(
+            t("note.prevention"),
+            [
+                f"{t('note.vaccines')}: {', '.join(label('vaccine', v) for v in p.vaccines) or t('note.none_recorded')}",
+                f"{t('history.prophylaxis')}: {t('prophylaxis.' + p.malaria_prophylaxis)}",
+                f"{t('note.exposures')}: {', '.join(label('exposure', x) for x in p.exposures) or t('note.none_recorded')}",
+            ],
+        )
+    )
 
     for level, head in ((Level.HIGH, "note.high"), (Level.LOW, "note.low")):
         items = a.by_level(level)
@@ -124,8 +154,9 @@ def build_note(p: Patient, a: Assessment, fus, t, ref, country_name=lambda c: c,
     if nf:
         sections.append(Section(t("note.not_flagged", n=len(nf)), [", ".join(d.disease.name for d in nf)]))
     if fus:
-        sections.append(Section(t("export.followups"),
-                                [f"[{t('priority.' + f.priority)}] {t.followup(f)}" for f in fus]))
+        sections.append(
+            Section(t("export.followups"), [f"[{t('priority.' + f.priority)}] {t.followup(f)}" for f in fus])
+        )
 
     generated = f"{t('export.generated')}: {now:%Y-%m-%d %H:%M} UTC"
     if data_checked:
@@ -148,8 +179,23 @@ def to_text(note: ClinicalNote) -> str:
 # The PDF uses the built-in Helvetica font (no font file, no network), which
 # covers Latin-1: English and Spanish text are fine. Other characters are
 # replaced by close equivalents so the PDF never fails.
-_REPLACE = {"–": "-", "—": "-", "‘": "'", "’": "'", "“": '"', "”": '"', "…": "...", "→": "->", "≥": ">=",
-            "≤": "<=", "·": "-", "•": "-", "×": "x", "−": "-", " ": " "}
+_REPLACE = {
+    "–": "-",
+    "—": "-",
+    "‘": "'",
+    "’": "'",
+    "“": '"',
+    "”": '"',
+    "…": "...",
+    "→": "->",
+    "≥": ">=",
+    "≤": "<=",
+    "·": "-",
+    "•": "-",
+    "×": "x",
+    "−": "-",
+    " ": " ",
+}
 
 
 def _latin1(text: str) -> str:
@@ -158,7 +204,7 @@ def _latin1(text: str) -> str:
 
 
 def to_pdf(note: ClinicalNote) -> bytes:
-    from fpdf import FPDF   # imported here so the rest of the app works without it
+    from fpdf import FPDF  # imported here so the rest of the app works without it
 
     pdf = FPDF(format="A4")
     pdf.set_auto_page_break(auto=True, margin=15)

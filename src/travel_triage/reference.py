@@ -38,7 +38,7 @@ class Disease:
     followup_questions: str
     source_cdc: str
     source_who: str
-    verification: str           # "verified" or "partial" (provisional values)
+    verification: str  # "verified" or "partial" (provisional values)
     verification_notes: str
 
     @property
@@ -147,14 +147,21 @@ def load_reference(config_dir: Path = CONFIG_DIR) -> Reference:
     with open(config_dir / "disease_reference.csv", newline="", encoding="utf-8") as fh:
         diseases = {
             r["id"]: Disease(
-                id=r["id"], name=r["disease"], transmission=r["transmission"], key_symptoms=r["key_symptoms"],
+                id=r["id"],
+                name=r["disease"],
+                transmission=r["transmission"],
+                key_symptoms=r["key_symptoms"],
                 incubation_min_days=_float(r["incubation_min_days"]),
                 incubation_typical=r["incubation_typical_days"],
                 incubation_max_days=_float(r["incubation_max_days"]),
-                endemic_regions=r["endemic_regions"], seasonality=r["seasonality"],
-                suggested_tests=r["suggested_tests"], red_flag=r["red_flag"],
-                followup_questions=r["followup_questions"], source_cdc=r["source_cdc"],
-                source_who=r["source_who"], verification=r["verification"],
+                endemic_regions=r["endemic_regions"],
+                seasonality=r["seasonality"],
+                suggested_tests=r["suggested_tests"],
+                red_flag=r["red_flag"],
+                followup_questions=r["followup_questions"],
+                source_cdc=r["source_cdc"],
+                source_who=r["source_who"],
+                verification=r["verification"],
                 verification_notes=r["verification_notes"],
             )
             for r in csv.DictReader(fh)
@@ -178,13 +185,25 @@ def load_reference(config_dir: Path = CONFIG_DIR) -> Reference:
 
     def options(section: str) -> dict[str, Option]:
         return {
-            oid: Option(oid, spec["label"], tuple(spec.get("keywords", ())), tuple(spec.get("diseases", ())),
-                        bool(spec.get("downgrade", False)))
+            oid: Option(
+                oid,
+                spec["label"],
+                tuple(spec.get("keywords", ())),
+                tuple(spec.get("diseases", ())),
+                bool(spec.get("downgrade", False)),
+            )
             for oid, spec in rules[section].items()
         }
 
-    ref = Reference(diseases, endemic, regions, options("symptoms"), options("exposures"),
-                    options("vaccines"), {k: rules[k] for k in ("timing", "alerts", "classification")})
+    ref = Reference(
+        diseases,
+        endemic,
+        regions,
+        options("symptoms"),
+        options("exposures"),
+        options("vaccines"),
+        {k: rules[k] for k in ("timing", "alerts", "classification")},
+    )
     for section in ("exposures", "vaccines"):
         for opt in getattr(ref, section).values():
             unknown = set(opt.diseases) - set(diseases)

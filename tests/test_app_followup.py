@@ -34,8 +34,9 @@ def test_transit_asks_if_they_left_the_airport(ref):
 
 
 def test_missing_dates_gaps_and_onset(ref):
-    p = patient([stop("MW", 60, 40, place="Mangochi"), stop("TZ", 30, None, place="Zanzibar")],
-                onset_days_ago=None)
+    p = patient(
+        [stop("MW", 60, 40, place="Mangochi"), stop("TZ", 30, None, place="Zanzibar")], onset_days_ago=None
+    )
     got = prompts(p, ref)
     assert got["ask_stop_dates"].params["stop"] == "Zanzibar"
     assert got["ask_gap"].params["a"] == "Mangochi"
@@ -43,8 +44,9 @@ def test_missing_dates_gaps_and_onset(ref):
 
 
 def test_prophylaxis_vaccines_and_exposures(ref):
-    p = patient([stop("NG", 30, 12)], malaria_prophylaxis="unknown", vaccines_asked=False,
-                exposures_asked=False)
+    p = patient(
+        [stop("NG", 30, 12)], malaria_prophylaxis="unknown", vaccines_asked=False, exposures_asked=False
+    )
     got = prompts(p, ref)
     assert "ask_prophylaxis" in got
     assert "ask_vaccines" in got

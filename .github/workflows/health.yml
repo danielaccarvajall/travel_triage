@@ -1,0 +1,42 @@
+# Independent freshness check of the committed alert database.
+#
+# Why a separate workflow? If the collection job itself never starts (GitHub
+# can skip scheduled runs, or the workflow could be disabled), the collection
+# job cannot report its own absence. This one reads data/alerts.db as committed
+# and raises the same monitoring issue when any source is older than 24 hours.
+name: Data health check
+
+on:
+  schedule:
+    - cron: "47 */3 * * *"   # about every 3 hours (best effort, like all schedules)
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - name: Check data health
+        id: health
+        continue-on-error: true
+        run: python -m outbreak_collector health --markdown health.md
+      - name: Open or close the monitoring issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ steps.health.outcome }}" = "success" ]; then
+            .github/scripts/health_issue.sh data-health "Outbreak data: collection problem" ok
+          else
+            .github/scripts/health_issue.sh data-health "Outbreak data: collection problem" problem health.md
+            exit 1
+          fi

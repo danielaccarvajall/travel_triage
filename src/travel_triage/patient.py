@@ -12,16 +12,16 @@ from enum import Enum
 
 
 class StopKind(str, Enum):
-    STAY = "stay"          # the patient stayed there (nights, or left the airport)
-    TRANSIT = "transit"    # stopover / connecting flight
+    STAY = "stay"  # the patient stayed there (nights, or left the airport)
+    TRANSIT = "transit"  # stopover / connecting flight
 
 
 @dataclass
 class Stop:
     """One place on the route. Order in ``Patient.route`` is travel order."""
 
-    country_code: str               # ISO 3166-1 alpha-2
-    place: str = ""                 # city or region as typed; "" = whole country
+    country_code: str  # ISO 3166-1 alpha-2
+    place: str = ""  # city or region as typed; "" = whole country
     kind: StopKind = StopKind.STAY
     arrived: date | None = None
     left: date | None = None
@@ -44,14 +44,14 @@ class Stop:
 @dataclass
 class Patient:
     age: int | None = None
-    sex: str = "unknown"               # "female", "male", "unknown"
-    pregnant: bool | None = None       # None = not asked / not applicable
+    sex: str = "unknown"  # "female", "male", "unknown"
+    pregnant: bool | None = None  # None = not asked / not applicable
     medical_history: str = ""
-    symptoms: list[str] = field(default_factory=list)   # ids from risk_rules.toml [symptoms]
+    symptoms: list[str] = field(default_factory=list)  # ids from risk_rules.toml [symptoms]
     other_symptoms: str = ""
     onset: date | None = None
     route: list[Stop] = field(default_factory=list)
-    transits_asked: bool = False       # clinician confirmed they asked about stopovers
+    transits_asked: bool = False  # clinician confirmed they asked about stopovers
     vaccines: list[str] = field(default_factory=list)  # ids from [vaccines]
     vaccines_asked: bool = False
     malaria_prophylaxis: str = "unknown"  # "yes", "no", "unknown"

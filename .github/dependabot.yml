@@ -1,0 +1,18 @@
+# Dependabot (free, built into GitHub) checks once a week whether any library
+# we use, or any GitHub Action, has a newer version or a known security
+# vulnerability, and opens a pull request to update it. CI runs on that PR,
+# so an update that breaks something is caught before merging.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      python-minor-and-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly

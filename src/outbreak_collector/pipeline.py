@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from .connectors.base import Connector
 from .enrich.diseases import DiseaseMatcher
@@ -67,7 +67,7 @@ class Enricher:
         self.geo = geo
 
     def enrich(self, item: RawItem, connector: Connector, now: datetime | None = None) -> list[Alert]:
-        now = now or datetime.now(timezone.utc)
+        now = now or datetime.now(UTC)
         body = item.full_text
         matched = self.diseases.match(item.title, body)
         if not connector.accept(item, [d.id for d in matched]):
@@ -145,8 +145,7 @@ def run_collection(
             # so the first run stays short and every item still gets its
             # detail page eventually. Newest first, so recent alerts come first.
             if connector.has_details and len(todo) > max_details:
-                todo.sort(key=lambda i: i.published_at or datetime.min.replace(tzinfo=timezone.utc),
-                          reverse=True)
+                todo.sort(key=lambda i: i.published_at or datetime.min.replace(tzinfo=UTC), reverse=True)
                 report.deferred = len(todo) - max_details
                 todo = todo[:max_details]
 
@@ -163,7 +162,7 @@ def run_collection(
                         continue
                 found.extend(enricher.enrich(item, connector))
 
-            now = datetime.now(timezone.utc)
+            now = datetime.now(UTC)
             report.result = repo.upsert_alerts(found, now=now)
             report.alerts = len(found)
 
@@ -175,17 +174,30 @@ def run_collection(
                 previously = repo.count_listed(connector.name)
                 if items and (previously == 0 or len(listed_ids) >= MIN_LISTED_SHARE * previously):
                     report.delisted = repo.mark_delisted(
-                        connector.name, listed_ids, connector.delisted_status,
-                        connector.delisted_reason, now)
+                        connector.name, listed_ids, connector.delisted_status, connector.delisted_reason, now
+                    )
                 else:
-                    log.warning("%s listed %d items (previously %d); not marking anything delisted",
-                                connector.name, len(listed_ids), previously)
+                    log.warning(
+                        "%s listed %d items (previously %d); not marking anything delisted",
+                        connector.name,
+                        len(listed_ids),
+                        previously,
+                    )
             repo.age_out(HISTORICAL_AFTER_DAYS, now)
             report.ok = True
             repo.record_run(connector.name, ok=True, items_fetched=len(items), result=report.result)
-            log.info("%s: %d items (%d unchanged, %d deferred) -> %d alerts (%d new, %d updated, "
-                     "%d no longer listed)", connector.name, len(items), report.skipped_unchanged,
-                     report.deferred, len(found), report.result.new, report.result.updated, report.delisted)
+            log.info(
+                "%s: %d items (%d unchanged, %d deferred) -> %d alerts (%d new, %d updated, "
+                "%d no longer listed)",
+                connector.name,
+                len(items),
+                report.skipped_unchanged,
+                report.deferred,
+                len(found),
+                report.result.new,
+                report.result.updated,
+                report.delisted,
+            )
         except Exception as exc:  # noqa: BLE001 - keep other sources running
             log.exception("Source %s failed", connector.name)
             report.error = f"{type(exc).__name__}: {exc}"[:1000]

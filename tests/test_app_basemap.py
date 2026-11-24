@@ -16,6 +16,7 @@ import pytest
 pytest.importorskip("folium")
 
 from app_helpers import TODAY  # noqa: E402
+
 from travel_triage.i18n import Translator  # noqa: E402
 from travel_triage.mapview import LABELS_URL, TILES_URL, build_world_map  # noqa: E402
 from travel_triage.reference import default_reference  # noqa: E402
@@ -24,13 +25,17 @@ from travel_triage.reference import default_reference  # noqa: E402
 def test_default_map_is_offline_with_country_names():
     html = build_world_map([], default_reference(), Translator("en"), today=TODAY).get_root().render()
     assert "arcgisonline" not in html and "cartocdn" not in html and "openstreetmap.org/{z}" not in html
-    assert "France" in html          # country names for the hover tooltip
+    assert "France" in html  # country names for the hover tooltip
 
 
 def test_optional_background_needs_no_api_key():
-    html = build_world_map([], default_reference(), Translator("en"), tiles=True, today=TODAY).get_root().render()
+    html = (
+        build_world_map([], default_reference(), Translator("en"), tiles=True, today=TODAY)
+        .get_root()
+        .render()
+    )
     assert "World_Light_Gray_Base" in html and "World_Light_Gray_Reference" in html
-    assert "Esri" in html                                  # attribution shown on the map
+    assert "Esri" in html  # attribution shown on the map
     for url in (TILES_URL, LABELS_URL):
         assert "key" not in url.lower() and "token" not in url.lower()
 

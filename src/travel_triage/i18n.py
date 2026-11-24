@@ -12,14 +12,14 @@ The risk engine returns *codes* with parameters (e.g. ``timing_too_late``,
 from __future__ import annotations
 
 import json
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 
 LOCALES_DIR = Path(__file__).parent / "locales"
 DEFAULT_LANGUAGE = "en"
 
 
-@lru_cache(maxsize=None)
+@cache
 def _load(lang: str) -> dict[str, str]:
     path = LOCALES_DIR / f"{lang}.json"
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
@@ -31,7 +31,7 @@ def available_languages() -> dict[str, str]:
 
 
 class _SafeDict(dict):
-    def __missing__(self, key):          # a missing parameter shows as {name}, never crashes
+    def __missing__(self, key):  # a missing parameter shows as {name}, never crashes
         return "{" + key + "}"
 
 

@@ -14,7 +14,7 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
@@ -29,7 +29,7 @@ _IN_COUNTRY = re.compile(r"\bin\s+(?:the\s+)?(.+)$")
 
 def _parse_date(text: str) -> datetime | None:
     try:
-        return datetime.strptime(text.strip(), "%B %d, %Y").replace(tzinfo=timezone.utc)
+        return datetime.strptime(text.strip(), "%B %d, %Y").replace(tzinfo=UTC)
     except ValueError:
         return None
 
@@ -65,7 +65,9 @@ class CdcNoticesConnector(Connector):
     # The page lists every current notice, so absence is informative, but CDC
     # does not say why a notice was removed: we mark it "unknown", never delete it.
     listing_is_complete = True
-    delisted_reason = "No longer listed on the CDC Travel Health Notices page; CDC does not state an end date."
+    delisted_reason = (
+        "No longer listed on the CDC Travel Health Notices page; CDC does not state an end date."
+    )
     licence = "US Government work, generally public domain. Cite CDC; do not use the logo."
     # Detail pages name provinces and cities ("Panama City", "Merca Panamá").
     # robots.txt asks for 20 s between requests, so this is slow only on the first run.
