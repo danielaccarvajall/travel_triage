@@ -8,6 +8,7 @@ from outbreak_collector.connectors.cdc_notices import CdcNoticesConnector, _coun
 from outbreak_collector.connectors.ecdc import EcdcConnector
 from outbreak_collector.connectors.fcdo import FcdoConnector
 from outbreak_collector.connectors.who_don import WhoDonConnector, countries_from_title
+from outbreak_collector.models import RawItem
 
 
 class TestWho:
@@ -39,11 +40,26 @@ class TestCdc:
         assert len(items) == 23
         by_title = {i.title: i for i in items}
         panama = by_title["Malaria in Panama"]
-        assert panama.severity == "Level 2"
+        assert panama.alert_level == "Level 2"
+        assert panama.status.value == "active"
         assert panama.published_at.date().isoformat() == "2026-11-17"
         assert panama.country_hints == ["Panama"]
         assert panama.url == "https://wwwnc.cdc.gov/travel/notices/level2/malaria-panama"
-        assert {i.severity for i in items} >= {"Level 1", "Level 2", "Level 4"}
+        assert {i.alert_level for i in items} >= {"Level 1", "Level 2", "Level 4"}
+
+    def test_updated_badge_sets_source_updated_at(self):
+        items = CdcNoticesConnector().parse(read_fixture("cdc_notices.html"))
+        dengue = next(i for i in items if i.title == "Global Dengue")
+        assert dengue.extra["badge"] == "Updated"
+        assert dengue.source_updated_at == dengue.published_at
+        typhoid = next(i for i in items if "Typhoid" in i.title)
+        assert typhoid.extra["badge"] == "New" and typhoid.source_updated_at is None
+
+    def test_level_is_a_travel_advisory_not_patient_risk(self):
+        c = CdcNoticesConnector()
+        assert c.alert_kind.value == "travel_notice"
+        assert "not the probability" in c.alert_level_scale
+        assert c.listing_is_complete
 
     def test_global_notice_reads_country_list(self):
         items = CdcNoticesConnector().parse(read_fixture("cdc_notices.html"))
@@ -69,6 +85,15 @@ class TestEcdc:
         assert all(i.url.startswith("https://www.ecdc.europa.eu/en/public-health-events/") for i in items)
         assert all(i.published_at is not None for i in items)
 
+    def test_event_id_is_the_event_code_and_badges_give_status(self):
+        items = EcdcConnector().parse_events_page(read_fixture("ecdc_events.html"))
+        dengue = next(i for i in items if "dengue" in i.title.lower())
+        # URL ends with the update date; the id does not, so weekly updates update one alert
+        assert dengue.url.endswith("/2026-11-20")
+        assert dengue.source_item_id.endswith("/2026-evd-00017")
+        assert dengue.status.value == "active"
+        assert dengue.alert_level in ("Outbreaks", "Periodic monitoring")
+
     def test_feed_skips_weekly_digest(self):
         items = EcdcConnector().parse_feed(read_fixture("ecdc_feed_1310.xml"), 1310)
         assert items, "feed should yield items"
@@ -77,7 +102,8 @@ class TestEcdc:
     def test_parse_deduplicates_across_inputs(self):
         page = read_fixture("ecdc_events.html")
         items = EcdcConnector().parse({"event_pages": [page, page], "feeds": {}})
-        assert len(items) == len({i.source_item_id for i in items}) == 10
+        # 10 cards, but two are weekly updates of the same Ebola event -> one item, the newest
+        assert len(items) == len({i.source_item_id for i in items}) == 9
 
     def test_detail_page_has_no_repeated_paragraphs(self):
         text = EcdcConnector().parse_detail(read_fixture("ecdc_event_detail.html"))
@@ -95,5 +121,21 @@ class TestFcdo:
         assert bahamas.source_item_id.startswith("/foreign-travel-advice/bahamas@")
         assert bahamas.url == "https://www.gov.uk/foreign-travel-advice/bahamas"
 
-    def test_only_disease_changes_are_kept(self):
-        assert FcdoConnector.keep_unmatched is False
+    def test_is_travel_advice_from_a_government(self):
+        c = FcdoConnector()
+        assert c.alert_kind.value == "travel_advice"
+        assert c.source_authority.value == "government_advisory"
+        assert c.delisted_status.value == "historical"
+
+    def test_disease_mention_alone_is_not_an_outbreak(self):
+        items = {i.country_hints[0]: i for i in FcdoConnector().parse(json_fixture("fcdo_index.json"))}
+        c = FcdoConnector()
+        # "New information about Ebola screening when arriving" -> kept
+        assert c.accept(items["Bahamas"], ["ebola"])
+        # generic review (real FCDO text, 24 Nov 2026) -> not an outbreak
+        chad = RawItem(source="fcdo", source_item_id="chad", title="Chad travel advice", url="",
+                       published_at=None, country_hints=["Chad"],
+                       text="updated information about ... health risks you may face in Chad, including Dengue")
+        assert not c.accept(chad, ["dengue"])
+        # no disease at all -> never
+        assert not c.accept(items["Bahamas"], [])

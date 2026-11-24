@@ -10,6 +10,7 @@ Two inputs, both under CC BY 4.0 (reuse allowed with attribution):
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from email.utils import parsedate_to_datetime
 from urllib.parse import urljoin
@@ -17,7 +18,7 @@ from urllib.parse import urljoin
 import feedparser
 from bs4 import BeautifulSoup
 
-from ..models import RawItem, SourceType
+from ..models import AlertKind, AlertStatus, RawItem, SourceAuthority, SourceType
 from .base import Connector, html_to_text
 
 BASE = "https://www.ecdc.europa.eu"
@@ -38,6 +39,12 @@ class EcdcConnector(Connector):
     name = "ecdc"
     label = "ECDC"
     source_type = SourceType.OFFICIAL
+    source_authority = SourceAuthority.OFFICIAL_AGENCY
+    alert_kind = AlertKind.OUTBREAK_REPORT
+    alert_level_scale = (
+        "ECDC event category: 'Outbreaks' (specific outbreak followed by ECDC) or "
+        "'Periodic monitoring' (routine surveillance report). Not a risk level."
+    )
     licence = "CC BY 4.0 – © ECDC. Attribution required; indicate changes."
     has_details = True
 
@@ -74,17 +81,33 @@ class EcdcConnector(Connector):
             time_el = card.select_one("time[datetime]")
             desc = card.select_one(".ecdc-card__description")
             badges = [b.get_text(strip=True) for b in card.select(".badge")]
-            published = (
+            updated = (
                 datetime.fromisoformat(time_el["datetime"].replace("Z", "+00:00")) if time_el else None
             )
+            # Links look like /en/public-health-events/2026-evd-00017/2026-11-20:
+            # an event code followed by the date of this update. The event code is
+            # the stable id, so a new weekly update *updates* the alert instead of
+            # creating a duplicate.
+            event_path = re.sub(r"/\d{4}-\d{2}-\d{2}/?$", "", link["href"])
+            status, reason = None, None
+            if "Active" in badges:
+                status, reason = AlertStatus.ACTIVE, "Marked 'Active' on the ECDC public health events page."
+            elif "Not active" in badges:
+                status, reason = AlertStatus.CLOSED, "Marked 'Not active' on the ECDC public health events page."
+            category = next((b for b in badges if b in ("Outbreaks", "Periodic monitoring")), None)
             out.append(
                 RawItem(
                     source=self.name,
-                    source_item_id=url,
+                    source_item_id=urljoin(BASE, event_path),
                     title=link.get_text(" ", strip=True),
                     url=url,
-                    published_at=published,
+                    # The list only shows the date of the latest update.
+                    published_at=updated,
+                    source_updated_at=updated,
                     text=desc.get_text(" ", strip=True) if desc else "",
+                    alert_level=category,
+                    status=status,
+                    status_reason=reason,
                     extra={"kind": "event", "badges": badges},
                 )
             )
