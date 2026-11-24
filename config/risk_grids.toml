@@ -1,0 +1,88 @@
+# Gridded risk maps that make the risk local, town by town, worldwide.
+#
+# The workflow .github/workflows/local-risk.yml downloads each layer, reads its
+# value at every town in data/places.csv.gz (scripts/build_local_risk.py) and
+# saves:
+#   data/local_risk.csv.gz      one row per town: the value of each layer there
+#   data/layers/<layer>.png     a picture of the layer for the world map
+#   data/layers/layers.json     what was downloaded, from where, and when
+#
+# The app never downloads anything: it only reads those files.
+#
+# Order of precedence in the risk engine, for a town in an endemic country:
+#   1. a hand-checked entry in config/local_areas.toml
+#   2. these grids (when the town has a value)
+#   3. the altitude rule (config/risk_rules.toml [altitude])
+#   4. the country-level list (config/endemic_areas.toml)
+#
+# Thresholds are provisional and need clinical review before real use.
+
+# ---- layers: what to download ---------------------------------------------------------
+
+[layers.pf]
+title = "P. falciparum parasite rate, age 2-10"
+source = "Malaria Atlas Project"
+url = "https://malariaatlas.org"
+licence = "CC BY 4.0"
+fetch = "map_wcs"                       # Malaria Atlas Project GeoServer (WCS)
+match = "Global_Pf_Parasite_Rate"       # newest coverage whose name ends with this
+unit = "fraction"                       # 0.12 means 12 % of children carry the parasite
+colour = "#b91c1c"
+
+[layers.pv]
+title = "P. vivax parasite rate, age 1-99"
+source = "Malaria Atlas Project"
+url = "https://malariaatlas.org"
+licence = "CC BY 4.0"
+fetch = "map_wcs"
+match = "Global_Pv_Parasite_Rate"
+unit = "fraction"
+colour = "#7c3aed"
+
+[layers.aegypti]
+title = "Aedes aegypti, probability of occurrence"
+source = "Kraemer et al. 2015, eLife"
+url = "https://doi.org/10.5061/dryad.47v3c"
+licence = "CC0"
+fetch = "dryad"
+doi = "10.5061/dryad.47v3c"
+match = "aegypti"
+unit = "probability"
+colour = "#0f766e"
+
+[layers.albopictus]
+title = "Aedes albopictus, probability of occurrence"
+source = "Kraemer et al. 2015, eLife"
+url = "https://doi.org/10.5061/dryad.47v3c"
+licence = "CC0"
+fetch = "dryad"
+doi = "10.5061/dryad.47v3c"
+match = "albopictus"
+unit = "probability"
+colour = "#0369a1"
+
+# ---- diseases: how a layer value is read ----------------------------------------------
+# layers        the layers that count (the highest value is used)
+# no_risk_below below this value the town counts as "no local transmission"
+# A town with no value (outside the map, or the download failed) falls back to
+# the altitude rule and the country list, so a missing grid never hides a risk.
+
+[diseases.malaria_pf]
+layers = ["pf"]
+no_risk_below = 0.001      # under 0.1 %: no measurable transmission
+
+[diseases.malaria_pv]
+layers = ["pv"]
+no_risk_below = 0.001
+
+[diseases.dengue]
+layers = ["aegypti", "albopictus"]
+no_risk_below = 0.05       # neither mosquito is likely to be present
+
+[diseases.chikungunya]
+layers = ["aegypti", "albopictus"]
+no_risk_below = 0.05
+
+[diseases.zika]
+layers = ["aegypti", "albopictus"]
+no_risk_below = 0.05
