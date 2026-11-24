@@ -11,12 +11,30 @@ Decision support for clinicians seeing an unwell returning traveller. Two parts:
 
 ### Run it locally
 
+Use a **virtual environment** (a private folder of packages for this project). Installing into the system Python mixes these packages with old versions from other projects; for example an old NumPy 1.x makes Streamlit's tables fail with `pyarrow requires NumPy 2.0 or newer`.
+
+macOS / Linux:
+
 ```bash
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
 pip install -e ".[dev,app]"
-streamlit run streamlit_app.py                         # opens http://localhost:8501
-pytest -q                                              # all tests, offline
+streamlit run streamlit_app.py      # opens http://localhost:8501
+pytest -q                           # all tests, offline
 ```
+
+Windows (PowerShell), from the repository folder:
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+python -m pip install --upgrade pip
+pip install -e ".[dev,app]"
+streamlit run streamlit_app.py
+```
+
+With conda instead: `conda create -n travel-triage python=3.12`, `conda activate travel-triage`, then the same `pip install` and `streamlit run` lines. Next time, only the activate line and `streamlit run` are needed.
 
 In the sidebar, choose a **demo patient** and press *Load demo*, or fill in the form. The app recalculates on every change.
 
