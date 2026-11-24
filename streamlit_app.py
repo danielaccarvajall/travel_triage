@@ -448,7 +448,7 @@ def render_world() -> None:
         "</div>", unsafe_allow_html=True)
     from streamlit_folium import st_folium
 
-    tiles = st.toggle(t("map.tiles"), value=True, help=t("map.tiles_help"), key="world_tiles")
+    tiles = st.toggle(t("map.tiles"), value=False, help=t("map.tiles_help"), key="world_tiles")
     st_folium(build_world_map(shown, ref, t, country_name=gaz.country_name, tiles=tiles, today=today),
               height=620, use_container_width=True, returned_objects=[], key="world_map")
     st.caption(t("map.legend"))
@@ -708,7 +708,7 @@ if patient is not None:
 
     c1, c2 = st.columns(2)
     show_all = c1.toggle(t("map.show_all"), value=False)
-    tiles = c2.toggle(t("map.tiles"), value=True, help=t("map.tiles_help"))
+    tiles = c2.toggle(t("map.tiles"), value=False, help=t("map.tiles_help"))
     fmap = build_map(patient, assessment, alerts, ref, t, country_name=gaz.country_name,
                      show_all=show_all, tiles=tiles)
     st_folium(fmap, height=580, use_container_width=True, returned_objects=[], key="map")
