@@ -29,6 +29,8 @@ class TestResolverWithoutNer:
         locs = resolver_no_ner.resolve("MERS – Qatar", "Two cases.", ["Qatar"])
         assert places(locs) == {("QA", None, None, GeoPrecision.COUNTRY)}
         assert locs[0].method == "source_field"
+        assert locs[0].location_basis == "stated_by_source"
+        assert locs[0].coords_approximate  # a country centroid is not the outbreak's location
         assert locs[0].lat is not None
 
     def test_region_found_by_dictionary_scan(self, resolver_no_ner):
@@ -37,6 +39,7 @@ class TestResolverWithoutNer:
         assert {(l.admin1, l.precision) for l in locs} == {
             ("Haut-Uele", GeoPrecision.ADMIN1), ("Tshopo", GeoPrecision.ADMIN1)
         }
+        assert all(l.location_basis == "found_in_text" and l.coords_approximate for l in locs)
 
     def test_source_countries_exclude_context_countries(self, resolver_no_ner):
         locs = resolver_no_ner.resolve("Cholera – Nigeria", "Similar to the outbreak in Kenya.", ["Nigeria"])
@@ -71,6 +74,7 @@ class TestResolverWithNer:
         cities = [l for l in locs if l.precision is GeoPrecision.CITY]
         regions = [l for l in locs if l.precision is GeoPrecision.ADMIN1]
         assert any(c.city == "Yakima" for c in cities)
+        assert all(not c.coords_approximate and c.location_basis == "found_in_text" for c in cities)
         assert not any(r.admin1 == "Washington" for r in regions)
 
     def test_ner_finds_country_when_source_gives_none(self, resolver):

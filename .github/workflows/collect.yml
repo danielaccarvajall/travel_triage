@@ -4,6 +4,10 @@
 # history of every update (you can see what changed and when), and the
 # dashboard can read the file straight from the repository. For a hackathon
 # prototype this is the simplest reliable option ("git scraping").
+#
+# Timing: GitHub runs scheduled jobs on a best-effort basis. They can start
+# late or be skipped when GitHub is busy, so "every 6 hours" is approximate.
+# The app shows each source's real last update time instead.
 name: Collect outbreak alerts
 
 on:
@@ -52,6 +56,12 @@ jobs:
 
       - name: Commit updated data
         run: |
+          # Privacy guard: this job may only ever change the two public data
+          # files. Anything else (e.g. a stray local clinical file) stops the job.
+          unexpected=$(git status --porcelain --untracked-files=all | grep -vE ' data/alerts\.(db|geojson)$' || true)
+          if [ -n "$unexpected" ]; then
+            echo "Refusing to commit: unexpected changes:"; echo "$unexpected"; exit 1
+          fi
           git config user.name "travel-triage-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/alerts.db data/alerts.geojson

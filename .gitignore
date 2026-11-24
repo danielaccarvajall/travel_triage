@@ -4,3 +4,9 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 data/geonames/
+
+# Never commit clinical / patient data (the collector only handles public data)
+data/clinical/
+data/patients/
+*.patient.*
+.streamlit/secrets.toml

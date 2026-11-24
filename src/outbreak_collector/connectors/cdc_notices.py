@@ -5,7 +5,8 @@
 * CDC's robots.txt asks every crawler for ``Crawl-delay: 20``; the shared HTTP
   client honours it automatically.
 * Each notice has a level (1 = usual precautions ... 4 = avoid all travel),
-  which we keep as ``severity`` because it maps directly to the risk rule.
+  which we keep as ``alert_level``. It is a travel *advisory* level, not a
+  probability of infection, so the app must not read it as patient risk.
 * Multi-country notices ("Global Dengue") hide their country list in a hidden
   search panel; we read it so each country gets its own location.
 """
@@ -18,7 +19,7 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
-from ..models import RawItem, SourceType
+from ..models import AlertKind, AlertStatus, RawItem, SourceAuthority, SourceType
 from .base import Connector
 
 LIST_URL = "https://wwwnc.cdc.gov/travel/notices/"
@@ -54,6 +55,17 @@ class CdcNoticesConnector(Connector):
     name = "cdc_notices"
     label = "CDC Travel Health Notices"
     source_type = SourceType.OFFICIAL
+    source_authority = SourceAuthority.OFFICIAL_AGENCY
+    alert_kind = AlertKind.TRAVEL_NOTICE
+    alert_level_scale = (
+        "CDC travel health notice level 1-4 (1 usual precautions, 2 enhanced precautions, "
+        "3 reconsider nonessential travel, 4 avoid all travel). A travel advisory level, "
+        "not the probability that a traveller is infected."
+    )
+    # The page lists every current notice, so absence is informative, but CDC
+    # does not say why a notice was removed: we mark it "unknown", never delete it.
+    listing_is_complete = True
+    delisted_reason = "No longer listed on the CDC Travel Health Notices page; CDC does not state an end date."
     licence = "US Government work, generally public domain. Cite CDC; do not use the logo."
     # Detail pages name provinces and cities ("Panama City", "Merca Panamá").
     # robots.txt asks for 20 s between requests, so this is slow only on the first run.
@@ -88,17 +100,24 @@ class CdcNoticesConnector(Connector):
                         hints = [m.group(1)]
 
                 badge = li.select_one("span.badge")
+                badge_text = badge.get_text(strip=True) if badge else None
+                listed_date = _parse_date(date_el.get_text()) if date_el else None
                 items.append(
                     RawItem(
                         source=self.name,
                         source_item_id=href,
                         title=title,
                         url=href,
-                        published_at=_parse_date(date_el.get_text()) if date_el else None,
+                        # CDC shows one date per notice. With an "Updated" badge it is
+                        # the date of the update, so we store it as such.
+                        published_at=listed_date,
+                        source_updated_at=listed_date if badge_text == "Updated" else None,
                         text=summary,
                         country_hints=hints,
-                        severity=f"Level {level}",
-                        extra={"badge": badge.get_text(strip=True) if badge else None},
+                        alert_level=f"Level {level}",
+                        status=AlertStatus.ACTIVE,
+                        status_reason="Listed as a current notice on the CDC Travel Health Notices page.",
+                        extra={"badge": badge_text},
                     )
                 )
         return items

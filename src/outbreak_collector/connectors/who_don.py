@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from datetime import datetime
 
-from ..models import RawItem, SourceType
+from ..models import AlertKind, RawItem, SourceAuthority, SourceType
 from .base import Connector, html_to_text
 
 API_URL = "https://www.who.int/api/news/diseaseoutbreaknews"
@@ -54,6 +54,10 @@ class WhoDonConnector(Connector):
     name = "who_don"
     label = "WHO Disease Outbreak News"
     source_type = SourceType.OFFICIAL
+    source_authority = SourceAuthority.OFFICIAL_AGENCY
+    alert_kind = AlertKind.OUTBREAK_REPORT
+    # A DON is a dated report of an event; WHO gives no "active/closed" status,
+    # so status stays "unknown" (or "historical" once old, see pipeline).
     licence = "© WHO. Cite the source; no automated-use restriction found (checked 2026-11-24)."
 
     def __init__(self, max_items: int = 50):
@@ -63,7 +67,7 @@ class WhoDonConnector(Connector):
         params = {
             "$orderby": "PublicationDateAndTime desc",
             "$top": str(self.max_items),
-            "$select": "DonId,UrlName,Title,PublicationDateAndTime,Summary,Overview,Epidemiology",
+            "$select": "DonId,UrlName,Title,PublicationDateAndTime,LastModified,Summary,Overview,Epidemiology",
         }
         return http.get_json(API_URL, params=params)
 
@@ -81,6 +85,7 @@ class WhoDonConnector(Connector):
                     title=title,
                     url=ITEM_URL.format(url_name=url_name),
                     published_at=_parse_date(rec.get("PublicationDateAndTime")),
+                    source_updated_at=_parse_date(rec.get("LastModified")),
                     text=f"{summary} {epi}".strip(),
                     country_hints=countries_from_title(title),
                 )
