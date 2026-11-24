@@ -51,7 +51,7 @@ from enum import Enum
 
 from .alerts import AlertPlace, OutbreakAlert
 from .patient import Patient, Stop
-from .reference import Disease, Reference, months_between
+from .reference import Disease, LocalArea, Reference, months_between
 
 
 class Level(str, Enum):
@@ -156,6 +156,10 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     dp, dl = p2 - p1, math.radians(lon2 - lon1)
     a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
     return 2 * r * math.asin(math.sqrt(a))
+
+
+def _no_risk_code(params: dict) -> str:
+    return "altitude_no_risk" if "elevation" in params else "local_no_risk"
 
 
 def check_timing(stop: Stop, onset: date | None, disease: Disease, margin_days: int) -> tuple[Timing, Reason]:
@@ -301,6 +305,12 @@ def assess(
                 else None
             )
             local_params = {"stop": label, "reason": local.reason, "source": local.source} if local else {}
+            # Altitude rule for every town in the world (GeoNames elevation), unless a
+            # hand-checked entry above says otherwise.
+            limit = ref.altitude_limit(did)
+            if endemic and not local and limit and stop.elevation_m is not None and stop.elevation_m >= limit:
+                local = LocalArea(stop.country_code, label, (), frozenset({did}), "none", "", "")
+                local_params = {"stop": label, "elevation": f"{stop.elevation_m:,}", "limit": f"{limit:,}"}
             if local and local.effect == "none":
                 endemic = partial = False
             elif local:
@@ -350,7 +360,7 @@ def assess(
                         False,
                         timing,
                         Level.NOT_FLAGGED,
-                        [Reason("local_no_risk", "against", local_params)],
+                        [Reason(_no_risk_code(local_params), "against", local_params)],
                         evidence,
                     )
                 )
@@ -359,7 +369,7 @@ def assess(
                 continue  # no reason to think this disease was caught here
 
             if local and local.effect == "none":
-                reasons.append(Reason("local_no_risk", "info", local_params))
+                reasons.append(Reason(_no_risk_code(local_params), "info", local_params))
             if endemic and local:
                 reasons.append(Reason("local_risk", "for", local_params))
             elif endemic:

@@ -342,5 +342,6 @@
   "stale.body_days": "Al menos una fuente de brotes lleva más de un día sin actualizarse correctamente (la actualización más antigua: hace {days} días). Pueden faltar brotes recientes, así que consulte directamente las fuentes oficiales antes de fiarse de los vínculos con brotes.",
   "stale.body_never": "No consta ninguna actualización correcta de las fuentes de brotes. Pueden faltar vínculos con brotes, así que consulte directamente las fuentes oficiales; las zonas endémicas se siguen usando.",
   "reason.local_no_risk": "{stop}: {reason}. Fuente: {source}.",
-  "reason.local_risk": "{stop}: {reason}. Fuente: {source}."
+  "reason.local_risk": "{stop}: {reason}. Fuente: {source}.",
+  "reason.altitude_no_risk": "{stop} está a unos {elevation} m (altitud del municipio, GeoNames): por encima de {limit} m, donde los mosquitos que la transmiten rara vez sobreviven. No se cuenta como zona endémica; un informe de brote allí sí contaría."
 }

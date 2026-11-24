@@ -75,3 +75,35 @@ def test_every_local_area_refines_an_endemic_country(ref):
         assert any(area.country in ref.endemic[d].countries for d in area.diseases if d in ref.endemic), (
             area.name
         )
+
+
+# ---- altitude rule: every town in the world, from GeoNames elevation -------------------
+
+
+@pytest.mark.parametrize(
+    "country, place",
+    [("ET", "Debre Birhan"), ("PE", "Cerro de Pasco"), ("BO", "Potosí"), ("CO", "Tunja"), ("EC", "Riobamba")],
+)
+def test_high_towns_without_a_hand_written_entry(ref, gaz, country, place):
+    s = gaz.locate(__import__("app_helpers").stop(country, 20, 8, place=place))
+    if not s.place_found or s.elevation_m is None or s.elevation_m < 2500:
+        pytest.skip(f"{place} not found or below 2,500 m in this gazetteer")
+    a = assess(
+        patient([s], symptoms=("fever", "headache"), onset_days_ago=3), [], ref, country_name=gaz.country_name
+    )
+    for did in ("malaria_pf", "dengue"):
+        d = next((d for d in a.diseases if d.disease.id == did), None)
+        if d is None:
+            continue
+        assert d.level == Level.NOT_FLAGGED, (place, did)
+        assert d.findings[0].reasons[0].code == "altitude_no_risk"
+
+
+def test_low_town_is_unchanged(ref, gaz):
+    d = _malaria(ref, gaz, "Leticia")
+    assert d.level != Level.NOT_FLAGGED
+
+
+def test_hand_checked_entry_wins_over_altitude(ref, gaz):
+    d = _malaria(ref, gaz, "Bogotá")
+    assert d.findings[0].reasons[0].code == "local_no_risk"

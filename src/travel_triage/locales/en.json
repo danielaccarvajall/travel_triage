@@ -284,5 +284,6 @@
   "stale.body_days": "At least one outbreak source has not updated successfully for more than a day (oldest update: {days} days ago). Recent outbreaks may be missing, so check the official sources directly before relying on the outbreak links.",
   "stale.body_never": "No successful update of the outbreak sources has been recorded. Outbreak links may be missing, so check the official sources directly; endemic areas are still used.",
   "reason.local_no_risk": "{stop}: {reason}. Source: {source}.",
-  "reason.local_risk": "{stop}: {reason}. Source: {source}."
+  "reason.local_risk": "{stop}: {reason}. Source: {source}.",
+  "reason.altitude_no_risk": "{stop} is at about {elevation} m (town elevation, GeoNames): above {limit} m, where the mosquitoes that carry it rarely survive. Not counted as an endemic area; an outbreak report there would still count."
 }

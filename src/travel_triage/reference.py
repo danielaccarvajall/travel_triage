@@ -111,6 +111,10 @@ class Reference:
     settings: dict
     local_areas: tuple[LocalArea, ...] = ()
 
+    def altitude_limit(self, disease_id: str) -> int | None:
+        """Elevation (m) above which an endemic country does not count for this disease."""
+        return self.settings.get("altitude", {}).get(disease_id)
+
     def local_area(self, disease_id: str, country: str, lat, lon, place_found: bool) -> LocalArea | None:
         """The local area a stop falls in for this disease, if any. Only stops placed at
         a city or region count: a whole-country stop never matches."""
@@ -236,7 +240,7 @@ def load_reference(config_dir: Path = CONFIG_DIR) -> Reference:
         options("symptoms"),
         options("exposures"),
         options("vaccines"),
-        {k: rules[k] for k in ("timing", "alerts", "classification")},
+        {k: rules[k] for k in ("timing", "alerts", "classification", "altitude") if k in rules},
         _load_local_areas(config_dir / "local_areas.toml", diseases),
     )
     for section in ("exposures", "vaccines"):

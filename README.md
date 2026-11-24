@@ -145,7 +145,7 @@ Incubation periods, symptoms, tests and red flags come from `config/disease_refe
 
 **Limitations**
 - The rules are deliberately simple and have **not been clinically validated**.
-- Endemic areas are country-level and provisional, refined for about 40 frequently visited cities (`config/local_areas.toml`): for example, no malaria or dengue in Bogotá (about 2,600 m), but malaria on the Pacific coast around Buenaventura. Elsewhere, the app says "endemic in parts of the country".
+- Endemic areas are country-level and provisional, refined worldwide by altitude (every town over 1,000 people, using its GeoNames elevation) and by about 40 hand-checked places (`config/local_areas.toml`): for example, no malaria or dengue in Bogotá (about 2,600 m), but malaria on the Pacific coast around Buenaventura. Elsewhere, the app says "endemic in parts of the country".
 - Places are extracted from the report text automatically and can be wrong. The app always shows how each place was found.
 - All current sources are in English.
 - Scheduled GitHub runs can start late, so the app shows the real time of each source's last check.

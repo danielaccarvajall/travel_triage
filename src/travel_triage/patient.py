@@ -30,6 +30,7 @@ class Stop:
     lat: float | None = None
     lon: float | None = None
     place_found: bool = False
+    elevation_m: int | None = None  # of the town found (GeoNames), for the altitude rule
 
     @property
     def is_airside_transit(self) -> bool:
