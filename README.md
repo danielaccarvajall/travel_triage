@@ -120,7 +120,7 @@ Streamlit Cloud installs `requirements.txt` (the app's packages only) and reads 
 
 - **No patient database.** What the clinician types lives only in the browser session's memory and disappears when the tab is closed. It is never written to disk, the repository or GitHub Actions logs.
 - **No external calls with patient data, and no language model.** Places are looked up in a local GeoNames file, not a web geocoder.
-  - The optional map background loads CARTO Voyager tiles (OpenStreetMap data, labelled in Latin script), which reveal only the map area being viewed. You can switch it off to use a fully offline map.
+  - By default the maps are drawn offline from local country borders, with no outside request. An optional background (Esri World Light Gray Canvas, labelled in English) can be switched on; it reveals only the map area being viewed.
 - **Logging is minimal.** Streamlit usage statistics are switched off and its logger records only warnings.
 - **The collector handles only public information.** Its scheduled job commits nothing but the alert database files.
 - For real clinical use, run the app inside the hospital network rather than on a public cloud.
@@ -135,7 +135,7 @@ Streamlit Cloud installs `requirements.txt` (the app's packages only) and reads 
 | UK FCDO foreign travel advice (GOV.UK) | context only, never counted as an outbreak | Open Government Licence v3 |
 | GeoNames | place names and coordinates | CC BY 4.0 |
 | Natural Earth | country borders, header map | public domain |
-| CARTO Voyager basemap (OpenStreetMap data) | map background | free with attribution (© OpenStreetMap contributors, © CARTO; data ODbL) |
+| Esri World Light Gray Canvas | optional map background | Esri terms of use, with attribution (© Esri, HERE, Garmin, © OpenStreetMap contributors, GIS User Community) |
 | Public Sans typeface | interface font | SIL Open Font Licence 1.1 |
 | Tabler Icons | interface icons | MIT |
 
