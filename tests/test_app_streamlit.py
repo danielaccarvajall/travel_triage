@@ -93,6 +93,40 @@ def test_worldwide_map_view():
     assert any("tt-tiles four" in m.value for m in at.markdown)
 
 
+def test_assess_does_not_rebuild_the_travel_table():
+    """Regression: pressing "Assess risk" used to rebuild the travel table from what the
+    server had received, so a cell edit the browser had not sent yet (a "No" for a
+    transit, a date) disappeared and the required-field check kept failing."""
+    at = _app()
+    _load_demo(at, "nigeria_egypt")
+    version = at.session_state.route_version
+    at.button(key="assess").click().run()
+    assert not at.exception
+    assert at.session_state.route_version == version  # same table widget, edits kept
+    at.button(key="assess").click().run()
+    assert at.session_state.route_version == version
+
+
+def test_travel_table_survives_a_switch_of_view():
+    at = _app()
+    _load_demo(at, "nigeria_egypt")
+    at.sidebar.radio(key="view").set_value("world").run()
+    at.sidebar.radio(key="view").set_value("assess").run()
+    assert not at.exception
+    places = list(at.session_state.route_df["place"])
+    assert "Cairo" in places
+
+
+def test_worldwide_table_is_compact():
+    at = _app()
+    at.sidebar.radio(key="view").set_value("world").run()
+    tables = [d.value for d in at.dataframe]
+    if not tables:
+        pytest.skip("no reports in the database for the default filters")
+    df = tables[-1]
+    assert all(len(str(p)) < 60 for p in df.iloc[:, 2])  # one place, then "+N"
+
+
 # ---- stale-data banner -------------------------------------------------------------------
 
 
