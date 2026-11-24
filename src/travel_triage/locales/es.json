@@ -335,5 +335,6 @@
   "note.copy_hint": "La nota se genera en su sesión del navegador y no se guarda.",
   "note.pdf": "Descargar PDF",
   "note.txt": "Descargar texto",
-  "note.pdf_missing": "Para exportar PDF hace falta el paquete fpdf2 (pip install fpdf2)."
+  "note.pdf_missing": "Para exportar PDF hace falta el paquete fpdf2 (pip install fpdf2).",
+  "world.open": "abrir ↗"
 }

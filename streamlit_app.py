@@ -219,6 +219,14 @@ def apply_tour_step(n: int) -> None:
     st.session_state.update(tour_step=n, scroll_to=step.anchor, view="assess", demo_choice=None)
 
 
+def keep_route_table() -> None:
+    """Called when the view changes: the table is not drawn on the worldwide map, so
+    keep its last known content as the starting point for when the form comes back."""
+    if "route_last" in st.session_state:
+        st.session_state.route_df = st.session_state.route_last
+        st.session_state.route_version += 1
+
+
 def end_tour() -> None:
     st.session_state.tour_step = None
 
@@ -469,6 +477,7 @@ with st.sidebar:
         t("view.title"),
         ["assess", "world"],
         key="view",
+        on_change=keep_route_table,
         label_visibility="collapsed",
         format_func=lambda v: t(f"view.{v}"),
     )
@@ -541,6 +550,9 @@ st.markdown(
 
 
 # ---- worldwide outbreak map (no patient) ----------------------------------------------------------
+SHORT_SOURCE = {"who_don": "WHO", "cdc_notices": "CDC", "ecdc": "ECDC", "fcdo": "UK FCDO"}
+
+
 def render_world() -> None:
     section("world", t("world.header"), "purple", "", t("world.hint"), anchor="tt-world")
     today = date.today()
@@ -609,26 +621,42 @@ def render_world() -> None:
     st.caption(t("map.legend"))
     rows = []
     for a in sorted(shown, key=lambda a: a.published or date.min, reverse=True):
+        # One place in full, then "+N": long lists of places made the column unreadable.
+        first = a.places[0] if a.places else None
+        place = "—"
+        if first:
+            name = first.label.split(",")[0].strip()
+            country = gaz.country_name(first.country_code) if first.country_code else ""
+            place = name if not country or name == country else f"{name} ({country})"
+        if len(a.places) > 1:
+            place += f" +{len(a.places) - 1}"
         rows.append(
             {
-                t("world.col_disease"): a.disease_name,
-                t("evidence.place"): "; ".join(p.label for p in a.places[:3])
-                + (" …" if len(a.places) > 3 else ""),
-                t("evidence.basis"): t(f"basis.{a.places[0].basis}") if a.places else "—",
-                t("evidence.source"): a.source_label,
-                t("evidence.authority"): t(f"authority.{a.source_authority}"),
-                t("evidence.level"): a.severity or "—",
-                t("evidence.status"): t(f"status.{a.status}"),
                 t("evidence.published"): a.published,
+                t("world.col_disease"): a.disease_name,
+                t("evidence.place"): place,
                 t("evidence.link"): a.url,
+                t("evidence.status"): t(f"status.{a.status}"),
+                t("evidence.source"): SHORT_SOURCE.get(a.source, a.source_label),
+                t("evidence.level"): a.severity or "—",
             }
         )
     if rows:
         st.dataframe(
             pd.DataFrame(rows),
             hide_index=True,
-            height=420,
-            column_config={t("evidence.link"): st.column_config.LinkColumn(display_text="open ↗")},
+            width="stretch",
+            # Exactly as tall as the rows (no empty row at the bottom), scrolling after 12 rows.
+            height=min(len(rows), 12) * 35 + 38,
+            column_config={
+                t("evidence.published"): st.column_config.DateColumn(format="YYYY-MM-DD", width=95),
+                t("world.col_disease"): st.column_config.TextColumn(width=280),
+                t("evidence.place"): st.column_config.TextColumn(width=270),
+                t("evidence.link"): st.column_config.LinkColumn(display_text=t("world.open"), width=70),
+                t("evidence.status"): st.column_config.TextColumn(width=90),
+                t("evidence.source"): st.column_config.TextColumn(width=75),
+                t("evidence.level"): st.column_config.TextColumn(width=140),
+            },
         )
     else:
         st.info(t("world.none"), icon=":material/info:")
@@ -825,6 +853,12 @@ with left:
         )
 
 # ---- on submit: check required fields, then keep the patient in session memory only ---------------------
+# The table as the server last received it. It becomes the table's starting
+# point only when the clinician leaves this view (see keep_route_table). Rebuilding
+# the table on every "Assess risk" would throw away a cell edit that the browser
+# had not sent yet, such as a "No" chosen just before pressing the button.
+st.session_state.route_last = edited.reset_index(drop=True)
+
 if pressed:
     route = route_from_table(edited)
     no_country = sum(
@@ -861,9 +895,6 @@ if pressed:
     )
     st.session_state.problems = problems
     st.session_state.submitted = None if problems else patient
-    # Keep the submitted table as the form's starting point, so it survives a switch of view.
-    st.session_state.route_df = edited.reset_index(drop=True)
-    st.session_state.route_version += 1
 
 patient: Patient | None = st.session_state.submitted
 problems = st.session_state.problems

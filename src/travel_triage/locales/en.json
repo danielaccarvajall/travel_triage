@@ -277,5 +277,6 @@
   "note.copy_hint": "The note is built in your browser session and is not saved.",
   "note.pdf": "Download PDF",
   "note.txt": "Download text",
-  "note.pdf_missing": "PDF export needs the fpdf2 package (pip install fpdf2)."
+  "note.pdf_missing": "PDF export needs the fpdf2 package (pip install fpdf2).",
+  "world.open": "open ↗"
 }
