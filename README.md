@@ -6,7 +6,7 @@ Travel Triage helps a doctor seeing an unwell returning traveller to ask the rig
 
 > **Decision support only.** The app prompts clinicians; it does not diagnose or decide. Only synthetic patients are used in this repository.
 
-![The intake form and the "How to use this page" guide](docs/images/form.jpg)
+![The Overview page: header, data freshness in the sidebar and the latest figures](docs/images/overview.jpg)
 
 ## The problem
 
@@ -25,6 +25,7 @@ Travel Triage helps a doctor seeing an unwell returning traveller to ask the rig
   - exposures, vaccines and transits.
 
   Each card also shows red flags ("isolate first", "same-day malaria test") and suggested tests. Diseases set aside are listed with the reason, so the clinician can disagree.
+- **Seasons and altitude.** Where the endemic reference lists transmission months for a country, a stay in season counts for the disease and a stay out of season counts against it. Towns high enough to have no malaria or dengue transmission are recognised from their altitude (see *Limitations*).
 - **Follow-up questions.** The app suggests what to ask next, for example "did they leave the airport in Cairo?" or "any travel in the past 3 years?".
 - **A map** of the route and the outbreak reports around it. City, region and country precision are drawn differently, so a rough location never looks exact.
 - **Transparent sources.** Each report shows:
@@ -40,9 +41,27 @@ Travel Triage helps a doctor seeing an unwell returning traveller to ask the rig
 - **English and Spanish** interface.
 - **Free to run.** The whole system uses free data sources, open-source software and free hosting.
 
-![Required fields listed before the assessment runs](docs/images/required-fields.jpg)
+![The travel step of the guided demo, with the Cairo transit and the step bar](docs/images/form.jpg)
 
-![Results: one card per disease with reasons, red flags and suggested tests](docs/images/results.jpg)
+![Results: one card per disease with its evidence blocks, next to the "Must not miss" flags and the questions to ask](docs/images/results.jpg)
+
+![Worldwide outbreak map with the P. falciparum risk layer](docs/images/world.jpg)
+
+## The app at a glance
+
+A bar at the top of every page switches between three pages and the interface language (English or Spanish). The sidebar holds the guided demo, the synthetic demo patients, advanced settings and the **data freshness** of each source.
+
+| Page | What it shows |
+|---|---|
+| **Overview** (home) | The figures that matter at a glance: reports published in the last 30 days, diseases and countries with reports in the last 90 days (each with a 12-week trend) and how many sources are up to date. Below them are a live map of active reports, reports by disease and by publisher, the latest reports, and a shortcut to start an assessment. |
+| **Patient assessment** | The consultation form in four numbered steps: patient, travel (every stopover), prevention and exposures, and risk assessment. A step bar at the top shows which steps are complete and how many answers each one still needs, and jumps to any step. After **Assess risk**, the results sit on the left. The case summary, with the route as a timeline, the "Must not miss" flags and the questions still to ask, stays visible on the right. |
+| **Worldwide outbreak map** | Every report in the database, without a patient. It can be filtered by disease, publisher, status and period, and can show the malaria risk maps at about 5 km detail. |
+
+![Overview: live map of active reports, by disease and by publisher](docs/images/overview-map.jpg)
+
+**Source freshness.** Each source in the sidebar shows when it was last checked and a coloured state: green *Up to date* (checked in the last 12 hours), amber *Late* (12–24 hours: at least one scheduled run was missed), red *Out of date* (over 24 hours), *Last run failed*, or *Never updated*. If any source is out of date, the page also shows a warning banner.
+
+**Design.** The interface uses a navy, teal and warm-sand palette with a marigold accent. Result colours are kept apart from the brand colours and mean the same thing everywhere: coral red for *Potential exposure identified*, amber for *Possible epidemiological match* and *Insufficient information*, slate for *No matching alert*. Body text is DM Sans, headings are Plus Jakarta Sans, and large titles and numbers are Barlow Condensed. All fonts are self-hosted, so no font service sees who uses the app. Text meets WCAG AA contrast (secondary text 7:1 on white, text on navy at least 8:1), and no text that carries information is smaller than about 14.5 px. Animations switch off when the operating system asks for reduced motion.
 
 ## How it works
 
@@ -61,6 +80,8 @@ A scheduled job reads the four official sources roughly every 6 hours. For each 
 
 - Places are found using GeoNames and spaCy. Each location records how it was found, so the app can say "country stated by the source" or "region identified in the text".
 - Reports are never deleted. They are marked active, closed, historical or unknown, and running the job twice never creates duplicates.
+- The job commits only the alert database files. If another run pushed in the meantime, it pulls and retries the push a few times, so a collection is not lost.
+- Each source is fetched separately: one failing website does not stop the others, and the failure is recorded as that source's state.
 
 Full details are in [docs/collector.md](docs/collector.md): sources, the database, geolocation rules, configuration and the schedule.
 
@@ -154,7 +175,8 @@ Incubation periods, symptoms, tests and red flags come from `config/disease_refe
 
   Where none of these applies, the app says "endemic in parts of the country".
 - Places are extracted from the report text automatically and can be wrong. The app always shows how each place was found.
-- All current sources are in English.
+- All current sources are in English, and all are official publishers. News is supported by the data model (it would be labelled *news (unverified)*, lower confidence) but no news crawler is connected yet.
+- Seasonality is applied only where the reference lists months for a country; elsewhere the season is not used.
 - Scheduled GitHub runs can start late, so the app shows the real time of each source's last check.
 
 **Future work**
