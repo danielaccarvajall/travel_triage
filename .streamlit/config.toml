@@ -14,39 +14,63 @@ enableStaticServing = true
 level = "warning"
 
 [theme]
+# Design system (see the top of assets/style.css for the full palette):
+# deep navy #102A43 for headings and navigation, ocean teal #087F8C for
+# interactive elements, amber #F2B84B for attention, blue-tinted page #F3F6FA.
 base = "light"
-primaryColor = "#1d5fa8"
-backgroundColor = "#eef2f7"
-secondaryBackgroundColor = "#eceff3"
-textColor = "#1d2733"
+primaryColor = "#087F8C"
+backgroundColor = "#F3F6FA"
+secondaryBackgroundColor = "#F6F9FC"
+textColor = "#172B4D"
+linkColor = "#087F8C"
+borderColor = "#DFE7EF"
+dataframeBorderColor = "#DFE7EF"
+dataframeHeaderBackgroundColor = "#F3F6FA"
 baseFontSize = 17
 baseRadius = "10px"
+buttonRadius = "10px"
 showWidgetBorder = true
-# Public Sans: a free (SIL Open Font Licence), highly legible typeface made for
-# public-sector websites. Bundled in static/fonts so no font CDN is needed.
-font = "Public Sans"
-headingFont = "Public Sans"
+# Inter: a free (SIL Open Font Licence) typeface designed for screens and
+# user interfaces. Bundled in static/fonts so no font CDN is needed.
+font = "Inter"
+headingFont = "Inter"
+headingFontWeights = [800, 700, 700, 700, 700, 700]
+
+# The sidebar is the app's navigation panel: deep navy, light text.
+[theme.sidebar]
+backgroundColor = "#102A43"
+secondaryBackgroundColor = "#183B5C"
+textColor = "#E6EEF6"
+primaryColor = "#36B8A8"
+borderColor = "#2A4A68"
+linkColor = "#7FD6CB"
 
 [[theme.fontFaces]]
-family = "Public Sans"
-url = "app/static/fonts/public-sans-latin-400-normal.woff2"
+family = "Inter"
+url = "app/static/fonts/inter-latin-400-normal.woff2"
 weight = 400
 style = "normal"
 
 [[theme.fontFaces]]
-family = "Public Sans"
-url = "app/static/fonts/public-sans-latin-600-normal.woff2"
+family = "Inter"
+url = "app/static/fonts/inter-latin-500-normal.woff2"
+weight = 500
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/inter-latin-600-normal.woff2"
 weight = 600
 style = "normal"
 
 [[theme.fontFaces]]
-family = "Public Sans"
-url = "app/static/fonts/public-sans-latin-700-normal.woff2"
+family = "Inter"
+url = "app/static/fonts/inter-latin-700-normal.woff2"
 weight = 700
 style = "normal"
 
 [[theme.fontFaces]]
-family = "Public Sans"
-url = "app/static/fonts/public-sans-latin-800-normal.woff2"
+family = "Inter"
+url = "app/static/fonts/inter-latin-800-normal.woff2"
 weight = 800
 style = "normal"
