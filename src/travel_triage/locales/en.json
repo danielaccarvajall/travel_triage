@@ -360,6 +360,8 @@
   "step.done": "Complete",
   "step.missing": "{n} missing",
   "step.todo": "To fill in",
+  "step.left": "{n} to answer",
+  "step.ready": "Ready to assess",
   "case.title": "Case summary",
   "case.hint": "The details used for this assessment.",
   "case.age": "{n} years",

@@ -35,6 +35,16 @@ def test_nothing_is_assessed_before_submit():
     assert not _cards(at)  # filled in, but not yet assessed
 
 
+def test_step_bar_follows_the_answers():
+    """Before "Assess risk" the step bar shows what is still unanswered, without red errors."""
+    at = _app()
+    bar = next(m.value for m in at.markdown if m.value.startswith("<nav class='tt-stepper"))
+    assert "tt-stepi todo" in bar and "tt-stepi done" not in bar and "tt-stepi error" not in bar
+    _load_demo(at, "ebola_hcw")
+    bar = next(m.value for m in at.markdown if m.value.startswith("<nav class='tt-stepper"))
+    assert bar.count("tt-stepi done") == 3 and "Ready to assess" in bar
+
+
 def test_empty_form_lists_required_fields():
     at = _app()
     at.button(key="assess").click().run()

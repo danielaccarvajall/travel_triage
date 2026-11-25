@@ -1263,7 +1263,8 @@ def req(label: str) -> str:
 
 
 # ---- progress through the form: four steps, each a link to its section ------------------------------
-# A step turns red when "Assess risk" found missing answers in it, and green when it is complete.
+# A step turns green when its required answers are complete, shows how many are left while the form
+# is being filled in, and turns red only when "Assess risk" found answers missing in it.
 STEP_CODES = {
     1: {"age", "sex", "pregnant", "symptoms", "onset"},
     2: {"route_country", "route", "route_dates", "route_order", "left_airport", "transits_asked"},
@@ -1277,18 +1278,28 @@ STEPS = (
 )
 
 
-def stepper_html() -> str:
+def stepper_html(live_missing: list[str]) -> str:
+    """``live_missing``: the required answers the form is missing right now. Before "Assess risk"
+    a step shows how many answers it still needs, in neutral grey; after it, missing answers
+    turn the step red."""
     done_all = st.session_state.submitted is not None
-    missing = [code for code, _ in st.session_state.problems]
+    checked = [code for code, _ in st.session_state.problems]
+    missing = checked or live_missing
     items = []
     for n, title, anchor in STEPS:
-        if done_all:
-            state, note = "done", t("step.done")
-        elif missing and n in STEP_CODES:
+        if n in STEP_CODES:
             k = sum(1 for c in missing if c in STEP_CODES[n])
-            state, note = ("error", t("step.missing", n=k)) if k else ("done", t("step.done"))
+        else:  # the assessment step
+            k = 0 if done_all else None
+        if done_all or k == 0:
+            state, note = "done", t("step.done")
+        elif k is None:
+            ready = not live_missing
+            state, note = ("current" if ready else "todo"), t("step.ready" if ready else "step.todo")
+        elif checked:
+            state, note = "error", t("step.missing", n=k)
         else:
-            state, note = ("current" if n == 1 and not missing else "todo"), t("step.todo")
+            state, note = "todo", t("step.left", n=k)
         mark = "&#10003;" if state == "done" else "!" if state == "error" else str(n)
         items.append(
             f"<a class='tt-stepi {state}' href='#{anchor}'><span class='tt-stepi-n'>{mark}</span>"
@@ -1460,15 +1471,16 @@ with left:
 # had not sent yet, such as a "No" chosen just before pressing the button.
 st.session_state.route_last = edited.reset_index(drop=True)
 
-if pressed:
-    route = route_from_table(edited)
+
+def read_form(table: pd.DataFrame) -> tuple[Patient, list]:
+    """The patient as the form currently holds it, and the required answers still missing."""
+    route = route_from_table(table)
     no_country = sum(
         1
-        for _, r in edited.iterrows()
+        for _, r in table.iterrows()
         if not NAME_TO_CODE.get(r.get("country") or "")
         and any(not pd.isna(r.get(c)) and r.get(c) not in ("", None) for c in ("place", "arrived", "left"))
     )
-    st.session_state.tour_step = None  # a manual "Assess risk" ends the guided demo
     sex = st.session_state.sex
     patient = Patient(
         age=st.session_state.age,
@@ -1494,12 +1506,18 @@ if pressed:
         rows_without_country=no_country,
         stop_name=lambda s: s.place or CODE_TO_NAME.get(s.country_code, s.country_code),
     )
+    return patient, problems
+
+
+if pressed:
+    st.session_state.tour_step = None  # a manual "Assess risk" ends the guided demo
+    patient, problems = read_form(edited)
     st.session_state.problems = problems
     st.session_state.submitted = None if problems else patient
 
 patient: Patient | None = st.session_state.submitted
 problems = st.session_state.problems
-stepper_slot.markdown(stepper_html(), unsafe_allow_html=True)
+stepper_slot.markdown(stepper_html([c for c, _ in read_form(edited)[1]]), unsafe_allow_html=True)
 
 if problems:
     with left:

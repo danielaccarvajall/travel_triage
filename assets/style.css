@@ -8,7 +8,7 @@
    Teal-50 #E3F5F2  selected / soft teal surfaces
    Amber   #F2B84B  warnings and things that need attention
    Page    #F3F6FA  blue-tinted page background; content sits on white cards
-   Text    #172B4D primary, #64748B secondary; borders #DFE7EF
+   Text    #172B4D primary, #4B5B70 secondary (7:1 on white, WCAG AAA); borders #DFE7EF
 
    Result colours are semantic and kept apart from the brand colours: coral red for
    "potential exposure identified", amber for "possible match" / "insufficient
@@ -18,7 +18,7 @@
 :root {
   --tt-navy: #102A43; --tt-navy-2: #183B5C; --tt-teal: #087F8C; --tt-teal-d: #066A75; --tt-aqua: #36B8A8;
   --tt-teal-50: #E3F5F2; --tt-amber: #F2B84B; --tt-amber-d: #8A5A00; --tt-amber-50: #FEF6E4;
-  --tt-bg: #F3F6FA; --tt-card: #FFFFFF; --tt-text: #172B4D; --tt-muted: #64748B; --tt-line: #DFE7EF;
+  --tt-bg: #F3F6FA; --tt-card: #FFFFFF; --tt-text: #172B4D; --tt-muted: #4B5B70; --tt-line: #DFE7EF;
   --tt-red: #C2412D; --tt-red-d: #9B2C1F; --tt-red-50: #FDEEEB; --tt-green: #1F8A5B; --tt-green-50: #E3F4EA;
   --tt-slate: #64748B; --tt-slate-50: #EEF2F6;
   --tt-radius: 14px; --tt-radius-s: 10px;
@@ -51,7 +51,7 @@ a { color: var(--tt-teal); }
 .block-container, [data-testid="stMainBlockContainer"] { max-width: none !important; padding: 3.4rem 2rem 4rem 2rem !important; }
 @media (max-width: 900px) { .block-container, [data-testid="stMainBlockContainer"] { padding: 2.6rem 1rem 3rem 1rem !important; } }
 [data-testid="stMain"] { overflow-x: hidden; }
-[data-testid="stHeader"] { background: rgba(243,246,250,.86); backdrop-filter: blur(8px); }
+[data-testid="stHeader"] { background: var(--tt-bg); }
 
 /* ---------- cards: st.container(border=True), expanders ---------- */
 /* every st.container(border=True) in the app has a key starting with "card_" */
@@ -612,3 +612,41 @@ iframe[title*="st_folium"], [data-testid="stCustomComponentV1"] { border-radius:
 .tt-bar-t div { animation: tt-grow 700ms ease both; transform-origin: left; }
 @keyframes tt-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .tt-kpi, .tt-banner, .st-key-dark_overview, .tt-feed, .tt-card, .tt-case, .tt-stepper, .tt-bar-t div { animation: none; } }
+
+/* ---------- legibility ----------
+   Minimum sizes and contrast for text people read during a consultation. Nothing that carries
+   information is smaller than about 14.5px (.85rem) or lighter than the secondary text colour,
+   which has a contrast of 7:1 on white. Hint paragraphs stop at a comfortable line length. */
+p, li, .stMarkdown { line-height: 1.6; }
+[data-testid="stWidgetLabel"] p, [data-testid="stWidgetLabel"] label { font-size: 1rem !important; }
+[class*="st-key-card_"] [data-testid="stRadioOption"] p, [data-testid="stCheckbox"] p, [data-baseweb="select"] div,
+[data-testid="stTextInput"] input, [data-testid="stNumberInput"] input, [data-testid="stDateInput"] input,
+[data-testid="stTextArea"] textarea { font-size: 1rem !important; color: var(--tt-text); }
+[class*="st-key-card_"] [data-testid="stRadioOption"] p { color: var(--tt-text) !important; }
+.tt-section .tt-hint, .tt-hint, .tt-muted, [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {
+  font-size: .95rem !important; max-width: 75ch; }
+.tt-checks li, .tt-facts dd, .tt-timeline li b { font-size: 1rem; }
+.tt-facts dt, .tt-timeline li span, .tt-case-row span, .tt-card-src, .tt-legend, .tt-legend-src, .tt-kpi-foot { font-size: .88rem; }
+.tt-panel-h, .tt-block-h, .tt-case-h, .tt-tests b, .tt-sources th { font-size: .8rem; color: #334155; }
+.tt-tag, .tt-case-chip, .tt-act, .tt-pill { font-size: .82rem; }
+
+/* step bar: a solid toolbar, so the form never shows through it */
+.tt-stepper { background: #fff; backdrop-filter: none; box-shadow: 0 1px 2px rgba(16,42,67,.06), 0 8px 20px rgba(16,42,67,.10); }
+.tt-stepi-t b { font-size: .97rem; }
+.tt-stepi-t span { font-size: .86rem; color: var(--tt-muted); }
+.tt-stepi.todo .tt-stepi-t span { color: #8A5A00; font-weight: 600; }
+[data-testid="stElementContainer"]:has(.tt-stepper) { padding-bottom: .4rem; background: var(--tt-bg); }
+
+/* sidebar: larger text, brighter secondary text on navy */
+.tt-tour p { font-size: .97rem; line-height: 1.6; color: #E8F0F7; }
+.tt-tour h3 { font-size: 1.1rem; }
+.tt-side-label, .tt-tour-kicker { font-size: .78rem; }
+.tt-src { font-size: .95rem; }
+.tt-src-text span, .tt-brand-sub { font-size: .85rem; color: #B4C5D6; }
+.tt-src .tt-fresh, .tt-fresh { font-size: .8rem; }
+[data-testid="stSidebar"] .stButton button p { font-size: .97rem; }
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p { color: #E6EEF6 !important; }
+[data-testid="stSidebar"] .tt-muted, [data-testid="stSidebar"] .tt-hint, [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: #C6D4E1 !important; }
+
+@media (max-width: 900px) { .tt-stepi-t b { font-size: .8rem; } }

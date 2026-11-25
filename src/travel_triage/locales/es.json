@@ -418,6 +418,8 @@
   "step.done": "Completo",
   "step.missing": "faltan {n}",
   "step.todo": "Por rellenar",
+  "step.left": "pendientes: {n}",
+  "step.ready": "Listo para evaluar",
   "case.title": "Resumen del caso",
   "case.hint": "Los datos usados en esta evaluación.",
   "case.age": "{n} años",
