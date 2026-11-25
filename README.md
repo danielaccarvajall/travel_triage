@@ -6,7 +6,7 @@ A doctor seeing an unwell returning traveller enters the route and symptoms duri
 
 > **Decision support only.** The app prompts clinicians; it does not diagnose or decide. Only synthetic patients are used in this repository.
 
-![Overview page](docs/images/overview.jpg)
+![Overview page](docs/images/overview-page.jpg)
 
 **Contents:** [The problem](#the-problem) · [The app](#the-app) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Privacy](#privacy) · [Data sources and licences](#data-sources-and-licences) · [Limitations](#limitations) · [Reliability and roadmap to production](#reliability-and-roadmap-to-production) · [Repository layout](#repository-layout)
 
@@ -27,7 +27,7 @@ A bar at the top switches between three pages and the interface language (Englis
 - **A live map** of active reports, with counts by disease and by publisher.
 - **The latest reports**, each linking to the original, and a shortcut to start an assessment.
 
-![Overview map, reports by disease and by publisher](docs/images/overview-map.jpg)
+![Overview map, reports by disease and by publisher](docs/images/overview-reports.jpg)
 
 ### Patient assessment
 
