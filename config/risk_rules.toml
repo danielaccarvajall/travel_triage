@@ -47,11 +47,11 @@ yellow_fever = 2300
 [classification]
 # Diseases where missing the diagnosis can kill within days or needs
 # isolation: a lower bar for HIGH (see rules.py).
-must_not_miss = ["malaria_pf", "ebola", "marburg", "lassa", "cchf", "mening", "yellow_fever", "mers", "h5n1"]
+must_not_miss = ["malaria_pf", "ebola", "marburg", "lassa", "cchf", "mening", "yellow_fever", "mers", "h5n1", "hat_rhodesiense", "plague", "nipah", "rvf", "diphtheria"]
 # Spread person-to-person or by a specific contact: an outbreak in the
 # country is not enough for HIGH without a matching exposure (UK ACDP viral
 # haemorrhagic fever risk assessment works the same way).
-exposure_required = ["ebola", "marburg", "lassa", "cchf", "mpox", "h5n1", "mers"]
+exposure_required = ["ebola", "marburg", "lassa", "cchf", "mpox", "h5n1", "mers", "hat_rhodesiense", "hat_gambiense", "plague", "nipah", "rvf", "brucellosis"]
 # Diseases where fever alone after exposure must trigger same-day testing
 # (UK and CDC guidance for malaria).
 fever_alone_enough = ["malaria_pf"]
@@ -86,31 +86,39 @@ neck_stiffness = { label = "Neck stiffness", keywords = ["neck stiffness", "meni
 confusion = { label = "Confusion / reduced consciousness", keywords = ["confusion", "encephalitis", "coma", "neuroinvasive"] }
 seizures = { label = "Seizures", keywords = ["seizures"] }
 paralysis = { label = "Limb weakness / paralysis", keywords = ["paralysis"] }
-lymphadenopathy = { label = "Swollen lymph nodes", keywords = ["lymphadenopathy"] }
+lymphadenopathy = { label = "Swollen lymph nodes", keywords = ["lymphadenopathy", "lymph nodes", "neck glands"] }
 eschar = { label = "Eschar (black scab)", keywords = ["eschar"] }
 haematuria = { label = "Blood in urine", keywords = ["haematuria"] }
 facial_swelling = { label = "Facial swelling", keywords = ["facial swelling"] }
 bite_site_pain = { label = "Pain / tingling at an old bite", keywords = ["paraesthesia", "bite site"] }
+chancre = { label = "Painful sore at an insect bite (chancre)", keywords = ["chancre"] }
+splenomegaly = { label = "Enlarged spleen or liver", keywords = ["splenomegaly", "hepatomegaly"] }
+weight_loss = { label = "Weight loss", keywords = ["weight loss"] }
+night_sweats = { label = "Night sweats", keywords = ["night sweats"] }
+throat_membrane = { label = "Grey membrane in the throat", keywords = ["grey membrane"] }
 
 # Exposures: what the patient did. Each points at the diseases it makes
 # more likely. A matching exposure is shown as a reason and can turn an
 # endemic-only LOW into HIGH (see rules.py).
 [exposures]
-mosquito = { label = "Mosquito bites", diseases = ["malaria_pf", "malaria_pv", "dengue", "chikungunya", "zika", "yellow_fever", "jev", "wnv", "oropouche"] }
-rural = { label = "Rural stay / overnight outside cities", diseases = ["malaria_pf", "malaria_pv", "jev", "lassa", "lepto", "rickettsia", "cchf", "yellow_fever"] }
-freshwater = { label = "Swimming / wading in lakes, rivers, floods", diseases = ["schisto", "lepto"] }
+mosquito = { label = "Mosquito bites", diseases = ["malaria_pf", "malaria_pv", "dengue", "chikungunya", "zika", "yellow_fever", "jev", "wnv", "oropouche", "rvf"] }
+rural = { label = "Rural stay / overnight outside cities", diseases = ["malaria_pf", "malaria_pv", "jev", "lassa", "lepto", "rickettsia", "cchf", "yellow_fever", "hat_rhodesiense", "hat_gambiense", "vl", "plague", "melioidosis"] }
+freshwater = { label = "Swimming / wading in lakes, rivers, floods", diseases = ["schisto", "lepto", "melioidosis"] }
 food_water = { label = "Street food / untreated water", diseases = ["typhoid", "cholera", "td_etec", "hav", "hev", "polio"] }
 vfr = { label = "Visiting friends and relatives", diseases = ["malaria_pf", "malaria_pv", "typhoid", "hav", "measles"] }
 animal_bite = { label = "Animal bite, scratch or lick on broken skin", diseases = ["rabies"] }
-tick = { label = "Tick bite / bush walking / safari", diseases = ["rickettsia", "tbe", "cchf"] }
-livestock = { label = "Livestock slaughter / raw milk", diseases = ["cchf", "tbe", "mers"] }
+tick = { label = "Tick bite / bush walking / safari", diseases = ["rickettsia", "tbe", "cchf", "hat_rhodesiense"] }
+livestock = { label = "Livestock slaughter / raw milk", diseases = ["cchf", "tbe", "mers", "rvf", "brucellosis"] }
 camel = { label = "Camel contact or raw camel milk", diseases = ["mers"] }
 poultry = { label = "Live-bird markets, poultry or dairy cattle", diseases = ["h5n1"] }
-rodents = { label = "Rodents in accommodation", diseases = ["lassa", "lepto"] }
-bats_caves = { label = "Caves, mines or bats", diseases = ["marburg", "rabies"] }
-sick_contacts = { label = "Contact with sick people / funerals", diseases = ["ebola", "marburg", "lassa", "measles", "mening", "mpox", "mers"] }
-healthcare = { label = "Healthcare work or hospital visit abroad", diseases = ["ebola", "marburg", "lassa", "cchf", "mers"] }
+rodents = { label = "Rodents in accommodation", diseases = ["lassa", "lepto", "plague"] }
+bats_caves = { label = "Caves, mines or bats", diseases = ["marburg", "rabies", "nipah"] }
+sick_contacts = { label = "Contact with sick people / funerals", diseases = ["ebola", "marburg", "lassa", "measles", "mening", "mpox", "mers", "plague", "nipah", "diphtheria"] }
+healthcare = { label = "Healthcare work or hospital visit abroad", diseases = ["ebola", "marburg", "lassa", "cchf", "mers", "nipah", "diphtheria"] }
 sexual = { label = "New sexual partner(s)", diseases = ["zika", "mpox"] }
+tsetse = { label = "Tsetse fly bites / game parks in Africa", diseases = ["hat_rhodesiense", "hat_gambiense"] }
+sandfly = { label = "Sand fly bites / sleeping outdoors", diseases = ["vl"] }
+raw_sap = { label = "Raw date palm sap or fruit bitten by bats", diseases = ["nipah"] }
 mass_gathering = { label = "Mass gathering (e.g. Hajj, festival)", diseases = ["mening", "mers", "measles"] }
 
 # Vaccines and prophylaxis. `downgrade = true`: a recorded, complete course
@@ -129,3 +137,4 @@ men_acwy = { label = "Meningococcal ACWY", diseases = ["mening"], downgrade = fa
 cholera = { label = "Cholera (oral)", diseases = ["cholera"], downgrade = false }
 dengue = { label = "Dengue (Qdenga)", diseases = ["dengue"], downgrade = false }
 chikungunya = { label = "Chikungunya", diseases = ["chikungunya"], downgrade = false }
+diphtheria = { label = "Diphtheria (booster in last 10 years)", diseases = ["diphtheria"], downgrade = false }

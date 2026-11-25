@@ -116,7 +116,7 @@ flowchart LR
 
 A GitHub Actions job runs every 2 hours and collects only the sources that are due.
 - **Schedule** (set in `config/collection_schedule.toml`): WHO, CDC, ECDC and UKHSA every 2 hours; FCDO travel advice every 6 hours.
-- **Extraction:** for each report it works out **which disease** (from a reference table of 29 diseases) and **where** (country, region or city), using GeoNames and spaCy. Each place records how it was found, for example "country stated by the source" or "region identified in the text".
+- **Extraction:** for each report it works out **which disease** (from a reference table of 38 diseases) and **where** (country, region or city), using GeoNames and spaCy. Each place records how it was found, for example "country stated by the source" or "region identified in the text".
 - **Storage:** reports are never deleted. They are marked active, closed, historical or unknown, and running the job twice never creates duplicates.
 - **Failures:** each source is fetched separately, so one failing website does not stop the others; its failure is recorded as that source's state.
 - **Commits:** the job commits only the alert database files. If another run pushed in the meantime, it pulls and retries, so a collection is not lost.

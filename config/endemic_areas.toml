@@ -28,6 +28,7 @@ tropical_south_america = ["BO", "BR", "CO", "EC", "GF", "GY", "PY", "PE", "SR", 
 caribbean = ["AG", "AI", "AW", "BB", "BL", "BQ", "BS", "CU", "CW", "DM", "DO", "GD", "GP", "HT", "JM", "KN", "KY", "LC", "MF", "MQ", "MS", "PR", "SX", "TC", "TT", "VC", "VG", "VI"]
 pacific_islands = ["AS", "CK", "FJ", "FM", "GU", "KI", "MH", "MP", "NC", "NR", "NU", "PF", "PG", "PW", "SB", "TO", "TV", "VU", "WF", "WS"]
 middle_east = ["AE", "BH", "IQ", "IR", "JO", "KW", "LB", "OM", "PS", "QA", "SA", "SY", "YE"]
+madagascar = ["MG"]
 meningitis_belt = ["BJ", "BF", "BI", "CM", "CF", "TD", "CI", "CD", "ER", "ET", "GM", "GH", "GN", "GW", "KE", "ML", "MR", "NE", "NG", "RW", "SN", "SS", "SD", "TZ", "TG", "UG"]
 
 [endemic.malaria_pf]
@@ -125,3 +126,51 @@ partial = ["BR", "BO", "CO", "PE", "EC", "PA", "VE"]
 [endemic.polio]
 countries = ["AF", "PK"]
 partial = []
+
+# --- Added 25 Nov 2026 (WHO fact sheets and CDC pages linked in disease_reference.csv).
+# All of these diseases are focal: every country is marked `partial`, so a stop
+# needs a rural stay (or a precise local area) before it can reach the highest category.
+
+[endemic.hat_rhodesiense]
+# WHO: 13 countries of eastern and southern Africa; recent cases in these.
+countries = ["MW", "TZ", "UG", "ZM", "ZW", "KE"]
+partial = ["MW", "TZ", "UG", "ZM", "ZW", "KE"]
+
+[endemic.hat_gambiense]
+# WHO: 24 countries of west and central Africa; countries reporting cases in the last 5 years.
+countries = ["CD", "AO", "CF", "TD", "CG", "GA", "GN", "SS", "CM", "CI", "GQ", "UG"]
+partial = ["CD", "AO", "CF", "TD", "CG", "GA", "GN", "SS", "CM", "CI", "GQ", "UG"]
+
+[endemic.vl]
+# CDC: 11 countries with most cases in 2021, plus WHO regional notes
+# (Iraq, Somalia, Sudan, Yemen highly endemic; Europe endemic; Indian subcontinent).
+countries = ["BR", "ER", "ET", "IN", "KE", "NP", "SO", "SS", "SD", "UG", "YE", "BD", "IQ", "ES", "IT", "GR", "FR", "PT", "AL", "TR"]
+partial = ["BR", "ER", "ET", "IN", "KE", "NP", "SO", "SS", "SD", "UG", "YE", "BD", "IQ", "ES", "IT", "GR", "FR", "PT", "AL", "TR"]
+
+[endemic.rvf]
+# WHO: outbreaks in sub-Saharan Africa (Kenya, Somalia, Tanzania), Egypt, Saudi Arabia, Yemen.
+countries = ["KE", "SO", "TZ", "UG", "SD", "SS", "RW", "MG", "MR", "SN", "NE", "ZA", "EG", "SA", "YE"]
+partial = ["KE", "SO", "TZ", "UG", "SD", "SS", "RW", "MG", "MR", "SN", "NE", "ZA", "EG", "SA", "YE"]
+
+[endemic.plague]
+# WHO: most human cases 2019-2025 in DR Congo and Madagascar; other natural foci listed.
+countries = ["CD", "MG", "PE", "BO", "MN", "CN", "US"]
+partial = ["CD", "MG", "PE", "BO", "MN", "CN", "US"]
+season = { madagascar = [9, 10, 11, 12, 1, 2, 3, 4] }
+
+[endemic.melioidosis]
+# CDC: tropics, especially Southeast Asia and northern Australia.
+countries = ["TH", "LA", "KH", "VN", "MY", "MM", "SG", "BN", "ID", "PH", "AU", "IN", "BD", "LK"]
+partial = ["TH", "LA", "KH", "VN", "MY", "MM", "SG", "BN", "ID", "PH", "AU", "IN", "BD", "LK"]
+
+[endemic.brucellosis]
+# WHO: found globally. Working list (NOT from the linked pages) of areas with
+# unvaccinated goats and sheep; risk comes from unpasteurised dairy, so the
+# rules also require a livestock/raw-milk exposure.
+countries = ["@middle_east", "TR", "EG", "MA", "DZ", "TN", "LY", "KZ", "KG", "TJ", "UZ", "TM", "AF", "PK", "IN", "CN", "MN", "GR", "MK", "AL", "MX", "PE", "AR", "ET", "KE", "TZ", "UG", "NG"]
+partial = ["@middle_east", "TR", "EG", "MA", "DZ", "TN", "LY", "KZ", "KG", "TJ", "UZ", "TM", "AF", "PK", "IN", "CN", "MN", "GR", "MK", "AL", "MX", "PE", "AR", "ET", "KE", "TZ", "UG", "NG"]
+
+[endemic.nipah]
+# WHO: Bangladesh (almost yearly) and India (Kerala, West Bengal).
+countries = ["BD", "IN"]
+partial = ["BD", "IN"]

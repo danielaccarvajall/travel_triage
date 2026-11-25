@@ -1,7 +1,7 @@
 """Recognise diseases of the reference table in free text.
 
 Why a dictionary and not a machine-learning model? The list of diseases is
-short (29) and fixed by the clinical table, the vocabulary of official reports
+short (38) and fixed by the clinical table, the vocabulary of official reports
 is very regular, and a dictionary is transparent: you can always explain *why*
 an alert was tagged "dengue". The aliases live in config/disease_aliases.toml.
 

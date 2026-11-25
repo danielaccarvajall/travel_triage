@@ -36,7 +36,7 @@ The first run takes about 10 minutes because it reads the detail page of every n
 |---|---|---|
 | Connectors | `src/outbreak_collector/connectors/` | One per source, all with the same interface (`fetch`, `parse`, `fetch_detail`). `parse` never touches the network, so tests run on saved real responses. |
 | HTTP client | `http.py` | Reads and obeys `robots.txt`, waits between requests to the same site (3 s, or whatever the site asks for: CDC 20 s), retries on 429/5xx with growing pauses. |
-| Disease | `enrich/diseases.py` + `config/disease_aliases.toml` | Looks for the names of the 29 diseases of the reference table (a dictionary). Title first; only if the title names none, the body. |
+| Disease | `enrich/diseases.py` + `config/disease_aliases.toml` | Looks for the names of the 38 diseases of the reference table (a dictionary). Title first; only if the title names none, the body. |
 | Place | `enrich/geo.py` | GeoNames (countries, regions, cities over 15,000 people) + spaCy named-entity recognition. Rules below. |
 | Storage | `storage/repository.py` | SQLAlchemy: SQLite today, PostgreSQL tomorrow by changing only `TT_DATABASE_URL`. |
 | Orchestration | `pipeline.py`, `cli.py` | Runs each source; if one fails, the others carry on and the error is recorded. |
