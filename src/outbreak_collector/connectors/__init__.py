@@ -10,6 +10,7 @@ from .base import Connector
 from .cdc_notices import CdcNoticesConnector
 from .ecdc import EcdcConnector
 from .fcdo import FcdoConnector
+from .ukhsa import UkhsaConnector
 from .who_don import WhoDonConnector
 
 
@@ -19,6 +20,7 @@ def build_connectors(settings: Settings) -> dict[str, Connector]:
         CdcNoticesConnector(),
         EcdcConnector(event_pages=settings.ecdc_event_pages),
         FcdoConnector(),
+        UkhsaConnector(backfill_weeks=12),
     ]
     return {c.name: c for c in connectors}
 

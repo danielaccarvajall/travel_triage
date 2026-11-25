@@ -12,7 +12,7 @@ name: Collect outbreak alerts
 
 on:
   schedule:
-    - cron: "17 */6 * * *"   # 00:17, 06:17, 12:17, 18:17 UTC (off the busy top of the hour)
+    - cron: "17 */2 * * *"   # 00:17, 06:17, 12:17, 18:17 UTC (off the busy top of the hour)
   workflow_dispatch: {}       # "Run workflow" button for manual runs
 
 permissions:

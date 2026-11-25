@@ -55,6 +55,25 @@ def cmd_collect(args, settings) -> int:
     repo = AlertRepository(settings.database_url)
     repo.init_schema()
     sources = [s.strip() for s in args.sources.split(",")] if args.sources else None
+    if args.due:
+        from .connectors import build_connectors
+        from .scheduler import due_sources
+
+        if sources or args.refresh:
+            raise SystemExit(
+                "--due cannot be combined with --sources or --refresh"
+            )
+
+        sources = due_sources(
+            repo, build_connectors(settings)
+        )
+
+        if not sources:
+            print("No sources are due for collection.")
+            return 0
+
+        print("Sources due:", ", ".join(sources))
+
     connectors, http, enricher = _build_runtime(settings, sources)
     reports = run_collection(
         connectors, http, enricher, repo, refresh=args.refresh, max_details=args.max_details
@@ -172,6 +191,11 @@ def main(argv: list[str] | None = None) -> int:
         default=40,
         help="max new items with detail pages per source and run; the rest wait "
         "for the next run (default 40)",
+    )
+    p.add_argument(
+        "--due",
+        action="store_true",
+        help="collect only sources due for an update",
     )
     p.set_defaults(func=cmd_collect)
 

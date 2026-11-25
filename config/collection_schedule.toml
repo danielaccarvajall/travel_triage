@@ -1,0 +1,19 @@
+# Source-specific collection intervals in hours.
+
+[defaults]
+interval_hours = 6
+
+[sources.who_don]
+interval_hours = 2
+
+[sources.cdc_notices]
+interval_hours = 2
+
+[sources.ecdc]
+interval_hours = 2
+
+[sources.fcdo]
+interval_hours = 6
+
+[sources.ukhsa]
+interval_hours = 2
