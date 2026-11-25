@@ -60,13 +60,9 @@ def cmd_collect(args, settings) -> int:
         from .scheduler import due_sources
 
         if sources or args.refresh:
-            raise SystemExit(
-                "--due cannot be combined with --sources or --refresh"
-            )
+            raise SystemExit("--due cannot be combined with --sources or --refresh")
 
-        sources = due_sources(
-            repo, build_connectors(settings)
-        )
+        sources = due_sources(repo, build_connectors(settings))
 
         if not sources:
             print("No sources are due for collection.")
