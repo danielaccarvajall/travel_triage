@@ -673,6 +673,37 @@ LAYER_DIR = LAYERS_FILE.parent
 SHORT_SOURCE = {"who_don": "WHO", "cdc_notices": "CDC", "ecdc": "ECDC", "fcdo": "UK FCDO"}
 
 
+def risk_layer_picker(key: str, default: str | None):
+    """Choice of world risk map (about 5 km detail); returns (name, metadata, png) or None."""
+    layers = ref.grid.layers if ref.grid else {}
+    if not layers:
+        return None
+    choice = st.segmented_control(
+        t("world.risk_layer"),
+        [None, *layers],
+        default=default if default in layers else None,
+        key=key,
+        format_func=lambda lid: t("world.risk_none") if lid is None else t(f"layer.{lid}"),
+        help=t("world.risk_help"),
+    )
+    return (t(f"layer.{choice}"), layers[choice], LAYER_DIR / f"{choice}.png") if choice in layers else None
+
+
+def risk_legend(risk_layer) -> None:
+    if not risk_layer:
+        return
+    meta = risk_layer[1]
+    version = meta.get("version", "")
+    year = version.split("_")[2][:4] if version.count("_") >= 2 else meta.get("downloaded", "")[:4]
+    st.markdown(
+        f"<div class='tt-legend'><span>{esc(t('world.risk_low'))}</span>"
+        f"<span class='tt-legend-bar' style='--c:{esc(meta['colour'])}'></span><span>{esc(t('world.risk_high'))}</span>"
+        f"<span class='tt-legend-src'>{esc(meta['title'])} · {esc(meta['source'])} "
+        f"({esc(year)}, {esc(meta['licence'])}) · {esc(t('world.risk_res'))}</span></div>",
+        unsafe_allow_html=True,
+    )
+
+
 def render_world() -> None:
     section("world", t("world.header"), "purple", "", t("world.hint"), anchor="tt-world")
     today = date.today()
@@ -730,32 +761,12 @@ def render_world() -> None:
     )
     from streamlit_folium import st_folium
 
-    layers = ref.grid.layers if ref.grid else {}
     m1, m2 = st.columns([3, 1.2], vertical_alignment="bottom")
     with m1:
-        choice = st.segmented_control(
-            t("world.risk_layer"),
-            [None, *layers],
-            default=None,
-            key="world_layer",
-            format_func=lambda lid: t("world.risk_none") if lid is None else t(f"layer.{lid}"),
-            help=t("world.risk_help"),
-        )
+        risk_layer = risk_layer_picker("world_layer", default="pf")
     with m2:
         tiles = st.toggle(t("map.tiles"), value=False, help=t("map.tiles_help"), key="world_tiles")
-    risk_layer = (
-        (t(f"layer.{choice}"), layers[choice], LAYER_DIR / f"{choice}.png") if choice in layers else None
-    )
-    if risk_layer:
-        meta = layers[choice]
-        st.markdown(
-            f"<div class='tt-legend'><span>{esc(t('world.risk_low'))}</span>"
-            f"<span class='tt-legend-bar' style='--c:{esc(meta['colour'])}'></span><span>{esc(t('world.risk_high'))}</span>"
-            f"<span class='tt-legend-src'>{esc(meta['title'])} · {esc(meta['source'])} "
-            f"({esc(meta['version'].split('_')[2][:4] if meta['version'].count('_') >= 2 else meta['downloaded'][:4])}, "
-            f"{esc(meta['licence'])}) · {esc(t('world.risk_res'))}</span></div>",
-            unsafe_allow_html=True,
-        )
+    risk_legend(risk_layer)
     st_folium(
         build_world_map(
             shown, ref, t, country_name=gaz.country_name, tiles=tiles, today=today, risk_layer=risk_layer
@@ -1152,11 +1163,24 @@ if patient is not None:
     section("map-2", t("map.header"), "purple", "7", t("map.hint"), anchor="tt-map")
     from streamlit_folium import st_folium  # noqa: E402
 
+    # Show the malaria risk map at once when malaria is among the results.
+    flagged_ids = {d.disease.id for d in high + low}
+    default_layer = "pf" if "malaria_pf" in flagged_ids else "pv" if "malaria_pv" in flagged_ids else None
+    risk_layer = risk_layer_picker("map_layer", default=default_layer)
     c1, c2 = st.columns(2)
     show_all = c1.toggle(t("map.show_all"), value=False)
     tiles = c2.toggle(t("map.tiles"), value=False, help=t("map.tiles_help"))
+    risk_legend(risk_layer)
     fmap = build_map(
-        patient, assessment, alerts, ref, t, country_name=gaz.country_name, show_all=show_all, tiles=tiles
+        patient,
+        assessment,
+        alerts,
+        ref,
+        t,
+        country_name=gaz.country_name,
+        show_all=show_all,
+        tiles=tiles,
+        risk_layer=risk_layer,
     )
     st_folium(fmap, height=580, use_container_width=True, returned_objects=[], key="map")
     st.caption(t("map.legend"))
