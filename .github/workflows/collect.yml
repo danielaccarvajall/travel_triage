@@ -61,6 +61,7 @@ jobs:
           python -m outbreak_collector export data/alerts.geojson --days 365
 
       - name: Commit updated data
+        id: commit
         run: |
           # Privacy guard: this job may only ever change the two public data
           # files. Anything else (e.g. a stray local clinical file) stops the job.
@@ -75,7 +76,14 @@ jobs:
             echo "No changes"
           else
             git commit -m "data: outbreak alerts $(date -u +%Y-%m-%dT%H:%MZ)"
-            git push
+            # A collection takes several minutes, and someone may merge a pull
+            # request meanwhile. Put our data commit on top of the newest main
+            # and try again, instead of losing the whole run.
+            for attempt in 1 2 3 4; do
+              git pull --rebase origin main && git push && exit 0
+              echo "Push attempt $attempt failed; retrying"; sleep $((attempt * 10))
+            done
+            exit 1
           fi
 
       # ---- monitoring -----------------------------------------------------
@@ -93,7 +101,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ steps.health.outcome }}" = "success" ] && [ "${{ steps.collect.outcome }}" = "success" ]; then
+          if [ "${{ steps.health.outcome }}" = "success" ] && [ "${{ steps.collect.outcome }}" = "success" ] && [ "${{ steps.commit.outcome }}" = "success" ]; then
             .github/scripts/health_issue.sh data-health "Outbreak data: collection problem" ok
           else
             # Say first which part failed: the table below only describes the
@@ -102,6 +110,8 @@ jobs:
             {
               if [ "${{ steps.collect.outcome }}" != "success" ]; then
                 echo "**This run did not collect new data.** Tests: ${{ steps.tests.outcome }}; collection: ${{ steps.collect.outcome }}. See the run log for the error."
+              elif [ "${{ steps.commit.outcome }}" != "success" ]; then
+                echo "**New data was collected but could not be saved to the repository** (commit step: ${{ steps.commit.outcome }}). The app still shows the previous data. The table below describes the unsaved data. See the run log for the error."
               else
                 echo "**Collection ran, but the data or a source has a problem** (see the table)."
               fi
@@ -111,6 +121,6 @@ jobs:
             .github/scripts/health_issue.sh data-health "Outbreak data: collection problem" problem issue.md
           fi
 
-      - name: Fail the run if data is unhealthy or collection failed
-        if: always() && (steps.health.outcome != 'success' || steps.collect.outcome != 'success')
+      - name: Fail the run if data is unhealthy, or collection or saving failed
+        if: always() && (steps.health.outcome != 'success' || steps.collect.outcome != 'success' || steps.commit.outcome != 'success')
         run: exit 1
