@@ -46,8 +46,12 @@ jobs:
           path: data/geonames
           key: geonames-v1
 
+      # Only the collector's own tests. The app's tests need the app extras
+      # and are already required by CI on every pull request; a broken app
+      # test must not stop the data from being refreshed.
       - name: Tests
-        run: pytest -q
+        id: tests
+        run: pytest -q --ignore-glob='tests/test_app_*'
 
       - name: Collect
         id: collect
@@ -92,10 +96,21 @@ jobs:
           if [ "${{ steps.health.outcome }}" = "success" ] && [ "${{ steps.collect.outcome }}" = "success" ]; then
             .github/scripts/health_issue.sh data-health "Outbreak data: collection problem" ok
           else
-            [ -f health.md ] || echo "The collection step failed before the health check could run." > health.md
-            .github/scripts/health_issue.sh data-health "Outbreak data: collection problem" problem health.md
+            # Say first which part failed: the table below only describes the
+            # data already stored, which can still look fine when this run
+            # never reached the collection.
+            {
+              if [ "${{ steps.collect.outcome }}" != "success" ]; then
+                echo "**This run did not collect new data.** Tests: ${{ steps.tests.outcome }}; collection: ${{ steps.collect.outcome }}. See the run log for the error."
+              else
+                echo "**Collection ran, but the data or a source has a problem** (see the table)."
+              fi
+              echo
+              [ -f health.md ] && cat health.md
+            } > issue.md
+            .github/scripts/health_issue.sh data-health "Outbreak data: collection problem" problem issue.md
           fi
 
-      - name: Fail the run if data is unhealthy
-        if: always() && steps.health.outcome != 'success'
+      - name: Fail the run if data is unhealthy or collection failed
+        if: always() && (steps.health.outcome != 'success' || steps.collect.outcome != 'success')
         run: exit 1
