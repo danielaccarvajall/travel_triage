@@ -15,7 +15,7 @@ def _app():
 
     at = AppTest.from_file(str(APP), default_timeout=120).run()
     assert not at.exception  # the overview (home page) renders
-    return at.sidebar.radio(key="view").set_value("assess").run()
+    return at.radio(key="view").set_value("assess").run()
 
 
 def _load_demo(at, case_id):
@@ -65,7 +65,7 @@ def test_incomplete_demo_asks_about_the_transit():
 
 def test_app_in_spanish():
     at = _app()
-    at.sidebar.selectbox(key="lang").set_value("es").run()
+    at.selectbox(key="lang").set_value("es").run()
     _load_demo(at, "dengue_delayed")
     at.button(key="assess").click().run()
     assert not at.exception
@@ -91,7 +91,7 @@ def test_guided_demo_walks_through_the_story():
 
 def test_worldwide_map_view():
     at = _app()
-    at.sidebar.radio(key="view").set_value("world").run()
+    at.radio(key="view").set_value("world").run()
     assert not at.exception
     assert any("tt-tiles four" in m.value for m in at.markdown)
 
@@ -113,8 +113,8 @@ def test_assess_does_not_rebuild_the_travel_table():
 def test_travel_table_survives_a_switch_of_view():
     at = _app()
     _load_demo(at, "nigeria_egypt")
-    at.sidebar.radio(key="view").set_value("world").run()
-    at.sidebar.radio(key="view").set_value("assess").run()
+    at.radio(key="view").set_value("world").run()
+    at.radio(key="view").set_value("assess").run()
     assert not at.exception
     places = list(at.session_state.route_df["place"])
     assert "Cairo" in places
@@ -122,7 +122,7 @@ def test_travel_table_survives_a_switch_of_view():
 
 def test_worldwide_table_is_compact():
     at = _app()
-    at.sidebar.radio(key="view").set_value("world").run()
+    at.radio(key="view").set_value("world").run()
     tables = [d.value for d in at.dataframe]
     if not tables:
         pytest.skip("no reports in the database for the default filters")
@@ -196,7 +196,7 @@ def test_missing_or_empty_database_does_not_break_the_page(tmp_path, monkeypatch
         _load_demo(at, "dengue_delayed")
         at.button(key="assess").click().run()
         assert not at.exception and _cards(at)  # endemic areas still assessed
-        at.sidebar.radio(key="view").set_value("world").run()
+        at.radio(key="view").set_value("world").run()
         assert not at.exception
     finally:
         st.cache_data.clear()
@@ -230,7 +230,7 @@ def test_risk_maps_are_shown_without_a_click():
         at.sidebar.button(key="tour_next").click().run()  # step 6: the map
     assert not at.exception
     assert at.session_state["map_layer"] == "pf"  # malaria flagged: its map is on
-    at.sidebar.radio(key="view").set_value("world").run()
+    at.radio(key="view").set_value("world").run()
     assert not at.exception and at.session_state["world_layer"] == "pf"
 
 
