@@ -671,15 +671,16 @@ p, li, .stMarkdown { line-height: 1.6; }
 .tt-dark-head h2 { color: #fff; }
 .st-key-dark_overview .tt-live { border-color: rgba(255,176,32,.45); }
 
-/* ---------- photos (optional; see static/img/photos/CREDITS.md) ---------- */
-.tt-banner-photo { position: absolute; inset: 0; background-size: cover; background-position: center 40%; }
-.tt-banner.has-photo .tt-banner-photo::after { content: ""; position: absolute; inset: 0;
-  background: linear-gradient(100deg, rgba(11,31,51,.97) 0%, rgba(16,42,67,.92) 38%, rgba(14,58,78,.55) 70%, rgba(14,58,78,.25) 100%); }
-.tt-banner.has-photo .tt-banner-art { opacity: .28; }
-.tt-banner.has-photo { min-height: 19rem; }
-.tt-pagehead { position: relative; }
-.tt-pagehead-photo { margin-left: auto; align-self: stretch; width: 15rem; min-height: 5.5rem; border-radius: 14px; flex: none;
-  background-size: cover; background-position: center; box-shadow: var(--tt-shadow); border: 3px solid #fff; }
-@media (max-width: 900px) { .tt-pagehead-photo { display: none; } }
-.tt-cta-photo { height: 11rem; border-radius: 12px; background-size: cover; background-position: center 30%; margin: -.2rem 0 .8rem;
-  box-shadow: inset 0 -40px 40px -30px rgba(16,42,67,.35); }
+/* ---------- illustrations (optional; see static/img/art/CREDITS.md) ---------- */
+.tt-banner-ill { position: absolute; right: 4%; top: 50%; transform: translateY(-50%); width: 21rem; height: 15rem; pointer-events: none; }
+.tt-banner-ill::before { content: ""; position: absolute; inset: 4% 8%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,176,32,.22), rgba(54,184,168,.10) 60%, rgba(54,184,168,0) 72%); }
+.tt-banner-ill img { position: absolute; filter: drop-shadow(0 10px 18px rgba(0,0,0,.28)); }
+.tt-ill-microbes { width: 15rem; left: 0; top: 0; }
+.tt-ill-syringe { width: 7.5rem; right: .5rem; bottom: -.5rem; }
+.tt-banner.has-ill .tt-banner-art { left: 25%; opacity: .32; }
+.tt-banner.has-ill .tt-banner-text { max-width: calc(100% - 23rem); }
+@media (max-width: 1100px) { .tt-banner-ill { display: none; } .tt-banner.has-ill .tt-banner-text { max-width: none; } }
+.tt-cta-ill { display: flex; justify-content: center; align-items: flex-end; height: 12rem; border-radius: 14px; margin: -.2rem 0 .9rem;
+  background: radial-gradient(ellipse at 50% 100%, #CDEDE7 0%, var(--tt-teal-50) 55%, #FBF3E2 100%); overflow: hidden; }
+.tt-cta-ill { align-items: center; } .tt-cta-ill img { height: 10rem; width: auto; }

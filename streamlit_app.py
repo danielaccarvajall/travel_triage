@@ -55,13 +55,13 @@ from travel_triage.version import code_version, refresh_if_changed  # noqa: E402
 st.set_page_config(page_title="Travel Triage", page_icon=":material/travel_explore:", layout="wide")
 
 ASSETS = Path(__file__).parent / "assets"
-# Photos (free licence, credited in static/img/photos/CREDITS.md and the footer). Each one is
-# optional: without the file the page keeps its drawn artwork.
-PHOTOS = Path(__file__).parent / "static" / "img" / "photos"
+# Illustrations: openly licensed files in static/img/art, credited in the footer once added.
+# Each one is optional: without the file the page keeps its drawn artwork.
+ART = Path(__file__).parent / "static" / "img" / "art"
 
 
-def photo_url(name: str) -> str | None:
-    return f"app/static/img/photos/{name}.jpg" if (PHOTOS / f"{name}.jpg").exists() else None
+def art_url(name: str) -> str | None:
+    return f"app/static/img/art/{name}.svg" if (ART / f"{name}.svg").exists() else None
 
 
 CSS = (ASSETS / "style.css").read_text(encoding="utf-8")
@@ -754,10 +754,16 @@ def hero_html() -> str:
         )
     else:
         badges = "".join(f"<span class='tt-hero-src'>{esc(x)}</span>" for x in t("chip.sources").split(" · "))
-    flight = photo_url("flight")
-    art = f"<div class='tt-banner-photo' style=\"background-image:url('{flight}')\"></div>" if flight else ""
+    pics = [(n, u) for n in ("microbes", "syringe") if (u := art_url(n))]
+    art = (
+        "<div class='tt-banner-ill' aria-hidden='true'>"
+        + "".join(f"<img class='tt-ill-{n}' src='{u}' alt=''>" for n, u in pics)
+        + "</div>"
+        if pics
+        else ""
+    )
     return (
-        f"<div class='tt-banner{' has-photo' if flight else ''}'>{art}<div class='tt-banner-art'></div>"
+        f"<div class='tt-banner{' has-ill' if pics else ''}'><div class='tt-banner-art'></div>{art}"
         "<div class='tt-banner-text'>"
         f"<div class='tt-kicker'>{esc(t('app.kicker'))}</div>"
         "<h1><b class='tt-h1-a'>Travel</b> <b class='tt-h1-b'>Triage</b></h1>"
@@ -772,17 +778,12 @@ def hero_html() -> str:
 PAGE_ICONS = {"assess": "stethoscope", "world": "world"}
 
 
-PAGE_PHOTOS = {"world": "mosquito"}  # the patient page stays plain: it is a working form
-
-
 def page_head(view: str) -> str:
     """Compact title bar of the patient and worldwide-map pages (the overview has the full header)."""
-    pic = photo_url(PAGE_PHOTOS.get(view, ""))
-    pic_html = f"<div class='tt-pagehead-photo' style=\"background-image:url('{pic}')\"></div>" if pic else ""
     return (
         f"<div class='tt-pagehead'><span class='tt-pagehead-ico'>{ICONS[PAGE_ICONS[view]]}</span>"
         f"<div><div class='tt-pagehead-kicker'>Travel Triage</div><h1>{esc(t('view.' + view))}</h1>"
-        f"<div class='tt-pagehead-sub'>{esc(t('page.' + view + '_sub'))}</div></div>{pic_html}</div>"
+        f"<div class='tt-pagehead-sub'>{esc(t('page.' + view + '_sub'))}</div></div></div>"
     )
 
 
@@ -847,9 +848,7 @@ def map_note() -> None:
 def footer() -> None:
     st.markdown(
         f"<div class='tt-footer'><div>{icon('lock')}<span>{md_inline(t('app.privacy'))}</span></div>"
-        f"<div class='tt-footer-credits'>{esc(t('app.credits'))}"
-        + (f" {esc(t('app.photo_credits'))}" if any(PHOTOS.glob("*.jpg")) else "")
-        + "</div></div>",
+        f"<div class='tt-footer-credits'>{esc(t('app.credits'))}</div></div>",
         unsafe_allow_html=True,
     )
 
@@ -1163,10 +1162,10 @@ def render_overview() -> None:
     with c2:
         section("stethoscope", t("ov.cta_title"), "navy", "", "")
         with st.container(border=True, key="card_cta"):
-            lab = photo_url("lab")
-            if lab:
+            patient_art = art_url("route-check")
+            if patient_art:
                 st.markdown(
-                    f"<div class='tt-cta-photo' style=\"background-image:url('{lab}')\"></div>",
+                    f"<div class='tt-cta-ill'><img src='{patient_art}' alt=''></div>",
                     unsafe_allow_html=True,
                 )
             st.markdown(f"<div class='tt-cta-text'>{esc(t('ov.cta_text'))}</div>", unsafe_allow_html=True)

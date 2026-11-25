@@ -138,7 +138,7 @@ Streamlit Cloud installs `requirements.txt` (the app's packages only) and reads 
 | Natural Earth | country borders, header map | public domain |
 | Esri World Light Gray Canvas | optional map background | Esri terms of use, with attribution (© Esri, HERE, Garmin, © OpenStreetMap contributors, GIS User Community) |
 | Plus Jakarta Sans, DM Sans and Barlow Condensed typefaces | interface fonts | SIL Open Font Licence 1.1 |
-| Photos: aircraft wing (Harry Knight), *Anopheles gambiae* and CDC microbiologist (James Gathany, CDC PHIL 1354 and 7988) | Overview header, call-to-action card, worldwide map page | CC0 / public domain; see `static/img/photos/CREDITS.md` |
+| Illustrations in `static/img/art/` (microbes, syringe, route check) | Overview header and call-to-action card | original artwork drawn for this project; no third-party rights |
 | Tabler Icons | interface icons | MIT |
 
 Incubation periods, symptoms, tests and red flags come from `config/disease_reference.csv`, which was checked against CDC and WHO. Endemic areas (`config/endemic_areas.toml`) are a provisional, country-level simplification of CDC Yellow Book and WHO information; `config/local_areas.toml` adds city-level exceptions and transmission areas (altitude, CDC "none in ..." city lists), also provisional.
