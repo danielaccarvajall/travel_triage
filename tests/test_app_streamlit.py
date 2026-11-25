@@ -13,7 +13,9 @@ def _app():
     pytest.importorskip("streamlit_folium")
     from streamlit.testing.v1 import AppTest
 
-    return AppTest.from_file(str(APP), default_timeout=120).run()
+    at = AppTest.from_file(str(APP), default_timeout=120).run()
+    assert not at.exception  # the overview (home page) renders
+    return at.sidebar.radio(key="view").set_value("assess").run()
 
 
 def _load_demo(at, case_id):
@@ -238,3 +240,16 @@ def test_source_panel_shows_age_and_a_coloured_state(tmp_path, monkeypatch):
     assert "14 h" in table and "tt-fresh late" in table and "Late: over 12 h" in table
     side = [m.value for m in at.sidebar.markdown if "tt-dot" in m.value]
     assert side and "tt-dot late" in side[0]
+
+
+def test_overview_is_the_home_page():
+    pytest.importorskip("streamlit_folium")
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(APP), default_timeout=120).run()
+    assert not at.exception
+    assert at.session_state["view"] == "overview"
+    assert any("class='tt-kpis'" in m.value for m in at.markdown)
+    at.button(key="ov_assess").click().run()  # "Start a patient assessment"
+    assert not at.exception and at.session_state["view"] == "assess"
+    assert at.button(key="assess")

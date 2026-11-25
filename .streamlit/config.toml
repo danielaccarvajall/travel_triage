@@ -36,9 +36,14 @@ font = "Inter"
 headingFont = "Inter"
 headingFontWeights = [800, 700, 700, 700, 700, 700]
 
+# The sidebar is the app's navigation panel: deep navy, light text.
 [theme.sidebar]
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F3F6FA"
+backgroundColor = "#102A43"
+secondaryBackgroundColor = "#183B5C"
+textColor = "#E6EEF6"
+primaryColor = "#36B8A8"
+borderColor = "#2A4A68"
+linkColor = "#7FD6CB"
 
 [[theme.fontFaces]]
 family = "Inter"

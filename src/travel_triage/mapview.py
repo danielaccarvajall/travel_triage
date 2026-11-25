@@ -51,6 +51,14 @@ STAY_COLOUR, TRANSIT_COLOUR = "#1f5fa8", "#7b3fa0"
 # raster tiles have required a key since September 2026, and the standard
 # OpenStreetMap tiles show local scripts such as Arabic or Chinese.)
 ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/{}/MapServer/tile/{{z}}/{{y}}/{{x}}"
+# Night-time style of the overview map: dark sea, controls that match it.
+DARK_CSS = (
+    "<style>.leaflet-container{background:#0A1C2E}"
+    ".leaflet-control-zoom a,.leaflet-control-layers{background:#13304A;color:#E6EEF6;border-color:#2D5577}"
+    ".leaflet-control-scale-line{background:rgba(10,28,46,.7);color:#C9D7E4;border-color:#5D7A96}"
+    ".leaflet-control-attribution{background:rgba(10,28,46,.7)!important;color:#9FB3C8}"
+    ".leaflet-control-attribution a{color:#7FD6CB}</style>"
+)
 TILES_URL = ESRI.format("World_Light_Gray_Base")
 LABELS_URL = ESRI.format("World_Light_Gray_Reference")
 TILES_ATTR = (
@@ -130,9 +138,16 @@ def build_map(
     tiles: bool = False,
     recent_days: int = 120,
     risk_layer: tuple[str, dict, Path] | None = None,
+    dark: bool = False,
 ) -> folium.Map:
-    """``risk_layer``: (name, metadata, png) of a world risk map to draw under the reports."""
+    """``risk_layer``: (name, metadata, png) of a world risk map to draw under the reports.
+
+    ``dark``: the same map drawn in the night-time style of the overview page. Only
+    colours change: the same reports, places and symbols are drawn.
+    """
     fmap = folium.Map(location=[20, 10], zoom_start=2, tiles=None, control_scale=True, world_copy_jump=True)
+    if dark:
+        fmap.get_root().header.add_child(folium.Element(DARK_CSS))
     if tiles:
         folium.TileLayer(
             TILES_URL, attr=TILES_ATTR, name="Esri Light Gray", max_zoom=TILES_MAX_ZOOM, control=False
@@ -153,12 +168,11 @@ def build_map(
         folium.GeoJson(
             world,
             name="borders",
-            style_function=lambda f: {
-                "fillColor": "#f3f1ec",
-                "color": "#9a9a9a",
-                "weight": 0.6,
-                "fillOpacity": 1,
-            },
+            style_function=lambda f: (
+                {"fillColor": "#16324C", "color": "#2D5577", "weight": 0.6, "fillOpacity": 1}
+                if dark
+                else {"fillColor": "#f3f1ec", "color": "#9a9a9a", "weight": 0.6, "fillOpacity": 1}
+            ),
             tooltip=folium.GeoJsonTooltip(fields=["name"], labels=False, sticky=True),
             control=False,
             pane="tt-base",
@@ -212,10 +226,20 @@ def build_map(
         tooltip = f"{place_label} ({t('basis.' + items[0][1].basis)}): {', '.join(diseases)}"
         popup = folium.Popup(body, max_width=340)
         if is_city:
+            if dark:  # a soft halo so the points glow on the dark background
+                folium.CircleMarker(
+                    [lat, lon],
+                    radius=16,
+                    stroke=False,
+                    fill=True,
+                    fill_color=colour,
+                    fill_opacity=0.22,
+                    interactive=False,
+                ).add_to(precise_layer)
             folium.CircleMarker(
                 [lat, lon],
                 radius=8,
-                color="#ffffff",
+                color="#0B1F33" if dark else "#ffffff",
                 weight=3.5 if used else 2,
                 fill=True,
                 fill_color=colour,
@@ -358,6 +382,7 @@ def build_world_map(
     tiles: bool = False,
     today: date | None = None,
     risk_layer: tuple[str, dict, Path] | None = None,
+    dark: bool = False,
 ) -> folium.Map:
     """The same visual grammar as the patient map, for already-filtered reports."""
     today = today or date.today()
@@ -374,4 +399,5 @@ def build_world_map(
         tiles=tiles,
         recent_days=(today - oldest).days + 1,
         risk_layer=risk_layer,
+        dark=dark,
     )
