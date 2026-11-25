@@ -5,17 +5,24 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 import pytest
-from app_helpers import TODAY, ago, alert
 
-from travel_triage.followup import follow_ups
-from travel_triage.i18n import Translator
-from travel_triage.mapview import build_world_map, filter_alerts
-from travel_triage.places import default_gazetteer
-from travel_triage.reference import default_reference
-from travel_triage.report import build_note, to_pdf, to_text
-from travel_triage.rules import Level, assess
-from travel_triage.tour import STEPS, tour_patient
-from travel_triage.validation import form_problems
+# The map and the PDF need the app extras (pip install -e ".[app]"). Without
+# them this module is skipped, like the other map tests, instead of stopping
+# the whole test run.
+pytest.importorskip("folium")
+pytest.importorskip("fpdf")
+
+from app_helpers import TODAY, ago, alert  # noqa: E402
+
+from travel_triage.followup import follow_ups  # noqa: E402
+from travel_triage.i18n import Translator  # noqa: E402
+from travel_triage.mapview import build_world_map, filter_alerts  # noqa: E402
+from travel_triage.places import default_gazetteer  # noqa: E402
+from travel_triage.reference import default_reference  # noqa: E402
+from travel_triage.report import build_note, to_pdf, to_text  # noqa: E402
+from travel_triage.rules import Level, assess  # noqa: E402
+from travel_triage.tour import STEPS, tour_patient  # noqa: E402
+from travel_triage.validation import form_problems  # noqa: E402
 
 
 @pytest.fixture(scope="module")
