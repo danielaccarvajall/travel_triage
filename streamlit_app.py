@@ -34,7 +34,7 @@ from travel_triage.followup import follow_ups  # noqa: E402
 from travel_triage.i18n import Translator, available_languages  # noqa: E402
 from travel_triage.mapview import build_map, build_world_map, filter_alerts  # noqa: E402
 from travel_triage.patient import Patient, Stop, StopKind  # noqa: E402
-from travel_triage.places import default_gazetteer  # noqa: E402
+from travel_triage.places import default_gazetteer, key  # noqa: E402
 from travel_triage.reference import default_reference  # noqa: E402
 from travel_triage.report import build_note, to_pdf, to_text  # noqa: E402
 from travel_triage.rules import (  # noqa: E402
@@ -80,7 +80,16 @@ def gazetteer():
 
 @st.cache_data(ttl=900, show_spinner=False)
 def alerts_and_status():
-    return load_alerts(load_settings().database_url)
+    """Outbreak alerts and source status, and whether the database could be read.
+
+    A missing, empty or unreadable database must not take the page down: the
+    assessment still runs on the endemic reference, and a banner says so.
+    """
+    try:
+        alerts, statuses = load_alerts(load_settings().database_url)
+    except Exception:
+        return [], [], False
+    return alerts, statuses, True
 
 
 @st.cache_data(ttl=900, show_spinner=False)
@@ -103,7 +112,7 @@ def cache_state() -> dict:
 # (see src/travel_triage/version.py).
 refresh_if_changed(cache_state(), code_version(), [reference, gazetteer, alerts_and_status, data_health])
 ref, gaz = reference(), gazetteer()
-alerts, statuses = alerts_and_status()
+alerts, statuses, alerts_ok = alerts_and_status()
 health = data_health()
 COUNTRIES = gaz.country_options()  # [(code, name)]
 NAME_TO_CODE = {name: code for code, name in COUNTRIES}
@@ -601,7 +610,13 @@ st.markdown(
 
 # Data freshness: the collector should update the database about every 6 hours.
 # If no update has succeeded for a day, say so clearly before anything else.
-if health is not None and health.stale:
+if not alerts_ok:
+    st.markdown(
+        f"<div class='tt-stale' id='tt-stale'><div class='tt-stale-head'>{icon('alert-triangle')}"
+        f"{esc(t('stale.unavailable_title'))}</div>{md_inline(t('stale.unavailable_body'))}</div>",
+        unsafe_allow_html=True,
+    )
+elif health is not None and health.stale:
     oldest = health.oldest_success_at
     age = (datetime.now(oldest.tzinfo) - oldest).total_seconds() / 3600 if oldest else None
     if age is None:
@@ -1039,6 +1054,13 @@ if patient is not None:
         missing = [s.place for s in patient.route if s.place and not s.place_found]
         if missing:
             st.caption(t("route.not_found", places=", ".join(missing)))
+        read_as = [
+            f"{s.place} → {s.place_matched}"
+            for s in patient.route
+            if s.place_found and s.place_matched and key(s.place_matched) not in key(s.place)
+        ]
+        if read_as:
+            st.caption(t("route.read_as", places="; ".join(read_as)))
         st.info(t("assess.unrelated"), icon=":material/info:")
 
     # ---- 6. results: one card per disease, two per row on wide screens ------------------------------
