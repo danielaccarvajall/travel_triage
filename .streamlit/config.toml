@@ -16,23 +16,25 @@ level = "warning"
 [theme]
 # Design system (see the top of assets/style.css for the full palette):
 # deep navy #102A43 for headings and navigation, ocean teal #087F8C for
-# interactive elements, amber #F2B84B for attention, blue-tinted page #F3F6FA.
+# interactive elements, marigold #FFB020 as the bright accent, amber #F2B84B for
+# attention, warm sand page #F6F1E7 with off-white cards.
 base = "light"
 primaryColor = "#087F8C"
-backgroundColor = "#F3F6FA"
-secondaryBackgroundColor = "#F6F9FC"
+backgroundColor = "#F6F1E7"
+secondaryBackgroundColor = "#FBF8F2"
 textColor = "#172B4D"
 linkColor = "#087F8C"
-borderColor = "#DFE7EF"
-dataframeBorderColor = "#DFE7EF"
-dataframeHeaderBackgroundColor = "#F3F6FA"
+borderColor = "#E6DFD3"
+dataframeBorderColor = "#E6DFD3"
+dataframeHeaderBackgroundColor = "#F6F1E7"
 baseFontSize = 17
 baseRadius = "10px"
 buttonRadius = "10px"
 showWidgetBorder = true
 # Plus Jakarta Sans for headings, navigation and numbers (distinctive, modern);
 # DM Sans for body text (open, round letters that read well in dense clinical text).
-# Both free (SIL Open Font Licence) and bundled in static/fonts: no font CDN needed.
+# Barlow Condensed (bold, upper case) for the large display titles and numbers only.
+# All three free (SIL Open Font Licence) and bundled in static/fonts: no font CDN needed.
 font = "DM Sans"
 headingFont = "Plus Jakarta Sans"
 headingFontWeights = [800, 700, 700, 700, 700, 700]
@@ -85,5 +87,23 @@ style = "normal"
 [[theme.fontFaces]]
 family = "Plus Jakarta Sans"
 url = "app/static/fonts/plus-jakarta-sans-latin-800-normal.woff2"
+weight = 800
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Barlow Condensed"
+url = "app/static/fonts/barlow-condensed-latin-600-normal.woff2"
+weight = 600
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Barlow Condensed"
+url = "app/static/fonts/barlow-condensed-latin-700-normal.woff2"
+weight = 700
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Barlow Condensed"
+url = "app/static/fonts/barlow-condensed-latin-800-normal.woff2"
 weight = 800
 style = "normal"

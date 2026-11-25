@@ -186,7 +186,7 @@
   "basis.none": "not placed",
   "assess.summary_title": "At a glance",
   "app.kicker": "Clinical decision support for returning travellers",
-  "app.credits": "Typefaces: Plus Jakarta Sans and DM Sans (SIL Open Font Licence). Icons: Tabler Icons (MIT). Header map drawn from Natural Earth (public domain). Country borders: Natural Earth (public domain). Optional map background © Esri, HERE, Garmin, © OpenStreetMap contributors and the GIS User Community.",
+  "app.credits": "Typefaces: Plus Jakarta Sans, DM Sans and Barlow Condensed (SIL Open Font Licence). Icons: Tabler Icons (MIT). Header map drawn from Natural Earth (public domain). Country borders: Natural Earth (public domain). Optional map background © Esri, HERE, Garmin, © OpenStreetMap contributors and the GIS User Community.",
   "patient.pregnant_help": "Required for women aged 12 to 55. Leave as 'Not asked' otherwise.",
   "form.choose": "Choose…",
   "form.choose_none_ok": "Choose… (leave empty if none)",
