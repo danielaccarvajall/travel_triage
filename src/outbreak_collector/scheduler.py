@@ -7,6 +7,12 @@ from .config import PROJECT_ROOT
 
 SCHEDULE_PATH = PROJECT_ROOT / "config" / "collection_schedule.toml"
 
+#: A source counts as due this many hours before its interval has fully passed.
+#: The workflow wakes up every hour, and GitHub starts each run a few minutes
+#: earlier or later than the last one. Without this slack a source collected at
+#: 12:20 would not be due at 14:17 (1.95 h later) and would wait until 15:17.
+EARLY_SLACK_HOURS = 0.25
+
 
 def load_schedule():
     """Load source-specific collection intervals."""
@@ -26,10 +32,10 @@ def interval_hours(source, schedule):
     return interval
 
 
-def due_sources(repo, available_sources, now=None):
+def due_sources(repo, available_sources, now=None, schedule=None):
     """Identify sources that are due for collection."""
     now = now or datetime.now(UTC)
-    schedule = load_schedule()
+    schedule = schedule or load_schedule()
 
     rows = {row["source"]: row for row in repo.source_status()}
 
@@ -48,7 +54,7 @@ def due_sources(repo, available_sources, now=None):
 
         elapsed = (now - last_attempt).total_seconds() / 3600
 
-        if elapsed >= interval_hours(source, schedule):
+        if elapsed >= interval_hours(source, schedule) - EARLY_SLACK_HOURS:
             due.append(source)
 
     return due
