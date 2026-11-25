@@ -736,23 +736,15 @@ with st.sidebar:
 # by scripts/build_banner_art.py. The source badges and the three figures on the right
 # come from the same source status as the sidebar (nothing here is invented).
 def hero_html() -> str:
+    """Overview header. Counts and source freshness live only in the KPI cards and the sidebar."""
     if statuses:
         badges = "".join(
             f"<span class='tt-hero-src' title='{esc(s.label)}: {esc(t('fresh.' + s.freshness()))}'>"
-            f"<span class='tt-dot {s.freshness()}'></span>{esc(SHORT_SOURCE.get(s.source, s.label))}</span>"
+            f"{esc(SHORT_SOURCE.get(s.source, s.label))}</span>"
             for s in statuses
         )
     else:
         badges = "".join(f"<span class='tt-hero-src'>{esc(x)}</span>" for x in t("chip.sources").split(" · "))
-    fresh = sum(1 for s in statuses if s.freshness() == "fresh")
-    ages = [s.age_hours() for s in statuses if s.age_hours() is not None]
-    stats = (
-        f"<div class='tt-stat'><div class='v'>{len(alerts)}</div><div class='k'>{esc(t('hero.reports'))}</div></div>"
-        f"<div class='tt-stat'><div class='v'>{fresh}<small>/{len(statuses)}</small></div>"
-        f"<div class='k'>{esc(t('hero.fresh'))}</div></div>"
-        f"<div class='tt-stat'><div class='v'>{esc(short_age(min(ages)) if ages else '—')}</div>"
-        f"<div class='k'>{esc(t('hero.last'))}</div></div>"
-    )
     return (
         "<div class='tt-banner'><div class='tt-banner-art'></div>"
         "<div class='tt-banner-text'>"
@@ -762,7 +754,7 @@ def hero_html() -> str:
         f"<div class='tt-hero-row'><span class='tt-hero-label'>{esc(t('hero.sources'))}</span>{badges}</div>"
         f"<div class='tt-chips'><span class='tt-chip'><span class='tt-chip-ico'>{ICONS['lock']}</span>{esc(t('chip.privacy'))}</span>"
         f"<span class='tt-chip'><span class='tt-chip-ico'>{ICONS['search']}</span>{esc(t('chip.explainable'))}</span></div>"
-        f"</div><div class='tt-hero-stats'>{stats}</div></div>"
+        "</div></div>"
     )
 
 
