@@ -653,7 +653,8 @@ NAV_ICONS = {
     "world": ":material/public:",
 }
 with st.container(key="topnav"):
-    nav_brand, nav_main, nav_lang = st.columns([1.15, 3, 0.75], vertical_alignment="center", gap="medium")
+    # The app name is already in the page header, so the bar holds only the pages and the language.
+    nav_main, nav_lang = st.columns([7, 1], vertical_alignment="center", gap="small")
     with nav_lang:
         langs = available_languages()
         lang = st.selectbox(
@@ -664,12 +665,6 @@ with st.container(key="topnav"):
             label_visibility="collapsed",
         )
     t = make_translator(lang)
-    nav_brand.markdown(
-        f"<div class='tt-brand'><span class='tt-brand-mark'>{ICONS['world']}</span>"
-        f"<div><div class='tt-brand-name'>Travel <span>Triage</span></div>"
-        f"<div class='tt-brand-sub'>{esc(t('sidebar.brand_sub'))}</div></div></div>",
-        unsafe_allow_html=True,
-    )
     with nav_main:
         # Re-assigning the value makes the browser redraw the chosen view after a language
         # change (the option labels change, and the radio otherwise showed nothing selected).
