@@ -48,6 +48,7 @@ from travel_triage.rules import (  # noqa: E402
 from travel_triage.tour import STEPS as TOUR_STEPS  # noqa: E402
 from travel_triage.tour import tour_patient
 from travel_triage.validation import form_problems  # noqa: E402
+from travel_triage.version import code_version, refresh_if_changed  # noqa: E402
 
 st.set_page_config(page_title="Travel Triage", page_icon=":material/travel_explore:", layout="wide")
 
@@ -91,6 +92,16 @@ def data_health():
         return None
 
 
+@st.cache_resource
+def cache_state() -> dict:
+    """Which version of the code and data the cached objects above were built from."""
+    return {}
+
+
+# A redeploy can keep the server process, and with it the cached objects built by
+# the previous code. Rebuild them whenever the code or data changed
+# (see src/travel_triage/version.py).
+refresh_if_changed(cache_state(), code_version(), [reference, gazetteer, alerts_and_status, data_health])
 ref, gaz = reference(), gazetteer()
 alerts, statuses = alerts_and_status()
 health = data_health()
