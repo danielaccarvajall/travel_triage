@@ -214,3 +214,19 @@ def test_results_use_categories_not_probabilities():
     assert "Must not miss · act today" in malaria  # separate warning, not a probability
     assert "Dates and incubation" in malaria and "Symptoms" in malaria  # evidence in blocks
     assert not any(">HIGH<" in c or ">LOW<" in c for c in cards)
+
+
+def test_risk_maps_are_shown_without_a_click():
+    """The town-level malaria map is visible by default where it matters."""
+    from travel_triage.grids import GRID_FILE
+
+    if not GRID_FILE.exists():
+        pytest.skip("risk layers not built")
+    at = _app()
+    at.sidebar.button(key="tour_start").click().run()
+    for _ in range(5):
+        at.sidebar.button(key="tour_next").click().run()  # step 6: the map
+    assert not at.exception
+    assert at.session_state["map_layer"] == "pf"  # malaria flagged: its map is on
+    at.sidebar.radio(key="view").set_value("world").run()
+    assert not at.exception and at.session_state["world_layer"] == "pf"
