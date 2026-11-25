@@ -17,6 +17,7 @@ SOURCE_LABELS = {
     "cdc_notices": "CDC Travel Health Notices",
     "ecdc": "ECDC",
     "fcdo": "UK FCDO travel advice",
+    "ukhsa": "UKHSA outbreaks under monitoring",
 }
 
 
