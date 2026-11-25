@@ -574,7 +574,7 @@ iframe[title*="st_folium"], [data-testid="stCustomComponentV1"] { border-radius:
 .st-key-topnav .tt-brand { border-bottom: 0; padding: 0; margin: 0; }
 .st-key-topnav .tt-brand-name { color: var(--tt-navy); }
 .st-key-topnav .tt-brand-name span { color: var(--tt-teal); }
-.st-key-topnav .tt-brand-sub { color: var(--tt-muted); }
+.st-key-topnav .tt-brand-sub { color: var(--tt-muted); white-space: nowrap; }
 .st-key-topnav [role="radiogroup"] { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: center; }
 .st-key-topnav [data-testid="stRadioOption"] { position: relative; margin: 0 !important; padding: .55rem 1.05rem; border-radius: 11px;
   cursor: pointer; transition: background var(--tt-ease), color var(--tt-ease), transform var(--tt-ease); }
@@ -684,3 +684,10 @@ p, li, .stMarkdown { line-height: 1.6; }
 .tt-cta-ill { display: flex; justify-content: center; align-items: flex-end; height: 12rem; border-radius: 14px; margin: -.2rem 0 .9rem;
   background: radial-gradient(ellipse at 50% 100%, #CDEDE7 0%, var(--tt-teal-50) 55%, #FBF3E2 100%); overflow: hidden; }
 .tt-cta-ill { align-items: center; } .tt-cta-ill img { height: 10rem; width: auto; }
+
+/* top navigation on laptop screens with the sidebar open: keep the three pages on one line */
+@media (max-width: 1600px) {
+  .st-key-topnav [role="radiogroup"] { flex-wrap: nowrap; gap: .15rem; }
+  .st-key-topnav [data-testid="stRadioOption"] { padding: .5rem .7rem; }
+  .st-key-topnav [data-testid="stRadioOption"] p { font-size: .92rem; }
+}
