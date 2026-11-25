@@ -36,3 +36,16 @@ mening = ["meningococcal", "meningitis", "neisseria meningitidis"]
 oropouche = ["oropouche"]
 wnv = ["west nile"]
 polio = ["polio", "poliovirus", "poliomyelitis", "cvdpv", "cvdpv1", "cvdpv2", "cvdpv3", "wpv1"]
+# "sleeping sickness" maps to BOTH forms because most reports do not name the
+# subspecies (same reasoning as "malaria" above).
+hat_rhodesiense = ["rhodesiense", "t. b. rhodesiense", "trypanosoma brucei rhodesiense", "east african trypanosomiasis", "sleeping sickness", "human african trypanosomiasis", "african trypanosomiasis"]
+hat_gambiense = ["gambiense", "t. b. gambiense", "trypanosoma brucei gambiense", "west african trypanosomiasis", "sleeping sickness", "human african trypanosomiasis", "african trypanosomiasis"]
+# Only the visceral form is in the table: a bare "leishmaniasis" is usually the
+# cutaneous form, so it is deliberately NOT an alias.
+vl = ["visceral leishmaniasis", "kala-azar", "kala azar"]
+rvf = ["rift valley fever", "RVF"]
+plague = ["plague", "yersinia pestis", "bubonic plague", "pneumonic plague", "septicaemic plague", "septicemic plague"]
+melioidosis = ["melioidosis", "burkholderia pseudomallei"]
+brucellosis = ["brucellosis", "brucella"]
+nipah = ["nipah"]
+diphtheria = ["diphtheria", "corynebacterium diphtheriae"]

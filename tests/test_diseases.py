@@ -14,6 +14,17 @@ import pytest
         ("Hepatitis A in Costa Rica", {"hav"}),
         ("Crimean-Congo haemorrhagic fever – Iraq", {"cchf"}),
         ("Côte d’Ivoire: dengue", {"dengue"}),
+        ("Rift Valley fever – Senegal", {"rvf"}),
+        ("Plague - Democratic Republic of the Congo", {"plague"}),
+        ("Nipah virus infection - India", {"nipah"}),
+        ("Diphtheria - Nigeria", {"diphtheria"}),
+        ("Melioidosis cases after flooding in Thailand", {"melioidosis"}),
+        ("Brucellosis linked to raw milk cheese", {"brucellosis"}),
+        ("Visceral leishmaniasis (kala-azar) - Kenya", {"vl"}),
+        (
+            "Rhodesiense sleeping sickness in a traveller returning from Zambia",
+            {"hat_rhodesiense", "hat_gambiense"},
+        ),
     ],
 )
 def test_title_matches(diseases, title, expected):
@@ -22,6 +33,11 @@ def test_title_matches(diseases, title, expected):
 
 def test_generic_malaria_maps_to_both_species(diseases):
     assert {d.id for d in diseases.match("Malaria in Panama")} == {"malaria_pf", "malaria_pv"}
+
+
+def test_cutaneous_leishmaniasis_is_not_visceral(diseases):
+    # Only the visceral form is in the table; a bare "leishmaniasis" is usually cutaneous.
+    assert diseases.match("Cutaneous leishmaniasis in Syria") == []
 
 
 def test_title_wins_over_body(diseases):
