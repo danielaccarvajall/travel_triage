@@ -69,10 +69,24 @@ class Enricher:
     def enrich(self, item: RawItem, connector: Connector, now: datetime | None = None) -> list[Alert]:
         now = now or datetime.now(UTC)
         body = item.full_text
-        matched = self.diseases.match(item.title, body)
+        disease_title, disease_body = connector.disease_match_inputs(item)
+        matched = self.diseases.match(disease_title, disease_body)
         if not connector.accept(item, [d.id for d in matched]):
             return []
-        locations = self.geo.resolve(item.title, body, item.country_hints)
+        geo_title, geo_body, geo_hints = connector.geo_match_inputs(item)
+        if connector.strict_country_hints:
+            if not geo_hints or any(self.geo.gaz.country_code(hint) is None for hint in geo_hints):
+                log.warning(
+                    "Unresolved structured location for %s: %s",
+                    item.source_item_id,
+                    geo_hints,
+                )
+                return []
+
+        locations = self.geo.resolve(geo_title, geo_body, geo_hints)
+
+        if connector.strict_country_hints and not locations:
+            return []
         status, reason = decide_status(item, now)
         targets = matched or [None]
         return [

@@ -75,6 +75,16 @@ class Connector(ABC):
     def parse_detail(self, html: str) -> str:
         return ""
 
+    def disease_match_inputs(self, item: RawItem) -> tuple[str, str]:
+        """Text used for disease recognition."""
+        return item.title, item.full_text
+
+    strict_country_hints = False
+
+    def geo_match_inputs(self, item: RawItem) -> tuple[str, str, list[str]]:
+        """Text and country hints used for geographical resolution."""
+        return item.title, item.full_text, item.country_hints
+
     def accept(self, item: RawItem, disease_ids: list[str]) -> bool:
         """Should this item become alerts? Default: if a disease was found,
         or if the source keeps unmatched items (``keep_unmatched``)."""

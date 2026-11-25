@@ -22,7 +22,7 @@ validity_days = { cdc_notices = 365, fcdo = 180, who_don = 120, ecdc = 90 }
 # Sources whose items are travel advice rather than reports of cases in that
 # country (e.g. "Ebola screening on arrival in Ghana"). Shown as context; on
 # their own they never make an "outbreak at a visited place" link.
-context_only_sources = ["fcdo"]
+context_only_sources = ["fcdo", "ukhsa"]
 # Patient place and alert both have a precise location (city or region) and
 # they are further apart than this: treated as "same country, far away".
 far_km = 500
