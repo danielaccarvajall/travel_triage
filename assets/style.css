@@ -7,8 +7,9 @@
    Aqua    #36B8A8  highlights on dark backgrounds
    Teal-50 #E3F5F2  selected / soft teal surfaces
    Amber   #F2B84B  warnings and things that need attention
-   Page    #F3F6FA  blue-tinted page background; content sits on white cards
-   Text    #172B4D primary, #4B5B70 secondary (7:1 on white, WCAG AAA); borders #DFE7EF
+   Marigold #FFB020 bright accent on dark surfaces and as a fill (never as text on light backgrounds)
+   Page    #F6F1E7  warm sand page background; content sits on white cards
+   Text    #172B4D primary, #4B5B70 secondary (7:1 on white, WCAG AAA); borders #E6DFD3
 
    Result colours are semantic and kept apart from the brand colours: coral red for
    "potential exposure identified", amber for "possible match" / "insufficient
@@ -17,8 +18,8 @@
 
 :root {
   --tt-navy: #102A43; --tt-navy-2: #183B5C; --tt-teal: #087F8C; --tt-teal-d: #066A75; --tt-aqua: #36B8A8;
-  --tt-teal-50: #E3F5F2; --tt-amber: #F2B84B; --tt-amber-d: #8A5A00; --tt-amber-50: #FEF6E4;
-  --tt-bg: #F3F6FA; --tt-card: #FFFFFF; --tt-text: #172B4D; --tt-muted: #4B5B70; --tt-line: #DFE7EF;
+  --tt-teal-50: #E3F5F2; --tt-amber: #F2B84B; --tt-marigold: #FFB020; --tt-amber-d: #8A5A00; --tt-amber-50: #FEF6E4;
+  --tt-bg: #F6F1E7; --tt-card: #FFFFFF; --tt-text: #172B4D; --tt-muted: #4B5B70; --tt-line: #E6DFD3;
   --tt-red: #C2412D; --tt-red-d: #9B2C1F; --tt-red-50: #FDEEEB; --tt-green: #1F8A5B; --tt-green-50: #E3F4EA;
   --tt-slate: #64748B; --tt-slate-50: #EEF2F6;
   --tt-radius: 14px; --tt-radius-s: 10px;
@@ -647,3 +648,38 @@ p, li, .stMarkdown { line-height: 1.6; }
 [data-testid="stSidebar"] .tt-brand-sub, .tt-src-text span, .tt-hero-label, .tt-dark-head p, .tt-dark-h, .tt-dark-note, .tt-dark-legend { color: #C6D4E1 !important; }
 [data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] svg, [data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] span { color: #C6D4E1; }
 .tt-dark-note { font-size: .85rem; }
+
+/* ---------- display type: Barlow Condensed, upper case ----------
+   Only for the large titles and numbers that people scan (header, page titles, KPI values, the
+   dark Overview panels). Form labels, results and body text stay in DM Sans / Plus Jakarta Sans. */
+.tt-banner h1, .tt-pagehead h1, .tt-kpi-value, .tt-dark-head h2, .tt-tile .n {
+  font-family: "Barlow Condensed", "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif !important;
+  text-transform: uppercase; letter-spacing: .01em !important; font-weight: 800; }
+.tt-banner h1 { font-size: 3.6rem; line-height: .95; }
+.tt-pagehead h1 { font-size: 2.3rem; line-height: 1; }
+.tt-kpi-value { font-size: 2.9rem; }
+.tt-kpi-value small { font-family: inherit; font-size: 1.5rem; }
+.tt-dark-head h2 { font-size: 1.85rem; line-height: 1.05; }
+.tt-tile .n { font-size: 2.6rem; }
+.tt-tiles:not(.four) .tt-tile .n { font-size: 2.2rem; }
+@media (max-width: 700px) { .tt-banner h1 { font-size: 2.6rem; } .tt-pagehead h1 { font-size: 1.9rem; } }
+
+/* marigold accent: on navy and as fills only */
+.tt-kicker { color: var(--tt-marigold); }
+.tt-banner::after { background: linear-gradient(90deg, var(--tt-teal), var(--tt-aqua) 45%, var(--tt-marigold)); height: 4px; }
+.tt-kpi { border-top: 4px solid var(--c, var(--tt-teal)); }
+.tt-dark-head h2 { color: #fff; }
+.st-key-dark_overview .tt-live { border-color: rgba(255,176,32,.45); }
+
+/* ---------- photos (optional; see static/img/photos/CREDITS.md) ---------- */
+.tt-banner-photo { position: absolute; inset: 0; background-size: cover; background-position: center 40%; }
+.tt-banner.has-photo .tt-banner-photo::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(100deg, rgba(11,31,51,.97) 0%, rgba(16,42,67,.92) 38%, rgba(14,58,78,.55) 70%, rgba(14,58,78,.25) 100%); }
+.tt-banner.has-photo .tt-banner-art { opacity: .28; }
+.tt-banner.has-photo { min-height: 19rem; }
+.tt-pagehead { position: relative; }
+.tt-pagehead-photo { margin-left: auto; align-self: stretch; width: 15rem; min-height: 5.5rem; border-radius: 14px; flex: none;
+  background-size: cover; background-position: center; box-shadow: var(--tt-shadow); border: 3px solid #fff; }
+@media (max-width: 900px) { .tt-pagehead-photo { display: none; } }
+.tt-cta-photo { height: 11rem; border-radius: 12px; background-size: cover; background-position: center 30%; margin: -.2rem 0 .8rem;
+  box-shadow: inset 0 -40px 40px -30px rgba(16,42,67,.35); }
