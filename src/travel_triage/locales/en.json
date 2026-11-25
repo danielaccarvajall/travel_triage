@@ -186,7 +186,7 @@
   "basis.none": "not placed",
   "assess.summary_title": "At a glance",
   "app.kicker": "Clinical decision support for returning travellers",
-  "app.credits": "Typeface: Public Sans (SIL Open Font Licence). Icons: Tabler Icons (MIT). Header map drawn from Natural Earth (public domain). Country borders: Natural Earth (public domain). Optional map background © Esri, HERE, Garmin, © OpenStreetMap contributors and the GIS User Community.",
+  "app.credits": "Typeface: Inter (SIL Open Font Licence). Icons: Tabler Icons (MIT). Header map drawn from Natural Earth (public domain). Country borders: Natural Earth (public domain). Optional map background © Esri, HERE, Garmin, © OpenStreetMap contributors and the GIS User Community.",
   "patient.pregnant_help": "Required for women aged 12 to 55. Leave as 'Not asked' otherwise.",
   "form.choose": "Choose…",
   "form.choose_none_ok": "Choose… (leave empty if none)",
@@ -329,5 +329,11 @@
   "fresh.late": "Late: over 12 h",
   "fresh.stale": "Out of date: over 24 h",
   "fresh.never": "Never updated",
-  "fresh.error": "Last run failed"
+  "fresh.error": "Last run failed",
+  "hero.sources": "Sources",
+  "hero.reports": "outbreak reports",
+  "hero.fresh": "sources up to date",
+  "hero.last": "since the last update",
+  "sidebar.brand_sub": "Returning traveller triage",
+  "form.assess_header": "Risk assessment"
 }

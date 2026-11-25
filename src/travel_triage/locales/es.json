@@ -244,7 +244,7 @@
   "basis.none": "sin localizar",
   "assess.summary_title": "Resumen",
   "app.kicker": "Apoyo a la decisión clínica para viajeros que regresan",
-  "app.credits": "Tipografía: Public Sans (SIL Open Font Licence). Iconos: Tabler Icons (MIT). Mapa de la cabecera dibujado con Natural Earth (dominio público). Fronteras: Natural Earth (dominio público). Mapa de fondo opcional © Esri, HERE, Garmin, © colaboradores de OpenStreetMap y la comunidad de usuarios de SIG.",
+  "app.credits": "Tipografía: Inter (SIL Open Font Licence). Iconos: Tabler Icons (MIT). Mapa de la cabecera dibujado con Natural Earth (dominio público). Fronteras: Natural Earth (dominio público). Mapa de fondo opcional © Esri, HERE, Garmin, © colaboradores de OpenStreetMap y la comunidad de usuarios de SIG.",
   "patient.pregnant_help": "Obligatorio en mujeres de 12 a 55 años. Si no, deje 'No preguntado'.",
   "form.choose": "Elija…",
   "form.choose_none_ok": "Elija… (vacío si ninguna)",
@@ -387,5 +387,11 @@
   "fresh.late": "Con retraso: más de 12 h",
   "fresh.stale": "Desactualizada: más de 24 h",
   "fresh.never": "Nunca actualizada",
-  "fresh.error": "Falló la última ejecución"
+  "fresh.error": "Falló la última ejecución",
+  "hero.sources": "Fuentes",
+  "hero.reports": "informes de brotes",
+  "hero.fresh": "fuentes al día",
+  "hero.last": "desde la última actualización",
+  "sidebar.brand_sub": "Triaje del viajero que regresa",
+  "form.assess_header": "Evaluación del riesgo"
 }

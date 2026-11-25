@@ -118,6 +118,7 @@ health = data_health()
 COUNTRIES = gaz.country_options()  # [(code, name)]
 NAME_TO_CODE = {name: code for code, name in COUNTRIES}
 CODE_TO_NAME = {code: name for code, name in COUNTRIES}
+SHORT_SOURCE = {"who_don": "WHO", "cdc_notices": "CDC", "ecdc": "ECDC", "fcdo": "UK FCDO"}
 
 
 def make_translator(lang: str) -> Translator:
@@ -325,14 +326,27 @@ def esc(text) -> str:
     return html.escape(str(text))
 
 
-def section(icon_name: str, title: str, colour: str, num: str = "", hint: str = "", anchor: str = "") -> None:
-    """A bold coloured band that opens each part of the page (``anchor``: id to scroll to)."""
+def section(icon_name: str, title: str, accent: str, num: str = "", hint: str = "", anchor: str = "") -> None:
+    """The heading that opens each part of the page: step number, icon, title and a short hint.
+
+    ``accent`` is one of the design-system roles in assets/style.css: "navy" (patient and
+    results), "teal" (travel, maps) or "amber" (things that need attention).
+    ``anchor``: id to scroll to (guided demo).
+    """
+    anchor_attr = f" id='{anchor}'" if anchor else ""
+    number = f"<span class='tt-num'>{esc(num)}</span>" if num else ""
+    hint_html = f"<div class='tt-hint'>{esc(hint)}</div>" if hint else ""
     st.markdown(
-        f"<div class='tt-section {colour}'{f' id={chr(39)}{anchor}{chr(39)}' if anchor else ''}><span class='tt-ico'>{ICONS.get(icon_name, '')}</span><h2>{esc(title)}</h2>"
-        f"<span class='tt-num'>{esc(num)}</span></div>"
-        + (f"<div class='tt-hint'>{esc(hint)}</div>" if hint else ""),
+        f"<div class='tt-section {accent}'{anchor_attr}>{number}"
+        f"<span class='tt-ico'>{ICONS.get(icon_name, '')}</span>"
+        f"<div class='tt-section-text'><h2>{esc(title)}</h2>{hint_html}</div></div>",
         unsafe_allow_html=True,
     )
+
+
+def side_label(icon_name: str, text: str) -> None:
+    """A small heading in the sidebar navigation panel."""
+    st.markdown(f"<div class='tt-side-label'>{icon(icon_name)}{esc(text)}</div>", unsafe_allow_html=True)
 
 
 def md_inline(text: str) -> str:
@@ -417,6 +431,13 @@ CATEGORY_CLASS = {
     "no_match": "not_flagged",
 }
 BLOCKS = ("alert", "timing", "symptoms", "exposure")
+# One icon per evidence block: where (geography), when (timing), what (symptoms), how (exposure).
+BLOCK_ICONS = {
+    "alert": "map-pin",
+    "timing": "calendar-time",
+    "symptoms": "activity-heartbeat",
+    "exposure": "shield-check",
+}
 LEVEL_KEY = {
     "potential_exposure": "high",
     "possible_match": "low",
@@ -437,10 +458,31 @@ def card_blocks(d: DiseaseAssessment, t) -> str:
             seen.add(text)
             grouped[evidence_block(r.code)].append(f"<li class='{r.kind}'>{esc(text)}</li>")
     return "".join(
-        f"<div class='tt-block'><div class='tt-block-h'>{esc(t('block.' + b))}</div>"
+        f"<div class='tt-block {b}'><div class='tt-block-h'>{icon(BLOCK_ICONS[b])}{esc(t('block.' + b))}</div>"
         f"<ul class='tt-why'>{''.join(items[:3])}</ul></div>"
         for b, items in grouped.items()
         if items
+    )
+
+
+def card_sources(d: DiseaseAssessment, t) -> str:
+    """Who published the reports behind this result, and when (newest first, at most three)."""
+    seen, chips = set(), []
+    items = [e for e in d.evidence if not e.context_only]
+    for e in sorted(items, key=lambda e: e.alert.published or date.min, reverse=True):
+        a = e.alert
+        label = f"{SHORT_SOURCE.get(a.source, a.source_label)} · {a.published.isoformat() if a.published else '—'}"
+        if label in seen:
+            continue
+        seen.add(label)
+        chips.append(f"<span class='tt-src-chip'>{esc(label)}</span>")
+    if not chips:
+        return ""
+    more = len({e.alert.alert_id for e in items}) - len(chips)
+    extra = f"<span class='tt-src-more'>+{more}</span>" if more > 0 and len(chips) >= 3 else ""
+    return (
+        f"<div class='tt-card-src'>{icon('file-text')}<span class='tt-card-src-h'>{esc(t('assess.evidence'))}</span>"
+        f"{''.join(chips[:3])}{extra}</div>"
     )
 
 
@@ -460,20 +502,22 @@ def render_disease(d: DiseaseAssessment, t) -> None:
         else ""
     )
     flag = (
-        f"<div class='tt-flag'>{icon('alert-triangle')}{esc(dis.red_flag)}</div>"
+        f"<div class='tt-flag'>{icon('alert-triangle')}<span>{esc(dis.red_flag)}</span></div>"
         if dis.red_flag and d.level != Level.NOT_FLAGGED
         else ""
     )
     tests = (
-        f"<div class='tt-tests'>{icon('flask')}<b>{esc(t('assess.tests'))}:</b> {esc(dis.suggested_tests)}</div>"
+        f"<div class='tt-tests'>{icon('flask')}<div><b>{esc(t('assess.tests'))}</b>"
+        f"<span>{esc(dis.suggested_tests)}</span></div></div>"
         if d.level != Level.NOT_FLAGGED and dis.suggested_tests
         else ""
     )
     st.markdown(
         f"<div class='tt-card {lvl}'><div class='tt-card-head'>"
-        f"<span class='tt-name'>{esc(dis.name)}</span>{act}"
+        f"<div class='tt-card-title'><span class='tt-name'>{esc(dis.name)}</span></div>"
+        f"<div class='tt-card-tags'>{act}"
         + "".join(f"<span class='tt-tag'>{esc(x)}</span>" for x in tags)
-        + f"</div><div class='tt-card-body'>{card_blocks(d, t)}{flag}{tests}</div></div>",
+        + f"</div></div><div class='tt-card-body'>{card_blocks(d, t)}{flag}{tests}{card_sources(d, t)}</div></div>",
         unsafe_allow_html=True,
     )
 
@@ -589,11 +633,21 @@ demo_cases = {c["id"]: c for c in load_demo_cases()}
 st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
 with st.sidebar:
+    brand = st.container()  # filled once the language is known
     langs = available_languages()
     lang = st.selectbox("Language / Idioma", list(langs), format_func=lambda c: langs[c], key="lang")
     t = make_translator(lang)
+    brand.markdown(
+        f"<div class='tt-brand'><span class='tt-brand-mark'>{ICONS['world']}</span>"
+        f"<div><div class='tt-brand-name'>Travel <span>Triage</span></div>"
+        f"<div class='tt-brand-sub'>{esc(t('sidebar.brand_sub'))}</div></div></div>",
+        unsafe_allow_html=True,
+    )
 
-    st.subheader(t("view.title"))
+    side_label("layout-dashboard", t("view.title"))
+    # Re-assigning the value makes the browser redraw the chosen view after a language
+    # change (the option labels change, and the radio otherwise showed nothing selected).
+    st.session_state.view = st.session_state.view
     st.radio(
         t("view.title"),
         ["assess", "world"],
@@ -603,10 +657,10 @@ with st.sidebar:
         format_func=lambda v: t(f"view.{v}"),
     )
 
-    st.subheader(t("tour.sidebar_title"))
+    side_label("route", t("tour.sidebar_title"))
     tour_box = st.container()  # filled below, once the tour helpers are defined
 
-    st.subheader(t("sidebar.demo"))
+    side_label("users-group", t("sidebar.demo"))
     st.selectbox(
         t("sidebar.demo"),
         [None, *demo_cases],
@@ -639,36 +693,60 @@ with st.sidebar:
         )
         st.caption(t("sidebar.margin_caption"))
 
-    st.subheader(t("sidebar.data"))
-    st.caption(t("sidebar.schedule"))
+    side_label("database", t("sidebar.data"))
+    # Green: updated recently. Amber: late (a run was missed). Red: out of date, never
+    # updated or the last run failed. The state comes from SourceStatus.freshness().
     st.markdown(
-        "".join(
-            f"<div class='tt-src'><span class='tt-dot {s.freshness()}'></span>"
-            f"<div><b>{esc(s.label)}</b><br>{esc(human_age(s.age_hours(), t))}"
-            f"{' · ' + esc(t('fresh.' + s.freshness())) if s.freshness() != 'fresh' else ''}</div></div>"
+        "<div class='tt-src-list'>"
+        + "".join(
+            f"<div class='tt-src {s.freshness()}'><span class='tt-dot {s.freshness()}'></span>"
+            f"<div class='tt-src-text'><b>{esc(s.label)}</b><span>{esc(human_age(s.age_hours(), t))}</span>"
+            f"<span class='tt-fresh {s.freshness()}'>{esc(t('fresh.' + s.freshness()))}</span></div></div>"
             for s in statuses
-        ),
+        )
+        + "</div>",
         unsafe_allow_html=True,
     )
-    st.caption(t("sidebar.alerts_count", n=len(alerts)))
+    st.caption(t("sidebar.schedule") + " " + t("sidebar.alerts_count", n=len(alerts)))
+
 
 # ---- header ---------------------------------------------------------------------------
 # Background art: static/img/world.svg, drawn from Natural Earth (public domain)
-# by scripts/build_banner_art.py.
-st.markdown(
-    "<div class='tt-banner'><div class='tt-banner-art'></div><div class='tt-banner-text'>"
-    f"<div class='tt-kicker'>{esc(t('app.kicker'))}</div>"
-    f"<h1>Travel <span>Triage</span></h1>"
-    f"<div class='tt-sub'>{esc(t('app.tagline'))}</div>"
-    f"<div class='tt-chips'><span class='tt-chip'>{icon('world')}{esc(t('chip.sources'))}</span>"
-    f"<span class='tt-chip'>{icon('lock')}{esc(t('chip.privacy'))}</span>"
-    f"<span class='tt-chip'>{icon('search')}{esc(t('chip.explainable'))}</span></div></div></div>"
-    "<div class='tt-stripe'><span style='background:#1d5fa8'></span><span style='background:#0e8a8c'></span>"
-    "<span style='background:#2e8b57'></span><span style='background:#e8a317'></span>"
-    "<span style='background:#d64545'></span><span style='background:#6a3fa0'></span></div>"
-    f"<div class='tt-disclaimer'>{md_inline(t('app.disclaimer'))}</div>",
-    unsafe_allow_html=True,
-)
+# by scripts/build_banner_art.py. The source badges and the three figures on the right
+# come from the same source status as the sidebar (nothing here is invented).
+def hero_html() -> str:
+    if statuses:
+        badges = "".join(
+            f"<span class='tt-hero-src' title='{esc(s.label)}: {esc(t('fresh.' + s.freshness()))}'>"
+            f"<span class='tt-dot {s.freshness()}'></span>{esc(SHORT_SOURCE.get(s.source, s.label))}</span>"
+            for s in statuses
+        )
+    else:
+        badges = "".join(f"<span class='tt-hero-src'>{esc(x)}</span>" for x in t("chip.sources").split(" · "))
+    fresh = sum(1 for s in statuses if s.freshness() == "fresh")
+    ages = [s.age_hours() for s in statuses if s.age_hours() is not None]
+    stats = (
+        f"<div class='tt-stat'><div class='v'>{len(alerts)}</div><div class='k'>{esc(t('hero.reports'))}</div></div>"
+        f"<div class='tt-stat'><div class='v'>{fresh}<small>/{len(statuses)}</small></div>"
+        f"<div class='k'>{esc(t('hero.fresh'))}</div></div>"
+        f"<div class='tt-stat'><div class='v'>{esc(short_age(min(ages)) if ages else '—')}</div>"
+        f"<div class='k'>{esc(t('hero.last'))}</div></div>"
+    )
+    return (
+        "<div class='tt-banner'><div class='tt-banner-art'></div>"
+        "<div class='tt-banner-text'>"
+        f"<div class='tt-kicker'>{esc(t('app.kicker'))}</div>"
+        "<h1><b class='tt-h1-a'>Travel</b> <b class='tt-h1-b'>Triage</b></h1>"
+        f"<div class='tt-sub'>{esc(t('app.tagline'))}</div>"
+        f"<div class='tt-hero-row'><span class='tt-hero-label'>{esc(t('hero.sources'))}</span>{badges}</div>"
+        f"<div class='tt-chips'><span class='tt-chip'><span class='tt-chip-ico'>{ICONS['lock']}</span>{esc(t('chip.privacy'))}</span>"
+        f"<span class='tt-chip'><span class='tt-chip-ico'>{ICONS['search']}</span>{esc(t('chip.explainable'))}</span></div>"
+        f"</div><div class='tt-hero-stats'>{stats}</div></div>"
+        f"<div class='tt-disclaimer'>{icon('info-circle')}<div>{md_inline(t('app.disclaimer'))}</div></div>"
+    )
+
+
+st.markdown(hero_html(), unsafe_allow_html=True)
 
 # Data freshness: the collector should update the database about every 6 hours.
 # If no update has succeeded for a day, say so clearly before anything else.
@@ -696,7 +774,6 @@ elif health is not None and health.stale:
 
 # ---- worldwide outbreak map (no patient) ----------------------------------------------------------
 LAYER_DIR = LAYERS_FILE.parent
-SHORT_SOURCE = {"who_don": "WHO", "cdc_notices": "CDC", "ecdc": "ECDC", "fcdo": "UK FCDO"}
 
 
 def risk_layer_picker(key: str, default: str | None):
@@ -715,6 +792,22 @@ def risk_layer_picker(key: str, default: str | None):
     return (t(f"layer.{choice}"), layers[choice], LAYER_DIR / f"{choice}.png") if choice in layers else None
 
 
+def map_note() -> None:
+    """How to read the map: what each symbol means and how precisely each report is placed."""
+    st.markdown(
+        f"<div class='tt-map-note'>{icon('info-circle')}<div>{md_inline(t('map.legend'))}</div></div>",
+        unsafe_allow_html=True,
+    )
+
+
+def footer() -> None:
+    st.markdown(
+        f"<div class='tt-footer'><div>{icon('lock')}<span>{md_inline(t('app.privacy'))}</span></div>"
+        f"<div class='tt-footer-credits'>{esc(t('app.credits'))}</div></div>",
+        unsafe_allow_html=True,
+    )
+
+
 def risk_legend(risk_layer) -> None:
     if not risk_layer:
         return
@@ -731,13 +824,13 @@ def risk_legend(risk_layer) -> None:
 
 
 def render_world() -> None:
-    section("world", t("world.header"), "purple", "", t("world.hint"), anchor="tt-world")
+    section("world", t("world.header"), "teal", "", t("world.hint"), anchor="tt-world")
     today = date.today()
     present = sorted(
         {a.disease_id for a in alerts if a.disease_id and not a.is_advice},
         key=lambda d: ref.diseases[d].name if d in ref.diseases else d,
     )
-    with st.container(border=True):
+    with st.container(border=True, key="card_world_filters"):
         c1, c2, c3, c4 = st.columns([2, 1.3, 1.3, 1.2])
         chosen = c1.multiselect(
             t("world.diseases"),
@@ -778,21 +871,22 @@ def render_world() -> None:
     precise = sum(1 for a in shown if any(p.precision in ("city", "admin1") for p in a.places))
     st.markdown(
         "<div class='tt-tiles four'>"
-        f"<div class='tt-tile blue'><div class='n'>{len(shown)}</div><div class='l'>{esc(t('world.tile_reports'))}</div></div>"
-        f"<div class='tt-tile teal'><div class='n'>{len({a.disease_id for a in shown})}</div><div class='l'>{esc(t('world.tile_diseases'))}</div></div>"
-        f"<div class='tt-tile purple'><div class='n'>{len(countries)}</div><div class='l'>{esc(t('world.tile_countries'))}</div></div>"
-        f"<div class='tt-tile nf'><div class='n'>{precise}</div><div class='l'>{esc(t('world.tile_precise'))}</div></div>"
+        f"<div class='tt-tile blue'><span class='tt-tile-ico'>{ICONS['file-text']}</span><div class='n'>{len(shown)}</div><div class='l'>{esc(t('world.tile_reports'))}</div></div>"
+        f"<div class='tt-tile teal'><span class='tt-tile-ico'>{ICONS['virus']}</span><div class='n'>{len({a.disease_id for a in shown})}</div><div class='l'>{esc(t('world.tile_diseases'))}</div></div>"
+        f"<div class='tt-tile purple'><span class='tt-tile-ico'>{ICONS['world']}</span><div class='n'>{len(countries)}</div><div class='l'>{esc(t('world.tile_countries'))}</div></div>"
+        f"<div class='tt-tile nf'><span class='tt-tile-ico'>{ICONS['map-pin']}</span><div class='n'>{precise}</div><div class='l'>{esc(t('world.tile_precise'))}</div></div>"
         "</div>",
         unsafe_allow_html=True,
     )
     from streamlit_folium import st_folium
 
-    m1, m2 = st.columns([3, 1.2], vertical_alignment="bottom")
-    with m1:
-        risk_layer = risk_layer_picker("world_layer", default="pf")
-    with m2:
-        tiles = st.toggle(t("map.tiles"), value=False, help=t("map.tiles_help"), key="world_tiles")
-    risk_legend(risk_layer)
+    with st.container(border=True, key="card_world_map"):
+        m1, m2 = st.columns([2.4, 1.6], vertical_alignment="bottom")
+        with m1:
+            risk_layer = risk_layer_picker("world_layer", default="pf")
+        with m2:
+            tiles = st.toggle(t("map.tiles"), value=False, help=t("map.tiles_help"), key="world_tiles")
+        risk_legend(risk_layer)
     st_folium(
         build_world_map(
             shown, ref, t, country_name=gaz.country_name, tiles=tiles, today=today, risk_layer=risk_layer
@@ -802,7 +896,7 @@ def render_world() -> None:
         returned_objects=[],
         key="world_map",
     )
-    st.caption(t("map.legend"))
+    map_note()
     rows = []
     for a in sorted(shown, key=lambda a: a.published or date.min, reverse=True):
         # One place in full, then "+N": long lists of places made the column unreadable.
@@ -912,11 +1006,7 @@ with tour_box:
 
 if st.session_state.view == "world":
     render_world()
-    st.markdown(
-        f"<div class='tt-muted' style='margin-top:1.5rem'>{md_inline(t('app.privacy'))}</div>"
-        f"<div class='tt-muted'>{esc(t('app.credits'))}</div>",
-        unsafe_allow_html=True,
-    )
+    footer()
     st.stop()
 
 
@@ -932,8 +1022,8 @@ with left:
     # The form: nothing is assessed until "Assess risk" is pressed.
     with st.form("intake", border=False, enter_to_submit=False):
         # ---- 1. patient ----------------------------------------------------------------------
-        section("user", t("patient.header"), "blue", "1", t("app.privacy_short"), anchor="tt-patient")
-        with st.container(border=True):
+        section("user", t("patient.header"), "navy", "1", t("app.privacy_short"), anchor="tt-patient")
+        with st.container(border=True, key="card_patient"):
             c1, c2, c3 = st.columns([1, 1, 1.4])
             c1.number_input(req(t("patient.age")), min_value=0, max_value=120, step=1, key="age")
             c2.selectbox(
@@ -970,7 +1060,7 @@ with left:
 
         # ---- 2. travel ------------------------------------------------------------------------
         section("plane", t("route.header"), "teal", "2", t("route.help"), anchor="tt-travel")
-        with st.container(border=True):
+        with st.container(border=True, key="card_travel"):
             edited = st.data_editor(
                 st.session_state.route_df,
                 num_rows="dynamic",
@@ -1000,8 +1090,8 @@ with left:
             st.checkbox(req(t("route.transits_asked")), key="transits_asked")
 
         # ---- 3. prevention and exposures ----------------------------------------------------------
-        section("shield-check", t("history.header"), "green", "3", anchor="tt-prevention")
-        with st.container(border=True):
+        section("shield-check", t("history.header"), "teal", "3", anchor="tt-prevention")
+        with st.container(border=True, key="card_prevention"):
             c1, c2 = st.columns(2)
             with c1:
                 st.multiselect(
@@ -1030,9 +1120,16 @@ with left:
                 )
                 st.checkbox(req(t("history.exposures_asked")), key="exposures_asked")
 
-        # The note sits above a full-width button, so the label never gets cut off on narrow screens.
-        st.markdown("<div id='tt-assess'></div>", unsafe_allow_html=True)
-        st.caption(t("form.required_note"))
+        # ---- 4. risk assessment: the note sits above a full-width button, so the label never
+        # gets cut off on narrow screens.
+        section(
+            "activity-heartbeat",
+            t("form.assess_header"),
+            "navy",
+            "4",
+            t("form.required_note"),
+            anchor="tt-assess",
+        )
         pressed = st.form_submit_button(
             t("form.submit"), type="primary", width="stretch", icon=":material/fact_check:", key="assess"
         )
@@ -1097,7 +1194,7 @@ if problems:
 with right:
     if patient is None:
         # ---- before assessment: how to use the page, and what to ask ----------------------------
-        section("clipboard-check", t("guide.title"), "amber", "")
+        section("clipboard-check", t("guide.title"), "navy", "")
         steps = "".join(
             f"<li><span class='tt-step'>{n}</span><div><b>{esc(t(f'guide.step{n}'))}</b>"
             f"<br><span>{esc(t(f'guide.step{n}_text'))}</span></div></li>"
@@ -1120,7 +1217,7 @@ if patient is not None:
 
     with right:
         # ---- 4. at a glance -----------------------------------------------------------------------
-        section("chart-bar", t("assess.summary_title"), "coral", "4", t("assess.header_hint"))
+        section("chart-bar", t("assess.summary_title"), "navy", "5", t("assess.header_hint"))
         st.markdown(
             "<div class='tt-tiles'>"
             f"<div class='tt-tile high'><div class='n'>{len(high)}</div><div class='l'>{esc(t('tile.high'))}</div></div>"
@@ -1145,7 +1242,7 @@ if patient is not None:
             st.success(t("assess.none_high"), icon=":material/check_circle:")
 
         # ---- 5. ask the patient -------------------------------------------------------------------
-        section("message-question", t("assess.followups"), "amber", "5", t("assess.followups_hint"))
+        section("message-question", t("assess.followups"), "amber", "6", t("assess.followups_hint"))
         items = "".join(
             f"<li><span class='tt-pill {f.priority}'>{esc(t('priority.' + f.priority))}</span>"
             f"<span>{esc(t.followup(f))}</span></li>"
@@ -1165,7 +1262,7 @@ if patient is not None:
         st.info(t("assess.unrelated"), icon=":material/info:")
 
     # ---- 6. results: one card per disease, two per row on wide screens ------------------------------
-    section("stethoscope", t("assess.header"), "coral", "6", anchor="tt-results")
+    section("stethoscope", t("assess.header"), "navy", "7", anchor="tt-results")
 
     def card_grid(items: list[DiseaseAssessment]) -> None:
         cols = st.columns(2, gap="medium")
@@ -1186,17 +1283,18 @@ if patient is not None:
         st.markdown(f"<div class='tt-group'>{esc(t('assess.none_flagged'))}</div>", unsafe_allow_html=True)
 
     # ---- 7. map --------------------------------------------------------------------------------------
-    section("map-2", t("map.header"), "purple", "7", t("map.hint"), anchor="tt-map")
+    section("map-2", t("map.header"), "teal", "8", t("map.hint"), anchor="tt-map")
     from streamlit_folium import st_folium  # noqa: E402
 
     # Show the malaria risk map at once when malaria is among the results.
     flagged_ids = {d.disease.id for d in high + low}
     default_layer = "pf" if "malaria_pf" in flagged_ids else "pv" if "malaria_pv" in flagged_ids else None
-    risk_layer = risk_layer_picker("map_layer", default=default_layer)
-    c1, c2 = st.columns(2)
-    show_all = c1.toggle(t("map.show_all"), value=False)
-    tiles = c2.toggle(t("map.tiles"), value=False, help=t("map.tiles_help"))
-    risk_legend(risk_layer)
+    with st.container(border=True, key="card_map"):
+        risk_layer = risk_layer_picker("map_layer", default=default_layer)
+        c1, c2 = st.columns(2)
+        show_all = c1.toggle(t("map.show_all"), value=False)
+        tiles = c2.toggle(t("map.tiles"), value=False, help=t("map.tiles_help"))
+        risk_legend(risk_layer)
     fmap = build_map(
         patient,
         assessment,
@@ -1209,7 +1307,7 @@ if patient is not None:
         risk_layer=risk_layer,
     )
     st_folium(fmap, height=580, use_container_width=True, returned_objects=[], key="map")
-    st.caption(t("map.legend"))
+    map_note()
 
     # ---- more: not flagged, download ------------------------------------------------------------------
     if nf:
@@ -1219,7 +1317,7 @@ if patient is not None:
                 render_disease(d, t)
 
     # ---- 8. clinical note: text to paste into the record, or a PDF (built in memory) -------------------
-    section("clipboard-check", t("note.header"), "teal", "8", t("note.hint"), anchor="tt-note")
+    section("clipboard-check", t("note.header"), "navy", "9", t("note.hint"), anchor="tt-note")
     ok = [s for s in statuses if s.last_success]
     checked = (
         t("note.data_checked", when=max(s.last_success for s in ok).strftime("%Y-%m-%d %H:%M")) if ok else ""
@@ -1267,11 +1365,7 @@ with st.expander(t("tab.method"), icon=":material/menu_book:"):
             margin=margin,
         )
     )
-st.markdown(
-    f"<div class='tt-muted' style='margin-top:1.5rem'>{md_inline(t('app.privacy'))}</div>"
-    f"<div class='tt-muted'>{esc(t('app.credits'))}</div>",
-    unsafe_allow_html=True,
-)
+footer()
 
 if st.session_state.scroll_to:
     scroll_to(st.session_state.scroll_to)

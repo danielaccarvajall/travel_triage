@@ -35,7 +35,7 @@ Design assets are free and bundled, so the app makes no font or image requests t
 
 | Asset | Licence | Where |
 |---|---|---|
-| Public Sans typeface (USWDS) | SIL Open Font Licence 1.1 | `static/fonts/` (served via `server.enableStaticServing`) |
+| Inter typeface (rsms/inter, via Fontsource) | SIL Open Font Licence 1.1 | `static/fonts/` (served via `server.enableStaticServing`) |
 | Tabler Icons (line icons, no emoji) | MIT | `assets/icons/` |
 | Header world map | public domain (drawn from Natural Earth by `scripts/build_banner_art.py`) | `static/img/world.svg` |
 
