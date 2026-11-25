@@ -127,7 +127,7 @@ health = data_health()
 COUNTRIES = gaz.country_options()  # [(code, name)]
 NAME_TO_CODE = {name: code for code, name in COUNTRIES}
 CODE_TO_NAME = {code: name for code, name in COUNTRIES}
-SHORT_SOURCE = {"who_don": "WHO", "cdc_notices": "CDC", "ecdc": "ECDC", "fcdo": "UK FCDO"}
+SHORT_SOURCE = {"who_don": "WHO", "cdc_notices": "CDC", "ecdc": "ECDC", "fcdo": "UK FCDO", "ukhsa": "UKHSA"}
 
 
 def make_translator(lang: str) -> Translator:
