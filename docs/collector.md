@@ -40,7 +40,7 @@ The first run takes about 10 minutes because it reads the detail page of every n
 | Place | `enrich/geo.py` | GeoNames (countries, regions, cities over 15,000 people) + spaCy named-entity recognition. Rules below. |
 | Storage | `storage/repository.py` | SQLAlchemy: SQLite today, PostgreSQL tomorrow by changing only `TT_DATABASE_URL`. |
 | Orchestration | `pipeline.py`, `cli.py` | Runs each source; if one fails, the others carry on and the error is recorded. |
-| Scheduling | `.github/workflows/collect.yml` | About every 6 h (see "Schedule" below): tests, collection, and a commit of `data/alerts.db` and `data/alerts.geojson` only. |
+| Scheduling | `.github/workflows/collect.yml` | Hourly wake-up, each source collected when due (see "Schedule" below): tests, collection, and a commit of `data/alerts.db` and `data/alerts.geojson` only. |
 
 ### Sources
 
@@ -121,7 +121,11 @@ Automatic place extraction can be wrong, so every location says how it was found
 
 ## Schedule
 
-GitHub Actions runs the job at about 00:17, 06:17, 12:17 and 18:17 UTC, but **scheduled jobs can start late or occasionally be skipped** when GitHub is busy (and the schedule of a new repository can take a while to start). The app should therefore never promise "updated every 6 hours"; it should show each source's real `last_success_at` from `source_runs` (e.g. "CDC data last updated 3 h ago").
+GitHub Actions wakes the job up every hour at about :17 UTC. Each scheduled run collects only the sources that are **due**, i.e. whose interval in `config/collection_schedule.toml` has passed since their last attempt (`python -m outbreak_collector collect --due`); a manual "Run workflow" collects every source.
+
+Why wake up every hour instead of scheduling one run every 6 hours? **Scheduled jobs on GitHub are best effort: they can start hours late or be skipped altogether** when GitHub is busy. On 25 Nov 2026 the 00:17 run started at 02:22 and the 06:17 and 12:17 runs never started, so the data was more than 6 hours old. With an hourly wake-up, one skipped run only delays a due source by about an hour, while the per-source intervals keep the load on WHO, CDC, ECDC, FCDO and UKHSA unchanged. A source counts as due up to 15 minutes early, so that a run which starts a few minutes earlier than the previous one does not wait a whole extra hour.
+
+Even so, the app should never promise "updated every N hours"; it shows each source's real `last_success_at` from `source_runs` (e.g. "CDC data last updated 3 h ago"), and the separate health workflow opens an issue if any source is older than 24 hours.
 
 ## Privacy: no clinical data here
 
