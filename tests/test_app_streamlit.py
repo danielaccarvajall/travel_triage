@@ -230,3 +230,11 @@ def test_risk_maps_are_shown_without_a_click():
     assert at.session_state["map_layer"] == "pf"  # malaria flagged: its map is on
     at.sidebar.radio(key="view").set_value("world").run()
     assert not at.exception and at.session_state["world_layer"] == "pf"
+
+
+def test_source_panel_shows_age_and_a_coloured_state(tmp_path, monkeypatch):
+    at = _app_with_runs(tmp_path, monkeypatch, hours_ago=14)
+    table = next(m.value for m in at.markdown if "class='tt-sources'" in m.value)
+    assert "14 h" in table and "tt-fresh late" in table and "Late: over 12 h" in table
+    side = [m.value for m in at.sidebar.markdown if "tt-dot" in m.value]
+    assert side and "tt-dot late" in side[0]

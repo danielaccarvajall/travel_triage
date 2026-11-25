@@ -227,3 +227,18 @@ p, li, .stMarkdown { line-height: 1.55; }
 .tt-legend-bar { width: 140px; height: 10px; border-radius: 5px; border: 1px solid var(--tt-line);
                  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 18%, transparent), var(--c)); }
 .tt-legend-src { color: var(--tt-muted); flex-basis: 100%; }
+
+/* ---------- source freshness ---------- */
+.tt-dot.fresh { background: #2e8b57; box-shadow: 0 0 0 3px rgba(46,139,87,.18); }
+.tt-dot.late { background: #e8a317; box-shadow: 0 0 0 3px rgba(232,163,23,.22); }
+.tt-dot.stale, .tt-dot.never, .tt-dot.error { background: #d64545; box-shadow: 0 0 0 3px rgba(214,69,69,.18); }
+.tt-sources { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fff; border-radius: 10px; overflow: hidden;
+              border: 1px solid var(--tt-line); }
+.tt-sources th { text-align: left; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: #5a6470;
+                 background: #f4f6f9; padding: .5rem .75rem; }
+.tt-sources td { padding: .5rem .75rem; border-top: 1px solid var(--tt-line); }
+.tt-fresh { display: inline-block; font-weight: 700; font-size: .82rem; border-radius: 999px; padding: .12rem .6rem; }
+.tt-fresh.fresh { background: #e3f4ea; color: #1f6b41; }
+.tt-fresh.late { background: #fff3d6; color: #8a5a00; }
+.tt-fresh.stale, .tt-fresh.never, .tt-fresh.error { background: #fde4e1; color: #9b2c22; }
+.tt-sources-wrap { overflow-x: auto; }
