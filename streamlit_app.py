@@ -637,31 +637,47 @@ keep_form_state()
 demo_cases = {c["id"]: c for c in load_demo_cases()}
 st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
-with st.sidebar:
-    brand = st.container()  # filled once the language is known
-    langs = available_languages()
-    lang = st.selectbox("Language / Idioma", list(langs), format_func=lambda c: langs[c], key="lang")
+# ---- top navigation bar: brand, the three pages, language ------------------------------------------
+NAV_ICONS = {
+    "overview": ":material/space_dashboard:",
+    "assess": ":material/stethoscope:",
+    "world": ":material/public:",
+}
+with st.container(key="topnav"):
+    nav_brand, nav_main, nav_lang = st.columns([1.15, 3, 0.75], vertical_alignment="center", gap="medium")
+    with nav_lang:
+        langs = available_languages()
+        lang = st.selectbox(
+            "Language / Idioma",
+            list(langs),
+            format_func=lambda c: langs[c],
+            key="lang",
+            label_visibility="collapsed",
+        )
     t = make_translator(lang)
-    brand.markdown(
+    nav_brand.markdown(
         f"<div class='tt-brand'><span class='tt-brand-mark'>{ICONS['world']}</span>"
         f"<div><div class='tt-brand-name'>Travel <span>Triage</span></div>"
         f"<div class='tt-brand-sub'>{esc(t('sidebar.brand_sub'))}</div></div></div>",
         unsafe_allow_html=True,
     )
+    with nav_main:
+        # Re-assigning the value makes the browser redraw the chosen view after a language
+        # change (the option labels change, and the radio otherwise showed nothing selected).
+        st.session_state.view = st.session_state.view
+        st.radio(
+            t("view.title"),
+            ["overview", "assess", "world"],
+            key="view",
+            on_change=keep_route_table,
+            horizontal=True,
+            label_visibility="collapsed",
+            format_func=lambda v: f"{NAV_ICONS[v]} {t(f'view.{v}')}",
+        )
 
-    side_label("layout-dashboard", t("view.title"))
-    # Re-assigning the value makes the browser redraw the chosen view after a language
-    # change (the option labels change, and the radio otherwise showed nothing selected).
-    st.session_state.view = st.session_state.view
-    st.radio(
-        t("view.title"),
-        ["overview", "assess", "world"],
-        key="view",
-        on_change=keep_route_table,
-        label_visibility="collapsed",
-        format_func=lambda v: t(f"view.{v}"),
-    )
-
+# The sidebar holds the tools around the main pages: guided demo, demo patients,
+# settings and the freshness of each source.
+with st.sidebar:
     side_label("route", t("tour.sidebar_title"))
     tour_box = st.container()  # filled below, once the tour helpers are defined
 

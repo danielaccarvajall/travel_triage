@@ -30,10 +30,11 @@ baseFontSize = 17
 baseRadius = "10px"
 buttonRadius = "10px"
 showWidgetBorder = true
-# Inter: a free (SIL Open Font Licence) typeface designed for screens and
-# user interfaces. Bundled in static/fonts so no font CDN is needed.
-font = "Inter"
-headingFont = "Inter"
+# Plus Jakarta Sans for headings, navigation and numbers (distinctive, modern);
+# DM Sans for body text (open, round letters that read well in dense clinical text).
+# Both free (SIL Open Font Licence) and bundled in static/fonts: no font CDN needed.
+font = "DM Sans"
+headingFont = "Plus Jakarta Sans"
 headingFontWeights = [800, 700, 700, 700, 700, 700]
 
 # The sidebar is the app's navigation panel: deep navy, light text.
@@ -46,31 +47,43 @@ borderColor = "#2A4A68"
 linkColor = "#7FD6CB"
 
 [[theme.fontFaces]]
-family = "Inter"
-url = "app/static/fonts/inter-latin-400-normal.woff2"
+family = "DM Sans"
+url = "app/static/fonts/dm-sans-latin-400-normal.woff2"
 weight = 400
 style = "normal"
 
 [[theme.fontFaces]]
-family = "Inter"
-url = "app/static/fonts/inter-latin-500-normal.woff2"
+family = "DM Sans"
+url = "app/static/fonts/dm-sans-latin-500-normal.woff2"
 weight = 500
 style = "normal"
 
 [[theme.fontFaces]]
-family = "Inter"
-url = "app/static/fonts/inter-latin-600-normal.woff2"
+family = "DM Sans"
+url = "app/static/fonts/dm-sans-latin-600-normal.woff2"
 weight = 600
 style = "normal"
 
 [[theme.fontFaces]]
-family = "Inter"
-url = "app/static/fonts/inter-latin-700-normal.woff2"
+family = "DM Sans"
+url = "app/static/fonts/dm-sans-latin-700-normal.woff2"
 weight = 700
 style = "normal"
 
 [[theme.fontFaces]]
-family = "Inter"
-url = "app/static/fonts/inter-latin-800-normal.woff2"
+family = "Plus Jakarta Sans"
+url = "app/static/fonts/plus-jakarta-sans-latin-600-normal.woff2"
+weight = 600
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Plus Jakarta Sans"
+url = "app/static/fonts/plus-jakarta-sans-latin-700-normal.woff2"
+weight = 700
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Plus Jakarta Sans"
+url = "app/static/fonts/plus-jakarta-sans-latin-800-normal.woff2"
 weight = 800
 style = "normal"
