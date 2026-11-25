@@ -1,0 +1,63 @@
+# Builds the town-by-town risk layers (config/risk_grids.toml) and saves them in the repo.
+#
+# Downloads world risk maps (Malaria Atlas Project parasite rates, Aedes mosquito
+# occurrence), reads their value at every town in data/places.csv.gz, and commits
+#   data/local_risk.csv.gz, data/layers/*.png, data/layers/layers.json
+# The app only reads those files; it never downloads anything itself.
+#
+# These maps change about once a year, so the workflow runs on request
+# ("Run workflow" in the Actions tab), monthly, and when its own script changes.
+name: Build local risk layers
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "41 3 2 * *"      # 03:41 UTC on the 2nd of every month
+  push:
+    branches-ignore: [main]   # on a feature branch, when the build changes
+    paths:
+      - scripts/build_local_risk.py
+      - config/risk_grids.toml
+      - .github/workflows/local-risk.yml
+
+permissions:
+  contents: write             # needed to push the built files
+
+concurrency:
+  group: local-risk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install "rasterio>=1.3" "numpy>=2.0" "Pillow>=10" "requests>=2.31"
+
+      - name: Build
+        run: python scripts/build_local_risk.py
+
+      - name: Commit built files
+        run: |
+          # Only the built public data files may change.
+          unexpected=$(git status --porcelain --untracked-files=all | grep -vE ' data/(local_risk\.csv\.gz|layers/.*)$' || true)
+          if [ -n "$unexpected" ]; then
+            echo "Refusing to commit: unexpected changes:"; echo "$unexpected"; exit 1
+          fi
+          git config user.name "travel-triage-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/local_risk.csv.gz data/layers
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "data: local risk layers $(date -u +%Y-%m-%d)"
+            git pull --rebase
+            git push
+          fi

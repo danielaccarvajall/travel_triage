@@ -10,3 +10,4 @@ data/clinical/
 data/patients/
 *.patient.*
 .streamlit/secrets.toml
+data/grids/

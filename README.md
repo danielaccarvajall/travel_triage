@@ -146,7 +146,12 @@ Incubation periods, symptoms, tests and red flags come from `config/disease_refe
 
 **Limitations**
 - The rules are deliberately simple and have **not been clinically validated**.
-- Endemic areas are country-level and provisional, refined worldwide by altitude (every town over 1,000 people, using its GeoNames elevation) and by about 40 hand-checked places (`config/local_areas.toml`): for example, no malaria or dengue in Bogotá (about 2,600 m), but malaria on the Pacific coast around Buenaventura. Elsewhere, the app says "endemic in parts of the country".
+- Endemic areas are country-level and provisional, refined town by town in this order:
+  1. about 40 hand-checked places (`config/local_areas.toml`), for example no malaria or dengue in Bogotá (about 2,600 m) but malaria on the Pacific coast around Buenaventura;
+  2. altitude, for every town over 1,000 people, using its GeoNames elevation;
+  3. world risk maps at about 5 km (`config/risk_grids.toml`). The Malaria Atlas Project parasite-rate maps for P. falciparum and P. vivax (CC BY 4.0) are read at every town by `.github/workflows/local-risk.yml` and saved in `data/local_risk.csv.gz`. The same maps can be shown as layers on the worldwide map. The "no local transmission" thresholds are provisional. Maps of the Aedes mosquitoes (dengue, Zika, chikungunya) are configured, but no public download has been found yet, so those diseases still use steps 1, 2 and the country list.
+
+  Where none of these applies, the app says "endemic in parts of the country".
 - Places are extracted from the report text automatically and can be wrong. The app always shows how each place was found.
 - All current sources are in English.
 - Scheduled GitHub runs can start late, so the app shows the real time of each source's last check.

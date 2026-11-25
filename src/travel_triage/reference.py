@@ -110,6 +110,14 @@ class Reference:
     vaccines: dict[str, Option]
     settings: dict
     local_areas: tuple[LocalArea, ...] = ()
+    grid: object = None  # travel_triage.grids.LocalGrid: town-by-town values from world risk maps
+
+    def grid_estimate(self, disease_id: str, country: str, lat, lon, place_found: bool):
+        """What the world risk maps say about this disease at this stop (None if nothing).
+        Only stops placed at a town or site count: a whole-country stop never matches."""
+        if self.grid is None or not place_found:
+            return None
+        return self.grid.estimate(disease_id, country, lat, lon)
 
     def altitude_limit(self, disease_id: str) -> int | None:
         """Elevation (m) above which an endemic country does not count for this disease."""
@@ -284,7 +292,11 @@ def _load_local_areas(path, diseases) -> tuple[LocalArea, ...]:
 
 @lru_cache(maxsize=1)
 def default_reference() -> Reference:
-    return load_reference()
+    from .grids import default_grid
+
+    ref = load_reference()
+    ref.grid = default_grid()
+    return ref
 
 
 def months_between(start: date | None, end: date | None) -> set[int]:
