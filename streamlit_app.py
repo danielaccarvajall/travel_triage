@@ -342,6 +342,32 @@ def md_inline(text: str) -> str:
     return "".join(f"<b>{p}</b>" if i % 2 else p for i, p in enumerate(parts))
 
 
+def source_table(statuses, t) -> str:
+    """Each source with its last successful update, how long ago, and a coloured state."""
+    rows = "".join(
+        f"<tr><td><b>{esc(s.label)}</b></td>"
+        f"<td>{s.last_success.strftime('%Y-%m-%d %H:%M') if s.last_success else '—'}</td>"
+        f"<td>{esc(short_age(s.age_hours()))}</td>"
+        f"<td><span class='tt-fresh {s.freshness()}'>{esc(t('fresh.' + s.freshness()))}</span></td></tr>"
+        for s in statuses
+    )
+    head = "".join(
+        f"<th>{esc(t(k))}</th>" for k in ("map.source", "map.last_update", "map.age", "map.status")
+    )
+    return (
+        f"<div class='tt-sources-wrap'><table class='tt-sources'><thead><tr>{head}</tr></thead>"
+        f"<tbody>{rows}</tbody></table></div>"
+    )
+
+
+def short_age(hours: float | None) -> str:
+    if hours is None:
+        return "—"
+    if hours < 1:
+        return f"{int(hours * 60)} min"
+    return f"{hours:.0f} h" if hours < 48 else f"{hours / 24:.0f} d"
+
+
 def human_age(hours: float | None, t) -> str:
     if hours is None:
         return t("sidebar.never")
@@ -617,9 +643,9 @@ with st.sidebar:
     st.caption(t("sidebar.schedule"))
     st.markdown(
         "".join(
-            f"<div class='tt-src'><span class='tt-dot {'ok' if s.status == 'ok' else 'bad'}'></span>"
+            f"<div class='tt-src'><span class='tt-dot {s.freshness()}'></span>"
             f"<div><b>{esc(s.label)}</b><br>{esc(human_age(s.age_hours(), t))}"
-            f"{' · ' + esc(t('sidebar.error')) if s.status != 'ok' else ''}</div></div>"
+            f"{' · ' + esc(t('fresh.' + s.freshness())) if s.freshness() != 'fresh' else ''}</div></div>"
             for s in statuses
         ),
         unsafe_allow_html=True,
@@ -1229,21 +1255,7 @@ if patient is not None:
 
 with st.expander(t("map.sources"), icon=":material/satellite_alt:"):
     st.caption(t("sidebar.schedule"))
-    st.dataframe(
-        pd.DataFrame(
-            [
-                {
-                    t("map.source"): s.label,
-                    t("map.last_update"): s.last_success.strftime("%Y-%m-%d %H:%M")
-                    if s.last_success
-                    else "—",
-                    t("map.status"): s.status or "—",
-                }
-                for s in statuses
-            ]
-        ),
-        hide_index=True,
-    )
+    st.markdown(source_table(statuses, t), unsafe_allow_html=True)
 with st.expander(t("tab.method"), icon=":material/menu_book:"):
     lead, validity = ref.alert_window_days("who_don")
     st.markdown(

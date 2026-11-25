@@ -182,6 +182,27 @@ class SourceStatus:
         last = self.last_success if self.last_success.tzinfo else self.last_success.replace(tzinfo=UTC)
         return (now - last).total_seconds() / 3600
 
+    def freshness(self, now: datetime | None = None) -> str:
+        """How current this source is, for the app's colour code.
+
+        "fresh" (updated within LATE_HOURS), "late" (within STALE_HOURS),
+        "stale" (older), "never" (no successful update) or "error" (the last
+        run failed). The collector runs about every 6 hours, so 12 hours means
+        at least one run was missed and 24 hours means several were.
+        """
+        age = self.age_hours(now)
+        if age is None:
+            return "never"
+        if self.status and self.status != "ok":
+            return "error"
+        if age < LATE_HOURS:
+            return "fresh"
+        return "late" if age < STALE_HOURS else "stale"
+
+
+LATE_HOURS = 12
+STALE_HOURS = 24
+
 
 def load_alerts(database_url: str) -> tuple[list[OutbreakAlert], list[SourceStatus]]:
     repo = AlertRepository(database_url)

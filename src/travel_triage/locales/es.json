@@ -381,5 +381,11 @@
   "layer.albopictus": "Aedes albopictus",
   "world.risk_low": "Bajo",
   "world.risk_high": "Alto",
-  "world.risk_res": "Zonas sin color: sin transmisión medible, o sin datos"
+  "world.risk_res": "Zonas sin color: sin transmisión medible, o sin datos",
+  "map.age": "Antigüedad",
+  "fresh.fresh": "Al día",
+  "fresh.late": "Con retraso: más de 12 h",
+  "fresh.stale": "Desactualizada: más de 24 h",
+  "fresh.never": "Nunca actualizada",
+  "fresh.error": "Falló la última ejecución"
 }

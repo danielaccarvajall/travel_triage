@@ -57,3 +57,21 @@ def test_new_schema_fields_are_read():
 def test_fcdo_is_government_advice():
     a = group_rows([{**BASE, "source": "fcdo"}])[0]
     assert a.source_authority == "government_advisory" and a.is_advice
+
+
+def test_source_freshness_follows_its_age():
+    from datetime import UTC, datetime, timedelta
+
+    from travel_triage.alerts import SourceStatus
+
+    now = datetime(2026, 11, 25, 9, 0, tzinfo=UTC)
+
+    def status(hours, ok=True):
+        last = None if hours is None else now - timedelta(hours=hours)
+        return SourceStatus("who_don", last, "ok" if ok else "error", None)
+
+    assert status(3).freshness(now) == "fresh"
+    assert status(14).freshness(now) == "late"  # "ok", but runs were missed
+    assert status(30).freshness(now) == "stale"
+    assert status(None).freshness(now) == "never"
+    assert status(2, ok=False).freshness(now) == "error"
