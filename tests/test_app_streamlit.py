@@ -270,3 +270,14 @@ def test_overview_is_the_home_page():
     at.button(key="ov_assess").click().run()  # "Start a patient assessment"
     assert not at.exception and at.session_state["view"] == "assess"
     assert at.button(key="assess")
+
+
+def test_two_panes_show_the_card_and_the_timeline():
+    at = _app()
+    _load_demo(at, "brief_4_strongyloides")
+    at.button(key="assess").click().run()
+    assert not at.exception
+    text = " ".join(m.value for m in at.markdown)
+    assert "tt-tl-row" in text and "Strongyloidiasis" in text  # timeline row
+    assert "tt-gp" in text  # GP record on the page with the card
+    assert not at.expander or all("Tier" not in e.label for e in at.expander)  # nothing folded away
