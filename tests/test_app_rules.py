@@ -174,3 +174,43 @@ def test_source_end_date_limits_the_window(ref):
     assert level_of(assess(p, [a], ref), "chikungunya") == Level.HIGH
     a.ends, a.status = ago(60), "closed"  # event ended before the trip
     assert level_of(assess(p, [a], ref), "chikungunya") is None
+
+
+# -- diseases added 25 Nov 2026 -------------------------------------------------------
+
+
+def test_safari_chancre_flags_east_african_sleeping_sickness(ref):
+    p = patient([stop("ZM", 20, 10)], symptoms=["fever", "chancre"], exposures=["tsetse", "rural"])
+    r = assess(p, [], ref)
+    assert level_of(r, "hat_rhodesiense") == Level.HIGH
+    assert "hat_rhodesiense" in ref.must_not_miss
+    # Same trip without any insect or rural exposure: kept lower (exposure required).
+    no_exposure = assess(patient([stop("ZM", 20, 10)], symptoms=["fever", "chancre"]), [], ref)
+    assert level_of(no_exposure, "hat_rhodesiense") != Level.HIGH
+
+
+def test_nipah_outbreak_needs_a_matching_exposure(ref):
+    a = alert("nipah", "BD")
+    p = dict(route=[stop("BD", 15, 6)], symptoms=["fever", "confusion"])
+    assert level_of(assess(patient(**p), [a], ref), "nipah") == Level.LOW
+    with_sap = assess(patient(**p, exposures=["raw_sap"]), [a], ref)
+    assert level_of(with_sap, "nipah") == Level.HIGH
+
+
+def test_new_diseases_have_exposures_and_symptoms(ref):
+    new = [
+        "hat_rhodesiense",
+        "hat_gambiense",
+        "vl",
+        "rvf",
+        "plague",
+        "melioidosis",
+        "brucellosis",
+        "nipah",
+        "diphtheria",
+    ]
+    for did in new:
+        assert did in ref.diseases, did
+        assert ref.compatible_symptoms(did) - set(ref.generic_symptoms), did
+    for did in set(new) & ref.exposure_required:
+        assert ref.exposures_for(did), did

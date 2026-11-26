@@ -6,14 +6,19 @@
 # prototype this is the simplest reliable option ("git scraping").
 #
 # Timing: GitHub runs scheduled jobs on a best-effort basis. They can start
-# late or be skipped when GitHub is busy, so "every 6 hours" is approximate.
-# The app shows each source's real last update time instead.
+# hours late or be skipped altogether when GitHub is busy (on 25 Nov 2026 the
+# 06:17 and 12:17 runs never started). So the job is woken up every hour, and
+# each time it only collects the sources whose interval in
+# config/collection_schedule.toml has passed (`collect --due`). A skipped
+# wake-up then costs about one hour instead of a whole 6-hour cycle, and the
+# sources are not queried more often than their interval.
+# The app shows each source's real last update time.
 name: Collect outbreak alerts
 
 on:
   schedule:
-    - cron: "17 */6 * * *"   # 00:17, 06:17, 12:17, 18:17 UTC (off the busy top of the hour)
-  workflow_dispatch: {}       # "Run workflow" button for manual runs
+    - cron: "17 * * * *"     # every hour at :17 UTC (off the busy top of the hour)
+  workflow_dispatch: {}       # "Run workflow" button: collects every source now
 
 permissions:
   contents: write             # needed to push the updated database
@@ -56,7 +61,13 @@ jobs:
       - name: Collect
         id: collect
         run: |
-          python -m outbreak_collector collect
+          # Scheduled wake-ups collect only the sources that are due; a manual
+          # run collects all of them.
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            python -m outbreak_collector collect --due
+          else
+            python -m outbreak_collector collect
+          fi
           python -m outbreak_collector status
           python -m outbreak_collector export data/alerts.geojson --days 365
 
