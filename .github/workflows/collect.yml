@@ -1,36 +1,48 @@
-# Runs the outbreak collector every 6 hours and saves the database in the repo.
+# Collects outbreak alerts and saves the database in the repo.
 #
 # Why commit the database to git? It is free, needs no server, keeps a full
 # history of every update (you can see what changed and when), and the
 # dashboard can read the file straight from the repository. For a hackathon
 # prototype this is the simplest reliable option ("git scraping").
 #
-# Timing: GitHub runs scheduled jobs on a best-effort basis. They can start
-# hours late or be skipped altogether when GitHub is busy (on 25 Nov 2026 the
-# 06:17 and 12:17 runs never started). So the job is woken up every hour, and
-# each time it only collects the sources whose interval in
-# config/collection_schedule.toml has passed (`collect --due`). A skipped
-# wake-up then costs about one hour instead of a whole 6-hour cycle, and the
-# sources are not queried more often than their interval.
-# The app shows each source's real last update time.
+# Timing: GitHub runs `schedule` triggers on a best-effort basis, and for this
+# repository it drops most of them. Between 25 Nov 15:46 and 26 Nov 09:39 UTC
+# the hourly cron below started only 2 runs out of about 18. So the cron is no
+# longer the main clock. Instead each run ends with a `timer` job that waits
+# about an hour and then starts the next run itself (`workflow_dispatch` with
+# scope=due). Runs started this way are not subject to the scheduler's drops.
+# The hourly cron stays as a backup that restarts the chain if it ever stops
+# (for example after a GitHub outage). Only one timer can exist at a time, so
+# the cron and manual runs never create parallel chains.
+#
+# Each automatic run collects only the sources whose interval in
+# config/collection_schedule.toml has passed (`collect --due`), so the sources
+# are not queried more often than their interval. The "Run workflow" button
+# collects every source. The app shows each source's real last update time.
 name: Collect outbreak alerts
 
 on:
   schedule:
-    - cron: "17 * * * *"     # every hour at :17 UTC (off the busy top of the hour)
-  workflow_dispatch: {}       # "Run workflow" button: collects every source now
+    - cron: "17 * * * *"     # backup clock: every hour at :17 UTC, when GitHub runs it
+  workflow_dispatch:          # "Run workflow" button (all sources), and the timer job (due)
+    inputs:
+      scope:
+        description: "Which sources to collect"
+        type: choice
+        options: [all, due]
+        default: all
 
 permissions:
   contents: write             # needed to push the updated database
   issues: write               # needed to open/close the monitoring issue
-
-concurrency:
-  group: collect              # never two collections at the same time
-  cancel-in-progress: false
+  actions: write              # needed by the timer job to start the next run
 
 jobs:
   collect:
     runs-on: ubuntu-latest
+    concurrency:
+      group: collect          # never two collections at the same time
+      cancel-in-progress: false
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -61,9 +73,9 @@ jobs:
       - name: Collect
         id: collect
         run: |
-          # Scheduled wake-ups collect only the sources that are due; a manual
-          # run collects all of them.
-          if [ "${{ github.event_name }}" = "schedule" ]; then
+          # Automatic runs (cron or timer) collect only the sources that are
+          # due; the "Run workflow" button collects all of them.
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.scope }}" = "due" ]; then
             python -m outbreak_collector collect --due
           else
             python -m outbreak_collector collect
@@ -135,3 +147,28 @@ jobs:
       - name: Fail the run if data is unhealthy, or collection or saving failed
         if: always() && (steps.health.outcome != 'success' || steps.collect.outcome != 'success' || steps.commit.outcome != 'success')
         run: exit 1
+
+  # ---- clock ------------------------------------------------------------
+  # Waits about an hour after the collection, then starts the next run. This
+  # keeps collecting even when GitHub drops the cron above. It runs whether or
+  # not the collection succeeded (a failure is reported by the issue above),
+  # but not when the run was cancelled.
+  # cancel-in-progress: a newer timer (from a cron or manual run) cancels the
+  # older one, so there is always exactly one chain of runs. The cancelled run
+  # shows as "cancelled" in the Actions tab; that is expected, not an error.
+  # Waiting uses runner time, which is free for public repositories.
+  timer:
+    needs: collect
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    concurrency:
+      group: collect-timer
+      cancel-in-progress: true
+    steps:
+      - name: Wait about an hour
+        run: sleep 3300
+      - name: Start the next collection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run collect.yml --repo "${{ github.repository }}" --ref main -f scope=due
