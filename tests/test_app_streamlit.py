@@ -64,7 +64,7 @@ def test_complete_demo_shows_results_after_submit():
     assert not at.exception
     cards = _cards(at)
     assert any("Ebola" in c for c in cards)
-    assert any("Malaria (P. falciparum)" in c for c in cards)
+    assert any("Malaria (<em>P. falciparum</em>)" in c for c in cards)
 
 
 def test_incomplete_demo_asks_about_the_transit():
@@ -97,7 +97,7 @@ def test_guided_demo_walks_through_the_story():
     for _ in range(4):
         at.button(key="tour_next").click().run()
     assert not at.exception
-    assert any("Malaria (P. falciparum)" in c for c in _cards(at))  # step 5: results
+    assert any("Malaria (<em>P. falciparum</em>)" in c for c in _cards(at))  # step 5: results
     for _ in range(2):  # map, then the clinical note
         at.button(key="tour_next").click().run()
     assert not at.exception

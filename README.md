@@ -187,7 +187,7 @@ The app reads `data/alerts.db` from the repository, so it picks up each new coll
 | ECDC public health events | outbreak reports | CC BY 4.0 |
 | UKHSA outbreaks under monitoring (GOV.UK) | weekly global outbreak surveillance | Open Government Licence v3 |
 | UK FCDO foreign travel advice (GOV.UK) | context only, never counted as an outbreak | Open Government Licence v3 |
-| Malaria Atlas Project | P. falciparum and P. vivax risk maps (~5 km) | CC BY 4.0 |
+| Malaria Atlas Project | *P. falciparum* and *P. vivax* risk maps (~5 km) | CC BY 4.0 |
 | GeoNames | place names, coordinates and elevation | CC BY 4.0 |
 | Natural Earth | country borders, header map | public domain |
 | Esri World Light Gray Canvas | optional map background | Esri terms of use, with attribution |

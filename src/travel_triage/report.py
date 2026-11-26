@@ -15,6 +15,7 @@ from datetime import UTC, date, datetime
 
 from .patient import Patient, StopKind
 from .rules import AUTHORITY_RANK, Assessment, DiseaseAssessment, Level
+from .sciname import _NAME as _SCI
 
 MAX_SOURCES = 3  # reports listed per disease in the note
 
@@ -232,6 +233,14 @@ def _latin1(text: str) -> str:
     return text.encode("latin-1", "replace").decode("latin-1")
 
 
+def _pdf_md(text: str) -> str:
+    """fpdf2 markdown with scientific names in italics; other markers are escaped."""
+    text = _latin1(text)
+    for mark in ("**", "__", "--", "~~"):
+        text = text.replace(mark, "\\" + mark)
+    return _SCI.sub(lambda m: f"__{m.group(0)}__", text)
+
+
 def to_pdf(note: ClinicalNote) -> bytes:
     from fpdf import FPDF  # imported here so the rest of the app works without it
 
@@ -262,13 +271,15 @@ def to_pdf(note: ClinicalNote) -> bytes:
                 pdf.ln(1)
                 pdf.set_font("Helvetica", "B", 10.5)
                 pdf.set_text_color(*red)
-                pdf.multi_cell(width, 5.5, _latin1(ln[3:]), new_x="LMARGIN", new_y="NEXT")
+                pdf.multi_cell(width, 5.5, _pdf_md(ln[3:]), new_x="LMARGIN", new_y="NEXT", markdown=True)
                 continue
             pdf.set_font("Helvetica", "", 9.5)
             pdf.set_text_color(30, 39, 51)
             indent = 4 if ln.startswith(("- ", "  ")) else 0
             pdf.set_x(pdf.l_margin + indent)
-            pdf.multi_cell(width - indent, 4.8, _latin1(ln.strip()), new_x="LMARGIN", new_y="NEXT")
+            pdf.multi_cell(
+                width - indent, 4.8, _pdf_md(ln.strip()), new_x="LMARGIN", new_y="NEXT", markdown=True
+            )
         pdf.ln(2)
 
     pdf.set_font("Helvetica", "I", 8.5)
