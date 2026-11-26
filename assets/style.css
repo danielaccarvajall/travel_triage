@@ -892,3 +892,26 @@ table.tt-gp-labs { width: 100%; border-collapse: collapse; font-size: .93rem; li
   .tt-blocks .tt-block { grid-template-columns: minmax(0, 1fr); gap: .15rem; }
   .tt-tl-row { gap: .1rem; }
 }
+
+/* Case as assessed (left pane once results show): every answer from the form, label above value. */
+.tt-case-facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .55rem 1.2rem; margin: .9rem 0 0; padding-top: .8rem; border-top: 1px solid #EEF1F5; }
+.tt-case-facts dt { font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #4B5B70; margin: 0; }
+.tt-case-facts dd { margin: .1rem 0 0; font-size: 1rem; color: var(--tt-text); line-height: 1.45; }
+.tt-case-facts > div:first-child, .tt-case-facts > div:nth-child(2) { grid-column: 1 / -1; }
+.tt-case + div, .st-key-edit_case { margin-top: .6rem; }
+
+/* Readability: no clinical text under 15 px. */
+.tt-tag, .tt-case-chip, .tt-act, .tt-pill { font-size: .9rem; }
+.tt-case-row span { font-size: .92rem; }
+.tt-case-h { font-size: .82rem; }
+.tt-tl-sub { font-size: .9rem; }
+.tt-tl-tick { font-size: .86rem; }
+.tt-tl-name { font-size: 1.02rem; }
+.tt-tl-legend { font-size: .9rem; }
+.tt-tl-tier { font-size: .82rem; }
+
+/* GP record in the narrower left pane: a value, its unit and its flag may wrap rather than
+   push the date out of the card. */
+.tt-gp-val { white-space: normal; }
+.tt-gp-flag { display: inline-block; }
+table.tt-gp-labs { table-layout: auto; overflow-wrap: break-word; }

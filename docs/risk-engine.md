@@ -69,7 +69,7 @@ Diseases set aside ("no match found") have no tier and stay in their own collaps
 
 ## Two-pane page and the incubation timeline
 
-The patient assessment page has two panes. Left: the intake form and, under it, the linked GP record (medications, blood results, conditions, travel abroad, immunisations). Right: the Travel Triage Card, in reading order: tier counts, the case as assessed, the travel and incubation timeline, the "Tier 1 · act today" box, the questions to ask the patient, every result card by tier (all open), and the diseases set aside with the reason. The map and the clinical note follow at full width.
+The patient assessment page has two panes. Before an assessment, the intake form is on the left and the guidance on the right. After "Assess risk", the left pane (about 40%) shows the case as assessed (every answer from the form: patient, symptoms, route, medical history, other symptoms, vaccinations, prophylaxis, exposures) with an "Edit the case details" button, and under it the linked GP record (medications, blood results, conditions, travel abroad, immunisations). The form stays on the page out of view, so no answer is lost. The right pane (about 60%) is the Travel Triage Card, in reading order: tier counts, the "Tier 1 · act today" box, the travel and incubation timeline, the questions to ask the patient, every result card by tier (all open), and the diseases set aside with the reason. The map and the clinical note follow at full width. No clinical text is smaller than about 15 px.
 
 The timeline (`src/travel_triage/timeline.py`) has one row per flagged disease, Tier 1 first. Each row shows:
 

@@ -535,5 +535,6 @@
   "timing.unknown": "plazo no comprobado",
   "card.title": "Tarjeta de Travel Triage",
   "assess.tiers_title": "Riesgos encontrados por tier",
-  "assess.tiers_hint": "Se muestran todas las tarjetas. Primero Tier 1; cada tarjeta conserva su categoría como etiqueta."
+  "assess.tiers_hint": "Se muestran todas las tarjetas. Primero Tier 1; cada tarjeta conserva su categoría como etiqueta.",
+  "case.edit": "Editar los datos del caso"
 }

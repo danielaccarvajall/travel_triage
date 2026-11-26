@@ -467,5 +467,6 @@
   "timing.unknown": "timing not checked",
   "card.title": "Travel Triage Card",
   "assess.tiers_title": "Matched risks by tier",
-  "assess.tiers_hint": "Every card is shown. Tier 1 first; each card keeps its category as a label."
+  "assess.tiers_hint": "Every card is shown. Tier 1 first; each card keeps its category as a label.",
+  "case.edit": "Edit the case details"
 }

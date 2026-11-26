@@ -185,6 +185,7 @@ def init_state() -> None:
     st.session_state.setdefault("gp_record", None)  # id of the linked synthetic GP record (data/fhir)
     st.session_state.setdefault("submitted", None)  # the Patient last assessed
     st.session_state.setdefault("problems", [])
+    st.session_state.setdefault("editing", False)  # form shown again over the results ("Edit")
     st.session_state.setdefault("demo_group", "brief")  # which demo patients the picker lists
     st.session_state.setdefault("tour_step", None)  # guided demo: current step, or None
     st.session_state.setdefault("scroll_to", None)
@@ -265,7 +266,9 @@ def apply_tour_step(n: int) -> None:
             stop_name=lambda s: s.place or CODE_TO_NAME.get(s.country_code, s.country_code),
         )
     st.session_state.submitted = p if step.submitted else None
-    st.session_state.update(tour_step=n, scroll_to=step.anchor, view="assess", demo_choice=None)
+    st.session_state.update(
+        tour_step=n, scroll_to=step.anchor, view="assess", demo_choice=None, editing=False
+    )
 
 
 def keep_route_table() -> None:
@@ -1580,20 +1583,54 @@ def case_summary_html(p: Patient) -> str:
         else ""
     )
     onset = p.onset.strftime("%d %b %Y") if p.onset else "—"
+
+    def vocab_label(kind: str, value: str) -> str:
+        opt = {"vaccine": ref.vaccines, "exposure": ref.exposures}[kind].get(value)
+        return t.label(kind, value, opt.label if opt else value)
+
+    none = t("note.none_recorded")
+    facts = [
+        (t("patient.history"), p.medical_history or none),
+        (t("note.other_symptoms"), p.other_symptoms or none),
+        (t("note.vaccines"), ", ".join(vocab_label("vaccine", v) for v in p.vaccines) or none),
+        (t("history.prophylaxis"), t("prophylaxis." + p.malaria_prophylaxis)),
+        (t("note.exposures"), ", ".join(vocab_label("exposure", x) for x in p.exposures) or none),
+    ]
+    facts_html = "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in facts)
     return (
         f"<div class='tt-case'><div class='tt-case-row'><span class='tt-case-ico'>{ICONS['user']}</span>"
         f"<div><b>{esc(' · '.join(x for x in who if x))}</b><span>{esc(t('case.onset', date=onset))}</span></div></div>"
         f"<div class='tt-case-chips'>{symptoms}</div>"
-        f"<div class='tt-case-h'>{esc(t('route.header'))}</div><ol class='tt-timeline'>{''.join(stops)}</ol>{gap}</div>"
+        f"<div class='tt-case-h'>{esc(t('route.header'))}</div><ol class='tt-timeline'>{''.join(stops)}</ol>{gap}"
+        f"<dl class='tt-case-facts'>{facts_html}</dl></div>"
     )
 
 
 stepper_slot = st.empty()  # drawn once the answers to "Assess risk" are known (below)
 
-# Wide screens: the form on the left, guidance on the right. Narrow screens stack them.
-left, right = st.columns([1, 1.1], gap="large")
+# Two panes. Before an assessment (or while editing): the form on the left, guidance on the right.
+# With results: the case as assessed and the GP record on the left (40%), the Travel Triage Card on
+# the right (about 60%). Narrow screens stack them.
+showing_card = st.session_state.submitted is not None and not st.session_state.editing
+left, right = st.columns([1, 1.4] if showing_card else [1.35, 1], gap="large")
 
 with left:
+    if showing_card:
+        # The form stays on the page (so every answer is kept) but out of view; the summary
+        # below shows everything that was entered, and "Edit" brings the form back.
+        st.markdown("<style>.st-key-intake_wrap { display: none; }</style>", unsafe_allow_html=True)
+        section("user", t("case.title"), "navy", "", t("case.hint"), anchor="tt-case")
+        st.markdown(case_summary_html(st.session_state.submitted), unsafe_allow_html=True)
+        st.button(
+            t("case.edit"),
+            key="edit_case",
+            icon=":material/edit:",
+            on_click=lambda: st.session_state.update(editing=True),
+            width="stretch",
+        )
+    intake_wrap = st.container(key="intake_wrap")
+
+with intake_wrap:
     # The form: nothing is assessed until "Assess risk" is pressed.
     with st.form("intake", border=False, enter_to_submit=False):
         # ---- 1. patient ----------------------------------------------------------------------
@@ -1760,6 +1797,10 @@ if pressed:
     patient, problems = read_form(edited)
     st.session_state.problems = problems
     st.session_state.submitted = None if problems else patient
+    if not problems:
+        # Draw the page again with the result widths (the panes were laid out before the press).
+        st.session_state.update(editing=False, scroll_to="tt-results")
+        st.rerun()
 
 patient: Patient | None = st.session_state.submitted
 problems = st.session_state.problems
@@ -1834,15 +1875,8 @@ if patient is not None:
             + "</div>",
             unsafe_allow_html=True,
         )
-        st.markdown(case_summary_html(patient), unsafe_allow_html=True)
-
-        # ---- travel and incubation timeline ------------------------------------------------------
-        rows = timeline_rows(patient, assessment)
-        if rows:
-            section(
-                "calendar-time", t("timeline.title"), "teal", "", t("timeline.hint"), anchor="tt-timeline"
-            )
-            st.markdown(timeline_html(rows, t, esc), unsafe_allow_html=True)
+        if not showing_card:  # while the form is open again, the case as assessed stays in view here
+            st.markdown(case_summary_html(patient), unsafe_allow_html=True)
 
         # ---- what to do today ------------------------------------------------------------------------
         flags = [d for d in high if d.act_today]
@@ -1872,6 +1906,14 @@ if patient is not None:
             )
         if not high:
             st.success(t("assess.none_high"), icon=":material/check_circle:")
+
+        # ---- travel and incubation timeline ------------------------------------------------------
+        rows = timeline_rows(patient, assessment)
+        if rows:
+            section(
+                "calendar-time", t("timeline.title"), "teal", "", t("timeline.hint"), anchor="tt-timeline"
+            )
+            st.markdown(timeline_html(rows, t, esc), unsafe_allow_html=True)
 
         # ---- 6. ask the patient (nurse prompts) ----------------------------------------------------
         section("message-question", t("assess.followups"), "amber", "6", t("assess.followups_hint"))
