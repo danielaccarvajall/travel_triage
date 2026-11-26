@@ -18,6 +18,7 @@ SOURCE_LABELS = {
     "ecdc": "ECDC",
     "fcdo": "UK FCDO travel advice",
     "ukhsa": "UKHSA outbreaks under monitoring",
+    "nathnac": "NaTHNaC TravelHealthPro",
 }
 
 
