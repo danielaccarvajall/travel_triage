@@ -450,5 +450,22 @@
   "category.potential_exposure": "Potential exposure identified",
   "category.possible_match": "Possible epidemiological match",
   "category.insufficient": "Insufficient information",
-  "category.no_match": "No match found"
+  "category.no_match": "No match found",
+  "timeline.title": "Travel and incubation timeline",
+  "timeline.hint": "Where the patient sits against each flagged disease's incubation period. Log scale from 1 day to 50 years.",
+  "timeline.exposure": "left {a}, arrived {b} before onset",
+  "timeline.exposure_one": "{d} before onset",
+  "timeline.no_dates": "dates or onset missing",
+  "timeline.incubation": "incubation {a} to {b}",
+  "timeline.key_inc": "Incubation period (reference table)",
+  "timeline.key_margin": "+ {n}-day margin used by the rules",
+  "timeline.key_exp": "Patient: leaving to arriving, before onset",
+  "timeline.key_screen": "21-day travel screen",
+  "timing.compatible": "timing fits",
+  "timing.too_early": "too early",
+  "timing.too_late": "too late",
+  "timing.unknown": "timing not checked",
+  "card.title": "Travel Triage Card",
+  "assess.tiers_title": "Matched risks by tier",
+  "assess.tiers_hint": "Every card is shown. Tier 1 first; each card keeps its category as a label."
 }

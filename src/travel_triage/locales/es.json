@@ -518,5 +518,22 @@
   "category.potential_exposure": "Exposición potencial identificada",
   "category.possible_match": "Posible coincidencia epidemiológica",
   "category.insufficient": "Información insuficiente",
-  "category.no_match": "Sin coincidencia"
+  "category.no_match": "Sin coincidencia",
+  "timeline.title": "Línea temporal de viaje e incubación",
+  "timeline.hint": "Dónde está el paciente respecto al periodo de incubación de cada enfermedad señalada. Escala logarítmica de 1 día a 50 años.",
+  "timeline.exposure": "salió {a} y llegó {b} antes del inicio",
+  "timeline.exposure_one": "{d} antes del inicio",
+  "timeline.no_dates": "faltan fechas o inicio de síntomas",
+  "timeline.incubation": "incubación {a} a {b}",
+  "timeline.key_inc": "Periodo de incubación (tabla de referencia)",
+  "timeline.key_margin": "+ margen de {n} días que usan las reglas",
+  "timeline.key_exp": "Paciente: de la salida a la llegada, antes del inicio",
+  "timeline.key_screen": "Cribado de viaje de 21 días",
+  "timing.compatible": "plazo compatible",
+  "timing.too_early": "demasiado pronto",
+  "timing.too_late": "demasiado tarde",
+  "timing.unknown": "plazo no comprobado",
+  "card.title": "Tarjeta de Travel Triage",
+  "assess.tiers_title": "Riesgos encontrados por tier",
+  "assess.tiers_hint": "Se muestran todas las tarjetas. Primero Tier 1; cada tarjeta conserva su categoría como etiqueta."
 }

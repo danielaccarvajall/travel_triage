@@ -67,6 +67,18 @@ Results are grouped in three tiers, so the most urgent actions are read first an
 
 Diseases set aside ("no match found") have no tier and stay in their own collapsed list with the reason. The clinical note prefixes each disease and record check with its tier. `DiseaseAssessment.tier` and `HostAlert.tier` hold the rule; `tests/test_brief_scenarios.py` checks that each brief scenario lands in the expected tier and that the control has nothing in Tier 1 or 2.
 
+## Two-pane page and the incubation timeline
+
+The patient assessment page has two panes. Left: the intake form and, under it, the linked GP record (medications, blood results, conditions, travel abroad, immunisations). Right: the Travel Triage Card, in reading order: tier counts, the case as assessed, the travel and incubation timeline, the "Tier 1 · act today" box, the questions to ask the patient, every result card by tier (all open), and the diseases set aside with the reason. The map and the clinical note follow at full width.
+
+The timeline (`src/travel_triage/timeline.py`) has one row per flagged disease, Tier 1 first. Each row shows:
+
+- the incubation period from the reference table (grey bar), plus the timing margin the rules add (dashed);
+- the patient's possible incubation for the stay that gave the result (navy line): from leaving the place to symptom onset (shortest) to arriving there (longest);
+- a line at 21 days, the usual front-door travel question.
+
+The axis is logarithmic from 1 day to 50 years, so a 5-day dengue exposure and a 4-year *Strongyloides* exposure fit on one chart. The text under each name gives the same numbers and the timing result. The chart only draws what `rules.check_timing` already used; it adds no rule. Colours show the kind of data (reference vs patient), never a level of risk.
+
 ## Reading a report: publisher, level, status and place
 
 Each outbreak report shows the following separately, so that none of them is mistaken for the patient's risk:

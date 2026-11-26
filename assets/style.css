@@ -859,3 +859,36 @@ table.tt-gp-labs { width: 100%; border-collapse: collapse; font-size: .93rem; li
 .st-key-tier_1 .tt-flag { font-size: 1.02rem; }
 .tt-gp-line b { font-size: 1.06rem; }
 .tt-gp-val b { font-size: 1.1rem; }
+
+/* Travel and incubation timeline (right pane). Colours show the kind of data, not risk:
+   slate = reference incubation period, navy = the patient's dates, teal line = 21-day screen. */
+.tt-tl { background: #fff; border: 1px solid var(--tt-line); border-radius: var(--tt-radius); padding: .7rem .9rem .6rem; margin: 0 0 1rem; }
+.tt-tl-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: .15rem; padding: .45rem 0 .4rem; border-top: 1px solid #EEF1F5; }
+.tt-tl-axis .tt-tl-label { display: none; }
+.tt-tl-row.tt-tl-axis { border-top: 0; padding: 0 0 .2rem; }
+.tt-tl-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .4rem; min-width: 0; }
+.tt-tl-tier { font-size: .74rem; font-weight: 700; color: var(--tt-navy); background: #E6ECF3; border-radius: 4px; padding: 0 .3rem; }
+.tt-tl-name { font-weight: 700; color: var(--tt-text); font-size: .95rem; }
+.tt-tl-sub { font-size: .82rem; color: #4B5B70; line-height: 1.35; }
+.tt-tl-track, .tt-tl-scale { position: relative; height: 1.5rem; }
+.tt-tl-track { background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), #EEF1F5 calc(25% - 1px) 25%); border-radius: 4px; }
+.tt-tl-tick { position: absolute; top: .2rem; transform: translateX(-50%); font-size: .74rem; color: #4B5B70; white-space: nowrap; }
+.tt-tl-tick:first-child { transform: none; } .tt-tl-tick:last-child { transform: translateX(-100%); }
+.tt-tl-inc, .tt-tl-margin, .tt-tl-exp, .tt-tl-screen { position: absolute; }
+.tt-tl-inc { top: .35rem; height: .8rem; background: #B8C4D3; border-radius: 3px; }
+.tt-tl-margin { top: .35rem; height: .8rem; border: 1.5px dashed #8C9AAD; border-left: 0; border-radius: 0 3px 3px 0; box-sizing: border-box; }
+.tt-tl-exp { top: .6rem; height: .3rem; background: var(--tt-navy); border-radius: 2px; box-shadow: 0 0 0 2px #fff; min-width: 4px; }
+.tt-tl-screen { top: -.2rem; bottom: -.2rem; width: 0; border-left: 2px solid var(--tt-teal); }
+.tt-tl-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; padding-top: .5rem; border-top: 1px solid #EEF1F5; font-size: .8rem; color: #4B5B70; }
+.tt-tl-legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.tt-tl-key { display: inline-block; width: 1.1rem; height: .55rem; border-radius: 2px; }
+.tt-tl-key.inc { background: #B8C4D3; } .tt-tl-key.margin { border: 1.5px dashed #8C9AAD; height: .5rem; }
+.tt-tl-key.exp { background: var(--tt-navy); height: .3rem; } .tt-tl-key.screen { width: 0; height: .9rem; border-left: 2px solid var(--tt-teal); border-radius: 0; }
+
+/* The Travel Triage Card pane: when it is narrow, evidence labels sit above their text
+   instead of beside it, so the text keeps a readable line length. */
+.st-key-triage_card { container-type: inline-size; }
+@container (max-width: 640px) {
+  .tt-blocks .tt-block { grid-template-columns: minmax(0, 1fr); gap: .15rem; }
+  .tt-tl-row { gap: .1rem; }
+}

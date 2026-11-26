@@ -49,6 +49,7 @@ from travel_triage.rules import (  # noqa: E402
     evidence_block,
 )
 from travel_triage.sciname import italic_html, italic_md  # noqa: E402
+from travel_triage.timeline import timeline_html, timeline_rows  # noqa: E402
 from travel_triage.tour import STEPS as TOUR_STEPS  # noqa: E402
 from travel_triage.tour import tour_patient
 from travel_triage.validation import form_problems  # noqa: E402
@@ -1590,7 +1591,7 @@ def case_summary_html(p: Patient) -> str:
 stepper_slot = st.empty()  # drawn once the answers to "Assess risk" are known (below)
 
 # Wide screens: the form on the left, guidance on the right. Narrow screens stack them.
-left, right = st.columns([1.35, 1], gap="large")
+left, right = st.columns([1, 1.1], gap="large")
 
 with left:
     # The form: nothing is assessed until "Assess risk" is pressed.
@@ -1787,13 +1788,15 @@ if patient is not None:
     }
 
 
-with right:
-    # ---- the linked GP record (synthetic FHIR), read automatically ---------------------------------
+with left:
+    # ---- the linked GP record (synthetic FHIR), read automatically: left pane, under the intake -----
     gp_record = load_record(st.session_state.get("gp_record") or "", st.session_state.seen_on)
     if gp_record is not None:
         section("file-text", t("gp.title"), "indigo", "", t("gp.hint"), anchor="tt-gp")
         cited = cited_record_items(assessment.host_alerts) if patient is not None else {}
         st.markdown(gp_record_html(gp_record, t, cited), unsafe_allow_html=True)
+
+with right:
     if patient is None:
         # ---- before assessment: how to use the page, and what to ask ----------------------------
         section("clipboard-check", t("guide.title"), "navy", "")
@@ -1812,22 +1815,36 @@ with right:
         )
 
 if patient is not None:
-    with right:
+
+    def tier_head(n: int) -> str:
+        host_items, items = tiers[n]
+        return (
+            f"<div class='tt-group tier{n}' id='tt-tier{n}'>{esc(t(f'tier.{n}.title'))}"
+            f"<span class='tt-group-n'>{len(host_items) + len(items)}</span></div>"
+            f"<div class='tt-host-hint'>{esc(t(f'tier.{n}.hint'))}</div>"
+        )
+
+    # ---- the Travel Triage Card: the right pane, next to the intake and the GP record ---------------
+    with right, st.container(key="triage_card"):
         # ---- 5. the case as assessed, and the results at a glance ----------------------------------
-        section("user", t("case.title"), "navy", "", t("case.hint"))
-        st.markdown(case_summary_html(patient), unsafe_allow_html=True)
-        section("chart-bar", t("assess.summary_title"), "navy", "5", t("assess.header_hint"))
+        section("stethoscope", t("card.title"), "navy", "5", t("assess.header_hint"), anchor="tt-results")
         st.markdown(
             "<div class='tt-tiles three'>"
             + "".join(tier_tile(n, len(tiers[n][0]) + len(tiers[n][1])) for n in (1, 2, 3))
             + "</div>",
             unsafe_allow_html=True,
         )
+        st.markdown(case_summary_html(patient), unsafe_allow_html=True)
 
-    # ---- 6. results on the left; what to do today and what to ask on the right (stays in view) -------
-    section("stethoscope", t("assess.header"), "navy", "6", anchor="tt-results")
-    res, side = st.columns([1.55, 1], gap="large")
-    with side, st.container(key="sticky_side"):
+        # ---- travel and incubation timeline ------------------------------------------------------
+        rows = timeline_rows(patient, assessment)
+        if rows:
+            section(
+                "calendar-time", t("timeline.title"), "teal", "", t("timeline.hint"), anchor="tt-timeline"
+            )
+            st.markdown(timeline_html(rows, t, esc), unsafe_allow_html=True)
+
+        # ---- what to do today ------------------------------------------------------------------------
         flags = [d for d in high if d.act_today]
         # Same-day actions that are not a disease card of their own: the viral
         # haemorrhagic fever screen and fixed medication-safety notes (e.g. no NSAIDs).
@@ -1836,7 +1853,7 @@ if patient is not None:
             actions.append(f"<li><b>{esc(t('assess.hcid_flag'))}</b></li>")
         for h in assessment.host_alerts:
             if h.priority == "immediate":
-                # Short form; the full text and its audit trail open the results.
+                # Short form; the full text and its audit trail are in Tier 1 below.
                 actions.append(f"<li><b>{esc(t('host.short.' + h.rule, **h.params))}</b></li>")
         for code in dict.fromkeys(c for d in high for c in d.safety):
             names = ", ".join(d.disease.name for d in high if code in d.safety)
@@ -1856,8 +1873,8 @@ if patient is not None:
         if not high:
             st.success(t("assess.none_high"), icon=":material/check_circle:")
 
-        # ---- 7. ask the patient -------------------------------------------------------------------
-        section("message-question", t("assess.followups"), "amber", "7", t("assess.followups_hint"))
+        # ---- 6. ask the patient (nurse prompts) ----------------------------------------------------
+        section("message-question", t("assess.followups"), "amber", "6", t("assess.followups_hint"))
         items = "".join(
             f"<li><span class='tt-pill {f.priority}'>{esc(t('priority.' + f.priority))}</span>"
             f"<span>{esc(t.followup(f))}</span></li>"
@@ -1874,55 +1891,36 @@ if patient is not None:
         ]
         if read_as:
             st.caption(t("route.read_as", places="; ".join(read_as)))
-        st.info(t("assess.unrelated"), icon=":material/info:")
 
-    def tier_head(n: int) -> str:
-        host_items, items = tiers[n]
-        return (
-            f"<div class='tt-group tier{n}' id='tt-tier{n}'>{esc(t(f'tier.{n}.title'))}"
-            f"<span class='tt-group-n'>{len(host_items) + len(items)}</span></div>"
-            f"<div class='tt-host-hint'>{esc(t(f'tier.{n}.hint'))}</div>"
-        )
-
-    with res:
-        # Tiers 1 and 2 next to "act today" and "ask the patient". Each card keeps its category
-        # ("potential exposure identified", "possible epidemiological match"...) as a label; record
-        # and medication checks show the record field, the time since travel and the rule.
-        for n in (1, 2):
+        # ---- 7. tiers: every card open. Each keeps its category ("potential exposure identified",
+        # "possible epidemiological match"...) as a label; record and medication checks show the
+        # record field, the time since travel and the rule. -------------------------------------------
+        section("virus", t("assess.tiers_title"), "navy", "7", t("assess.tiers_hint"), anchor="tt-tiers")
+        for n in (1, 2, 3):
             host_items, items = tiers[n]
             if not (host_items or items):
                 continue
             with st.container(key=f"tier_{n}"):
                 st.markdown(tier_head(n) + host_alerts_html(host_items, t), unsafe_allow_html=True)
                 for d in items:
-                    render_disease(d, t)
+                    render_disease(d, t, compact=(n == 3))
         if not (high or low or assessment.host_alerts):
             st.markdown(
                 f"<div class='tt-group'>{esc(t('assess.none_flagged'))}</div>", unsafe_allow_html=True
             )
 
-    # Tier 3 is shown open too (nothing clinical is folded away), across the full width in two
-    # columns of compact cards, so it adds little to the length of the page.
-    host_items, items = tiers[3]
-    if host_items or items:
-        with st.container(key="tier_3"):
-            st.markdown(tier_head(3) + host_alerts_html(host_items, t), unsafe_allow_html=True)
-            cols = st.columns(2, gap="medium")
-            for i, d in enumerate(items):
-                with cols[i % 2]:
-                    render_disease(d, t, compact=True)
-
-    # ---- diseases the rules set aside, with the reason: a compact list, always visible -------------------
-    if nf:
-        section(
-            "search",
-            f"{t('assess.not_flagged')} ({len(nf)})",
-            "slate",
-            "",
-            t("assess.not_flagged_help"),
-            anchor="tt-not-flagged",
-        )
-        st.markdown(not_flagged_html(nf, t), unsafe_allow_html=True)
+        # ---- diseases the rules set aside, with the reason: a compact list, always visible -------------
+        if nf:
+            section(
+                "search",
+                f"{t('assess.not_flagged')} ({len(nf)})",
+                "slate",
+                "",
+                t("assess.not_flagged_help"),
+                anchor="tt-not-flagged",
+            )
+            st.markdown(not_flagged_html(nf, t), unsafe_allow_html=True)
+        st.info(t("assess.unrelated"), icon=":material/info:")
 
     # ---- 7. map --------------------------------------------------------------------------------------
     section("map-2", t("map.header"), "teal", "8", t("map.hint"), anchor="tt-map")
