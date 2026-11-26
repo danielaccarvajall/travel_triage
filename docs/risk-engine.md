@@ -26,7 +26,7 @@ The engine works with three internal levels; the app shows them as epidemiologic
 
 On each card the reasons are grouped into four blocks (`EVIDENCE_BLOCKS` in `rules.py`): outbreak report or endemic area; dates and incubation; symptoms; exposures, vaccines and transits.
 
-All thresholds and vocabularies (symptoms, exposures, vaccines, must-not-miss list, alert windows) are in `config/risk_rules.toml`, so a clinician can review them without reading Python. Follow-up prompts (`followup.py`) are rules over the patient record: stopovers not asked, transit without "left the airport?", missing dates, gaps between places, onset missing, prophylaxis, vaccines and exposures relevant to the route, pregnancy when it changes management, and older travel (P. vivax up to 3 years).
+All thresholds and vocabularies (symptoms, exposures, vaccines, must-not-miss list, alert windows) are in `config/risk_rules.toml`, so a clinician can review them without reading Python. Follow-up prompts (`followup.py`) are rules over the patient record: stopovers not asked, transit without "left the airport?", missing dates, gaps between places, onset missing, prophylaxis, vaccines and exposures relevant to the route, pregnancy when it changes management, and older travel (*P. vivax* up to 3 years).
 
 
 ## Rules added for the hackathon brief scenarios
@@ -46,11 +46,11 @@ Each brief scenario links a synthetic GP record: an HL7 FHIR R4 `Bundle` in `dat
 
 | Rule | Fires when | Priority |
 |---|---|---|
-| `strongy_immunosuppression` | systemic corticosteroid or biologic/immunosuppressant + any past stay in a Strongyloides area (triage route or GP record), with no time limit | act today; makes strongyloidiasis "act today" |
+| `strongy_immunosuppression` | systemic corticosteroid or biologic/immunosuppressant + any past stay in a *Strongyloides* area (triage route or GP record), with no time limit | act today; makes strongyloidiasis "act today" |
 | `no_antimalarial` | fever + falciparum rated a potential exposure + no antimalarial prescription covering the stay | act today |
 | `nsaid_dengue` | an NSAID or aspirin is recorded while dengue, chikungunya or Zika is flagged | act today |
 | `thrombocytopenia_travel` | platelets below 150 x10^9/L in the last 14 days + a flagged travel infection that lowers platelets | act today |
-| `eosinophilia_tropical` | eosinophils above 0.5 x10^9/L at any time + a stay in a Strongyloides or schistosomiasis area | consider |
+| `eosinophilia_tropical` | eosinophils above 0.5 x10^9/L at any time + a stay in a *Strongyloides* or schistosomiasis area | consider |
 | `pancytopenia_vl` | low haemoglobin, white cells and platelets in the last 60 days + a stay in a leishmaniasis area within its maximum incubation | consider |
 
 Every alert shows its audit trail: the exact record field (resource id, value, date), the time from leaving each place to symptom onset, and the rule with its source. An "act today" alert marks the disease it names as act today only when the engine already rates it a potential exposure; it never raises a category by itself. Medicines are matched by name (and route, so an inhaled steroid does not count); in production a dm+d / SNOMED CT code match would replace this.

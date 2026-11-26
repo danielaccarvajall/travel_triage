@@ -48,6 +48,7 @@ from travel_triage.rules import (  # noqa: E402
     assess,
     evidence_block,
 )
+from travel_triage.sciname import italic_html, italic_md  # noqa: E402
 from travel_triage.tour import STEPS as TOUR_STEPS  # noqa: E402
 from travel_triage.tour import tour_patient
 from travel_triage.validation import form_problems  # noqa: E402
@@ -341,6 +342,12 @@ def route_from_table(df: pd.DataFrame) -> list[Stop]:
 
 
 def esc(text) -> str:
+    """Escaped text for HTML content, with scientific names in italics."""
+    return italic_html(html.escape(str(text)))
+
+
+def attr(text) -> str:
+    """Escaped text for an HTML attribute (title, href): no markup."""
     return html.escape(str(text))
 
 
@@ -515,7 +522,7 @@ def render_disease(d: DiseaseAssessment, t) -> None:
     if d.must_not_miss and not d.act_today:
         tags.append(t("tag.must_not_miss"))
     act = (
-        f"<span class='tt-act' title='{esc(t('act_today.help'))}'>{esc(t('tag.act_today'))}</span>"
+        f"<span class='tt-act' title='{attr(t('act_today.help'))}'>{esc(t('tag.act_today'))}</span>"
         if d.act_today
         else ""
     )
@@ -657,7 +664,7 @@ def host_alerts_html(alerts, t) -> str:
             for a in h.audit
         )
         src = (
-            f"<a class='tt-ref' href='{esc(h.source)}' target='_blank' rel='noopener'>{esc(t('host.source'))}</a>"
+            f"<a class='tt-ref' href='{attr(h.source)}' target='_blank' rel='noopener'>{esc(t('host.source'))}</a>"
             if h.source
             else ""
         )
@@ -694,12 +701,12 @@ def details_panel(d: DiseaseAssessment, t) -> str:
         else ""
     )
     links = "".join(
-        f"<a class='tt-ref' href='{esc(url)}' target='_blank' rel='noopener'>{name}</a>"
+        f"<a class='tt-ref' href='{attr(url)}' target='_blank' rel='noopener'>{name}</a>"
         for name, url in (("CDC", dis.source_cdc), ("WHO", dis.source_who))
         if url
     )
     prov = (
-        f"<span class='tt-prov' title='{esc(dis.verification_notes)}'>{esc(t('assess.provisional_short'))}</span>"
+        f"<span class='tt-prov' title='{attr(dis.verification_notes)}'>{esc(t('assess.provisional_short'))}</span>"
         if dis.provisional
         else ""
     )
@@ -796,7 +803,7 @@ with st.sidebar:
         format_func=lambda k: t("sidebar.demo_none") if k is None else demo_cases[k]["title"],
     )
     if st.session_state.demo_choice:
-        st.caption(demo_cases[st.session_state.demo_choice]["summary"])
+        st.caption(italic_md(demo_cases[st.session_state.demo_choice]["summary"]))
     b1, b2 = st.columns(2)
     b1.button(
         t("sidebar.demo_load"),
@@ -844,7 +851,7 @@ def hero_html() -> str:
     """Overview header. Counts and source freshness live only in the KPI cards and the sidebar."""
     if statuses:
         badges = "".join(
-            f"<span class='tt-hero-src' title='{esc(s.label)}: {esc(t('fresh.' + s.freshness()))}'>"
+            f"<span class='tt-hero-src' title='{attr(s.label)}: {attr(t('fresh.' + s.freshness()))}'>"
             f"{esc(SHORT_SOURCE.get(s.source, s.label))}</span>"
             for s in statuses
         )
@@ -957,7 +964,7 @@ def risk_legend(risk_layer) -> None:
     year = version.split("_")[2][:4] if version.count("_") >= 2 else meta.get("downloaded", "")[:4]
     st.markdown(
         f"<div class='tt-legend'><span>{esc(t('world.risk_low'))}</span>"
-        f"<span class='tt-legend-bar' style='--c:{esc(meta['colour'])}'></span><span>{esc(t('world.risk_high'))}</span>"
+        f"<span class='tt-legend-bar' style='--c:{attr(meta['colour'])}'></span><span>{esc(t('world.risk_high'))}</span>"
         f"<span class='tt-legend-src'>{esc(meta['title'])} · {esc(meta['source'])} "
         f"({esc(year)}, {esc(meta['licence'])}) · {esc(t('world.risk_res'))}</span></div>",
         unsafe_allow_html=True,
@@ -1143,7 +1150,7 @@ def render_overview() -> None:
     countries = {p.country_code for a in recent for p in a.places if p.country_code}
     fresh = sum(1 for s in statuses if s.freshness() == "fresh")
     dots = "".join(
-        f"<span class='tt-dot {s.freshness()}' title='{esc(s.label)}: {esc(t('fresh.' + s.freshness()))}'></span>"
+        f"<span class='tt-dot {s.freshness()}' title='{attr(s.label)}: {attr(t('fresh.' + s.freshness()))}'></span>"
         for s in statuses
     )
     st.markdown(
@@ -1246,7 +1253,7 @@ def render_overview() -> None:
     with c1:
         section("activity-heartbeat", t("ov.latest"), "teal", "", t("ov.latest_hint"))
         rows = "".join(
-            f"<a class='tt-feed-row' href='{esc(a.url)}' target='_blank' rel='noopener'>"
+            f"<a class='tt-feed-row' href='{attr(a.url)}' target='_blank' rel='noopener'>"
             f"<span class='tt-feed-date'>{a.published.strftime('%d %b') if a.published else '—'}</span>"
             f"<span class='tt-feed-dot' style='background:{AUTHORITY_COLOURS.get(a.source_authority, '#888')}'></span>"
             f"<span class='tt-feed-main'><b>{esc(a.disease_name or a.title)}</b><span>{esc(place_text(a))}</span></span>"
