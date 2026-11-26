@@ -46,6 +46,20 @@ def _best_reasons(d: DiseaseAssessment, t) -> list[str]:
     return out
 
 
+def audit_text(line, t) -> str:
+    """One audit line (record field, travel, rule), translated."""
+    params = dict(line.params)
+    if line.kind == "travel":
+        params["src"] = t("host.from." + params.get("source", "triage"))
+        if "unit" in params:
+            params["unit_label"] = t("host.unit." + params["unit"])
+    if line.kind == "record" and "unit" in params:
+        params["unit"] = params["unit"].replace("10*9", "10^9")
+    if "flag" in params:
+        params["flag"] = t("gp.flag." + params["flag"])
+    return t("host.audit." + line.code, **params)
+
+
 def _sources(d: DiseaseAssessment, t) -> list[str]:
     seen, out = set(), []
     items = [e for e in d.evidence if e.counts_as_case_report]
@@ -155,6 +169,13 @@ def build_note(
                 sec.lines.append(f"{t('note.sources')}:")
                 sec.lines += [f"  {s}" for s in srcs]
         sections.append(sec)
+
+    if a.host_alerts:
+        host = Section(t("note.host", n=len(a.host_alerts)))
+        for h in a.host_alerts:
+            host.lines.append(f"## [{t('host.priority.' + h.priority)}] {t('host.' + h.rule, **h.params)}")
+            host.lines += [f"- {t('host.kind.' + x.kind)}: {audit_text(x, t)}" for x in h.audit]
+        sections.append(host)
 
     nf = a.by_level(Level.NOT_FLAGGED)
     if nf:

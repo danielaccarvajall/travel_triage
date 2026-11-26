@@ -1,0 +1,251 @@
+{
+  "resourceType": "Bundle",
+  "id": "brief_2_thailand_dengue-gp-record",
+  "meta": {
+    "tag": [
+      {
+        "system": "https://github.com/danielaccarvajall/travel_triage/synthetic-anchor",
+        "code": "2026-11-24"
+      }
+    ]
+  },
+  "type": "collection",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:brief_2_thailand_dengue",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "brief_2_thailand_dengue",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/danielaccarvajall/travel_triage/synthetic-anchor",
+              "code": "2026-11-24"
+            }
+          ]
+        },
+        "identifier": [
+          {
+            "system": "urn:travel-triage:synthetic-id",
+            "value": "brief_2_thailand_dengue"
+          }
+        ],
+        "name": [
+          {
+            "text": "Synthetic patient (no real person)"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "2000-01-01"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:brief_2_thailand_dengue-med-1",
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "brief_2_thailand_dengue-med-1",
+        "status": "active",
+        "medicationCodeableConcept": {
+          "text": "Ibuprofen 400 mg tablets"
+        },
+        "subject": {
+          "reference": "Patient/brief_2_thailand_dengue"
+        },
+        "effectivePeriod": {
+          "start": "2026-11-22"
+        },
+        "informationSource": {
+          "display": "Patient report (over the counter)"
+        },
+        "dosage": [
+          {
+            "text": "400 mg three times a day",
+            "route": {
+              "text": "oral"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:brief_2_thailand_dengue-lab-1",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "brief_2_thailand_dengue-lab-1",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "777-3",
+              "display": "Platelets [#/volume] in Blood by Automated count"
+            }
+          ],
+          "text": "Platelets [#/volume] in Blood by Automated count"
+        },
+        "subject": {
+          "reference": "Patient/brief_2_thailand_dengue"
+        },
+        "effectiveDateTime": "2026-11-24",
+        "valueQuantity": {
+          "value": 85,
+          "unit": "10*9/L",
+          "system": "http://unitsofmeasure.org",
+          "code": "10*9/L"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 150,
+              "unit": "10*9/L"
+            },
+            "high": {
+              "value": 400,
+              "unit": "10*9/L"
+            }
+          }
+        ],
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "L"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:brief_2_thailand_dengue-lab-2",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "brief_2_thailand_dengue-lab-2",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "6690-2",
+              "display": "Leukocytes [#/volume] in Blood by Automated count"
+            }
+          ],
+          "text": "Leukocytes [#/volume] in Blood by Automated count"
+        },
+        "subject": {
+          "reference": "Patient/brief_2_thailand_dengue"
+        },
+        "effectiveDateTime": "2026-11-24",
+        "valueQuantity": {
+          "value": 3.1,
+          "unit": "10*9/L",
+          "system": "http://unitsofmeasure.org",
+          "code": "10*9/L"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 4.0,
+              "unit": "10*9/L"
+            },
+            "high": {
+              "value": 11.0,
+              "unit": "10*9/L"
+            }
+          }
+        ],
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "L"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:brief_2_thailand_dengue-lab-3",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "brief_2_thailand_dengue-lab-3",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "718-7",
+              "display": "Hemoglobin [Mass/volume] in Blood"
+            }
+          ],
+          "text": "Hemoglobin [Mass/volume] in Blood"
+        },
+        "subject": {
+          "reference": "Patient/brief_2_thailand_dengue"
+        },
+        "effectiveDateTime": "2026-11-24",
+        "valueQuantity": {
+          "value": 138,
+          "unit": "g/L",
+          "system": "http://unitsofmeasure.org",
+          "code": "g/L"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 120,
+              "unit": "g/L"
+            },
+            "high": {
+              "value": 150,
+              "unit": "g/L"
+            }
+          }
+        ],
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "N"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

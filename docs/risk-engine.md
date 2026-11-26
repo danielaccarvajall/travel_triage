@@ -38,6 +38,23 @@ The brief's four scenarios and its negative control are in `config/brief_scenari
 * **Multi-country summaries** (`multi_country_min` in `[alerts]`): a report that names 4 or more countries (e.g. ECDC "Ebola disease: Multi-country outbreak", which names France for one imported case) no longer creates an outbreak in a country that was only found in its text. That country is listed as "only named in a multi-country summary". Regions and cities named in the text, countries in the title and countries stated by the source still count.
 * **Strongyloidiasis** is in the disease table (`strongy`): incubation from 14 days with no practical upper limit (the infection persists for life, WHO), endemic in tropical and subtropical regions, with exposures *rural stay* and *walking barefoot / skin contact with soil*. The steroid trigger of scenario 4 needs the GP record (medications, eosinophils) and is the next step; its test is marked as expected to fail until then.
 
+## GP record and host, medication and laboratory rules
+
+Each brief scenario links a synthetic GP record: an HL7 FHIR R4 `Bundle` in `data/fhir/` (written by `scripts/build_fhir_records.py`) with the resources a GP Connect / Summary Care Record query returns: `Patient`, `Condition`, `MedicationStatement`, `Immunization` and `Observation` (full blood count with LOINC codes, and travel or residence abroad recorded by the GP). Dates are stored relative to an anchor date and shifted to today on loading. `src/travel_triage/fhir.py` reads them; the app shows the record next to the form.
+
+`src/travel_triage/host_rules.py` then applies deterministic rules, with medicine lists and thresholds in `config/host_rules.toml`:
+
+| Rule | Fires when | Priority |
+|---|---|---|
+| `strongy_immunosuppression` | systemic corticosteroid or biologic/immunosuppressant + any past stay in a Strongyloides area (triage route or GP record), with no time limit | act today; makes strongyloidiasis "act today" |
+| `no_antimalarial` | fever + falciparum rated a potential exposure + no antimalarial prescription covering the stay | act today |
+| `nsaid_dengue` | an NSAID or aspirin is recorded while dengue, chikungunya or Zika is flagged | act today |
+| `thrombocytopenia_travel` | platelets below 150 x10^9/L in the last 14 days + a flagged travel infection that lowers platelets | act today |
+| `eosinophilia_tropical` | eosinophils above 0.5 x10^9/L at any time + a stay in a Strongyloides or schistosomiasis area | consider |
+| `pancytopenia_vl` | low haemoglobin, white cells and platelets in the last 60 days + a stay in a leishmaniasis area within its maximum incubation | consider |
+
+Every alert shows its audit trail: the exact record field (resource id, value, date), the time from leaving each place to symptom onset, and the rule with its source. An "act today" alert marks the disease it names as act today only when the engine already rates it a potential exposure; it never raises a category by itself. Medicines are matched by name (and route, so an inhaled steroid does not count); in production a dm+d / SNOMED CT code match would replace this.
+
 ## Reading a report: publisher, level, status and place
 
 Each outbreak report shows the following separately, so that none of them is mistaken for the patient's risk:

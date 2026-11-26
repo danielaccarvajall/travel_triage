@@ -1,0 +1,58 @@
+{
+  "resourceType": "Bundle",
+  "id": "brief_1_lagos_vfr-gp-record",
+  "meta": {
+    "tag": [
+      {
+        "system": "https://github.com/danielaccarvajall/travel_triage/synthetic-anchor",
+        "code": "2026-11-24"
+      }
+    ]
+  },
+  "type": "collection",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:brief_1_lagos_vfr",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "brief_1_lagos_vfr",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/danielaccarvajall/travel_triage/synthetic-anchor",
+              "code": "2026-11-24"
+            }
+          ]
+        },
+        "identifier": [
+          {
+            "system": "urn:travel-triage:synthetic-id",
+            "value": "brief_1_lagos_vfr"
+          }
+        ],
+        "name": [
+          {
+            "text": "Synthetic patient (no real person)"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1992-01-01"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:brief_1_lagos_vfr-imm-1",
+      "resource": {
+        "resourceType": "Immunization",
+        "id": "brief_1_lagos_vfr-imm-1",
+        "status": "completed",
+        "vaccineCode": {
+          "text": "Yellow fever (certificate, 2015)"
+        },
+        "patient": {
+          "reference": "Patient/brief_1_lagos_vfr"
+        },
+        "occurrenceDateTime": "2015-12-12"
+      }
+    }
+  ]
+}

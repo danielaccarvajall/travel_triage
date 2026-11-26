@@ -1,0 +1,98 @@
+# Host, medication and laboratory rules (src/travel_triage/host_rules.py).
+#
+# They read the GP record (HL7 FHIR R4: MedicationStatement, Observation,
+# Immunization) together with the travel history, and fire deterministic alerts.
+# Every alert shows the exact record field, the time since travel, and the rule
+# below, so a clinician can check why it fired. Kept as data so a clinician can
+# review the lists and thresholds without reading Python.
+#
+# STATUS: PROVISIONAL. Thresholds are common adult reference limits; check them
+# against the local laboratory. Sources are given per rule.
+
+# Medicines are matched by name (case-insensitive, whole words) in the
+# MedicationStatement text; a dm+d / SNOMED code match would replace this in
+# production. `routes` limits a class to systemic use (an inhaled steroid does
+# not suppress cell-mediated immunity in the same way).
+[medication_classes.systemic_corticosteroid]
+label = "Systemic corticosteroid"
+names = ["prednisolone", "prednisone", "dexamethasone", "methylprednisolone", "hydrocortisone", "betamethasone", "deflazacort"]
+routes = ["oral", "intravenous", "intramuscular", ""]
+
+[medication_classes.biologic_or_immunosuppressant]
+label = "Biologic or other immunosuppressant"
+names = ["infliximab", "adalimumab", "etanercept", "certolizumab", "golimumab", "rituximab", "tocilizumab", "abatacept", "ustekinumab", "secukinumab", "vedolizumab", "methotrexate", "azathioprine", "mycophenolate", "ciclosporin", "tacrolimus", "cyclophosphamide", "tofacitinib", "baricitinib", "upadacitinib"]
+routes = []
+
+[medication_classes.antimalarial]
+label = "Antimalarial chemoprophylaxis"
+names = ["atovaquone", "proguanil", "malarone", "doxycycline", "mefloquine", "chloroquine", "tafenoquine"]
+routes = []
+
+[medication_classes.nsaid_or_aspirin]
+label = "NSAID or aspirin"
+names = ["ibuprofen", "naproxen", "diclofenac", "aspirin", "acetylsalicylic", "ketoprofen", "celecoxib", "etoricoxib", "mefenamic", "indometacin"]
+routes = []
+
+# Laboratory values, by LOINC code (FHIR Observation.code).
+[labs.eosinophils]
+label = "Eosinophils"
+loinc = ["711-2", "26449-9"]
+high = 0.5          # 10^9/L: eosinophilia
+unit = "10^9/L"
+
+[labs.platelets]
+label = "Platelets"
+loinc = ["777-3", "26515-7"]
+low = 150           # 10^9/L: thrombocytopenia
+unit = "10^9/L"
+
+[labs.haemoglobin]
+label = "Haemoglobin"
+loinc = ["718-7"]
+low = 120           # g/L (lower limit for adult women; men 130, applied below by sex)
+low_male = 130
+unit = "g/L"
+
+[labs.wbc]
+label = "White cells"
+loinc = ["6690-2", "26464-8"]
+low = 4.0           # 10^9/L: leucopenia
+unit = "10^9/L"
+
+# Rules. `priority`: "immediate" = act today (shown in the red box, escalates the
+# disease card); "consider" = keep in the differential.
+[rules.strongy_immunosuppression]
+priority = "immediate"
+disease = "strongy"
+# Any time since exposure: the infection persists for life (WHO).
+source = "https://www.who.int/teams/control-of-neglected-tropical-diseases/soil-transmitted-helminthiases/strongyloidiasis"
+
+[rules.no_antimalarial]
+priority = "immediate"
+disease = "malaria_pf"
+# Stays in a falciparum area that ended within this many days of onset.
+window_days = 90
+source = "https://www.gov.uk/government/publications/malaria-prevention-guidelines-for-travellers-from-the-uk"
+
+[rules.nsaid_dengue]
+priority = "immediate"
+disease = "dengue"
+source = "https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue"
+
+[rules.thrombocytopenia_travel]
+priority = "immediate"
+# Diseases where low platelets after travel support the diagnosis.
+diseases = ["dengue", "malaria_pf", "malaria_pv", "chikungunya", "zika", "lassa", "ebola", "marburg", "cchf", "rickettsia", "lepto"]
+recent_days = 14     # result taken within this many days
+source = "https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue"
+
+[rules.eosinophilia_tropical]
+priority = "consider"
+diseases = ["strongy", "schisto"]
+source = "https://www.who.int/teams/control-of-neglected-tropical-diseases/soil-transmitted-helminthiases/strongyloidiasis"
+
+[rules.pancytopenia_vl]
+priority = "consider"
+disease = "vl"
+recent_days = 60
+source = "https://www.who.int/news-room/fact-sheets/detail/leishmaniasis"
