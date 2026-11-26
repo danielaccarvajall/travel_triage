@@ -281,3 +281,18 @@ def test_two_panes_show_the_card_and_the_timeline():
     assert "tt-tl-row" in text and "Strongyloidiasis" in text  # timeline row
     assert "tt-gp" in text  # GP record on the page with the card
     assert not at.expander or all("Tier" not in e.label for e in at.expander)  # nothing folded away
+
+
+def test_after_assess_the_left_pane_shows_the_case_and_edit_brings_the_form_back():
+    at = _app()
+    _load_demo(at, "brief_4_strongyloides")
+    at.button(key="assess").click().run()
+    assert not at.exception
+    text = " ".join(m.value for m in at.markdown)
+    # Every answer from the form is in the summary (history, prevention, exposures).
+    assert "tt-case-facts" in text and "Prednisolone" in text and "Malaria prophylaxis" in text
+    assert ".st-key-intake_wrap { display: none; }" in text  # the form is kept, out of view
+    at.button(key="edit_case").click().run()
+    assert not at.exception
+    assert not any(".st-key-intake_wrap { display: none; }" in m.value for m in at.markdown)
+    assert at.session_state["age"] == 61  # answers kept
