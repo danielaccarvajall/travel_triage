@@ -92,6 +92,13 @@ class Evidence:
     stop_index: int
     distance_km: float | None
     context_only: bool = False
+    # A country only found in the text of a report that names many countries
+    # (see [alerts] multi_country_min): shown, but not an outbreak at that place.
+    summary_mention: bool = False
+
+    @property
+    def counts_as_case_report(self) -> bool:
+        return not (self.context_only or self.summary_mention)
 
 
 @dataclass
@@ -117,6 +124,9 @@ class DiseaseAssessment:
     matched_exposures: list[str]
     must_not_miss: bool
     modifiers: list[Reason] = field(default_factory=list)  # vaccines, prophylaxis
+    # Fixed safety notes ([safety] in risk_rules.toml), e.g. "avoid_nsaids" for dengue.
+    # Shown on the card whenever the disease is flagged.
+    safety: list[str] = field(default_factory=list)
 
     @property
     def reasons(self) -> list[Reason]:
@@ -164,6 +174,7 @@ EVIDENCE_BLOCKS: dict[str, tuple[str, ...]] = {
         "grid_risk",
         "grid_no_risk",
         "context_advice",
+        "summary_mention",
         "in_season",
         "out_of_season",
     ),
@@ -187,9 +198,25 @@ def evidence_block(code: str) -> str:
 
 
 @dataclass
+class HcidScreen:
+    """Fever within the screening window of a place with a viral haemorrhagic fever.
+
+    Always shown when it applies, whatever the season: the UKHSA (ACDP) risk
+    assessment asks these questions before the patient is placed on a ward.
+    """
+
+    stops: list[str]  # where (labels)
+    diseases: list[str]  # which VHFs are endemic or reported there (names)
+    days_since: int | None  # days from leaving the most recent of those stops to onset
+    off_season: list[str] = field(default_factory=list)  # names of diseases out of their peak season
+    source: str = ""
+
+
+@dataclass
 class Assessment:
     diseases: list[DiseaseAssessment]
     margin_days: int
+    hcid_screen: HcidScreen | None = None
 
     def by_level(self, level: Level) -> list[DiseaseAssessment]:
         return [d for d in self.diseases if d.level == level]
@@ -279,10 +306,12 @@ def match_alerts(
     disease_id: str, stop: Stop, stop_index: int, alerts: list[OutbreakAlert], ref: Reference
 ) -> list[Evidence]:
     context_sources = set(ref.settings["alerts"]["context_only_sources"])
+    multi_min = ref.settings["alerts"].get("multi_country_min", 0)
     out = []
     for a in alerts:
         if a.disease_id != disease_id or not alert_overlaps_stay(a, stop, ref):
             continue
+        many = bool(multi_min) and len({p.country_code for p in a.places if p.country_code}) >= multi_min
         for p in a.places:
             if p.country_code != stop.country_code:
                 continue
@@ -294,8 +323,14 @@ def match_alerts(
                 and stop.lat is not None
             ):
                 dist = round(haversine_km(stop.lat, stop.lon, p.lat, p.lon))
-            out.append(Evidence(a, p, stop_index, dist, a.is_advice or a.source in context_sources))
+            mention = many and is_text_only_country(p)
+            out.append(Evidence(a, p, stop_index, dist, a.is_advice or a.source in context_sources, mention))
     return out
+
+
+def is_text_only_country(p: AlertPlace) -> bool:
+    """A whole-country place that the collector only found in the report's text."""
+    return p.precision == "country" and p.basis == "country_text" and p.method != "title"
 
 
 def fill_missing_dates(route: list[Stop]) -> list[Stop]:
@@ -349,7 +384,7 @@ def assess(
             label = stop.place or country_name(stop.country_code)
             cname = country_name(stop.country_code)
             evidence = match_alerts(did, stop, i, alerts, ref)
-            case_evidence = [e for e in evidence if not e.context_only]
+            case_evidence = [e for e in evidence if e.counts_as_case_report]
             area = ref.endemic.get(did)
             endemic = bool(area and stop.country_code in area.countries)
             partial = bool(endemic and stop.country_code in area.partial)
@@ -438,6 +473,29 @@ def assess(
                     )
                 )
                 continue
+            elif any(e.summary_mention for e in evidence):
+                # Only named in a multi-country summary: listed as set aside, with the reason.
+                timing, _ = check_timing(stop, patient.onset, disease, margin)
+                e = next(e for e in evidence if e.summary_mention)
+                findings.append(
+                    StopFinding(
+                        i,
+                        label,
+                        "summary_mention",
+                        False,
+                        timing,
+                        Level.NOT_FLAGGED,
+                        [
+                            Reason(
+                                "summary_mention",
+                                "against",
+                                {"source": e.alert.source_label, "country": cname},
+                            )
+                        ],
+                        evidence,
+                    )
+                )
+                continue
             else:
                 continue  # no reason to think this disease was caught here
 
@@ -458,6 +516,12 @@ def assess(
                 if e.context_only:
                     reasons.append(
                         Reason("context_advice", "info", {"source": e.alert.source_label, "country": cname})
+                    )
+                    break
+            for e in evidence:
+                if e.summary_mention and not e.context_only:
+                    reasons.append(
+                        Reason("summary_mention", "info", {"source": e.alert.source_label, "country": cname})
                     )
                     break
 
@@ -544,7 +608,14 @@ def assess(
             if f.level.rank < level.rank:
                 f.level = level
 
-        results.append(DiseaseAssessment(disease, level, findings, symptoms, exposures, mnm, extra))
+        safety = list(ref.settings.get("safety", {}).get(did, []))
+        results.append(DiseaseAssessment(disease, level, findings, symptoms, exposures, mnm, extra, safety))
+
+    # "Rule out malaria" only when the route also has a malaria link.
+    malaria_link = any(d.disease.id.startswith("malaria") and d.findings for d in results)
+    for d in results:
+        if not malaria_link and "rule_out_malaria" in d.safety:
+            d.safety.remove("rule_out_malaria")
 
     results.sort(
         key=lambda d: (
@@ -554,4 +625,63 @@ def assess(
             d.disease.name,
         )
     )
-    return Assessment(results, margin)
+    return Assessment(results, margin, hcid_screen(patient, route, alerts, ref, country_name))
+
+
+def hcid_screen(
+    patient: Patient,
+    route: list[Stop],
+    alerts: list[OutbreakAlert],
+    ref: Reference,
+    country_name: Callable[[str], str] = lambda c: c,
+) -> HcidScreen | None:
+    """Fever within ``window_days`` of leaving a place where a viral haemorrhagic
+    fever is endemic or reported ([hcid_screen] in risk_rules.toml).
+
+    Deliberately independent of the disease classification above: a Lassa card can
+    be set aside ("only non-specific symptoms", "out of season") while the screen
+    still has to be asked, because the questions are what reveal the exposure.
+    """
+    cfg = ref.settings.get("hcid_screen")
+    if not cfg or not set(patient.symptoms) & set(cfg.get("trigger_symptoms", ["fever"])):
+        return None
+    window = cfg.get("window_days", 21)
+    when = patient.onset or patient.seen_on
+    stops, names, off_season, gaps = [], [], [], []
+    for i, stop in enumerate(route):
+        if stop.is_airside_transit:
+            continue
+        last = stop.left or stop.arrived
+        # Onset during the stay or up to `window` days after leaving. Unknown dates
+        # count: the screen is cheap, a missed VHF is not.
+        if last is not None and (when - last).days > window:
+            continue
+        found = []
+        for did in cfg.get("diseases", []):
+            if did not in ref.diseases:
+                continue
+            area = ref.endemic.get(did)
+            endemic = bool(area and stop.country_code in area.countries)
+            reported = any(e.counts_as_case_report for e in match_alerts(did, stop, i, alerts, ref))
+            if endemic or reported:
+                found.append(did)
+                if (
+                    endemic
+                    and ref.in_season(did, stop.country_code, months_between(stop.arrived, stop.left))
+                    is False
+                ):
+                    off_season.append(ref.diseases[did].name)
+        if found:
+            stops.append(stop.place or country_name(stop.country_code))
+            names += [ref.diseases[d].name for d in found if ref.diseases[d].name not in names]
+            if last is not None:
+                gaps.append(max(0, (when - last).days))
+    if not stops:
+        return None
+    return HcidScreen(
+        stops,
+        names,
+        min(gaps) if gaps else None,
+        sorted(set(off_season)),
+        cfg.get("source", ""),
+    )

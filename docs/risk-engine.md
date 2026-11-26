@@ -29,6 +29,15 @@ On each card the reasons are grouped into four blocks (`EVIDENCE_BLOCKS` in `rul
 All thresholds and vocabularies (symptoms, exposures, vaccines, must-not-miss list, alert windows) are in `config/risk_rules.toml`, so a clinician can review them without reading Python. Follow-up prompts (`followup.py`) are rules over the patient record: stopovers not asked, transit without "left the airport?", missing dates, gaps between places, onset missing, prophylaxis, vaccines and exposures relevant to the route, pregnancy when it changes management, and older travel (P. vivax up to 3 years).
 
 
+## Rules added for the hackathon brief scenarios
+
+The brief's four scenarios and its negative control are in `config/brief_scenarios.json`, each with what the brief expects to see; `tests/test_brief_scenarios.py` runs the engine on them on every change.
+
+* **Viral haemorrhagic fever screen** (`[hcid_screen]` in `config/risk_rules.toml`, `hcid_screen()` in `rules.py`): fever within 21 days of leaving a place where Lassa, Ebola, Marburg or Crimean-Congo haemorrhagic fever is endemic or reported puts an urgent three-question screen first in *Ask the patient* and in the *act today* box (rural stay or rodents; unexplained bleeding; healthcare contact, sick people or funerals), as in the UKHSA (ACDP) VHF risk assessment. It does not depend on the disease card: the Lassa card can be set aside (only non-specific symptoms, outside the December-April peak) while the screen is still shown. Outside the peak season only the wording changes.
+* **Fixed safety notes** (`[safety]`): whenever dengue, chikungunya or Zika is flagged, the card says to avoid NSAIDs and aspirin until dengue is excluded, and to rule out malaria when the route also has a malaria link.
+* **Multi-country summaries** (`multi_country_min` in `[alerts]`): a report that names 4 or more countries (e.g. ECDC "Ebola disease: Multi-country outbreak", which names France for one imported case) no longer creates an outbreak in a country that was only found in its text. That country is listed as "only named in a multi-country summary". Regions and cities named in the text, countries in the title and countries stated by the source still count.
+* **Strongyloidiasis** is in the disease table (`strongy`): incubation from 14 days with no practical upper limit (the infection persists for life, WHO), endemic in tropical and subtropical regions, with exposures *rural stay* and *walking barefoot / skin contact with soil*. The steroid trigger of scenario 4 needs the GP record (medications, eosinophils) and is the next step; its test is marked as expected to fail until then.
+
 ## Reading a report: publisher, level, status and place
 
 Each outbreak report shows the following separately, so that none of them is mistaken for the patient's risk:

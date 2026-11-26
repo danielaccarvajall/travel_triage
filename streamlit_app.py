@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).parent / "src"))
 from outbreak_collector.config import load_settings  # noqa: E402
 from outbreak_collector.health import check_health  # noqa: E402
 from travel_triage.alerts import load_alerts  # noqa: E402
-from travel_triage.demo import load_demo_cases, to_patient  # noqa: E402
+from travel_triage.demo import load_brief_scenarios, load_demo_cases, to_patient  # noqa: E402
 from travel_triage.followup import follow_ups  # noqa: E402
 from travel_triage.grids import LAYERS_FILE  # noqa: E402
 from travel_triage.i18n import Translator, available_languages  # noqa: E402
@@ -482,7 +482,7 @@ def card_blocks(d: DiseaseAssessment, t) -> str:
 def card_sources(d: DiseaseAssessment, t) -> str:
     """Who published the reports behind this result, and when (newest first, at most three)."""
     seen, chips = set(), []
-    items = [e for e in d.evidence if not e.context_only]
+    items = [e for e in d.evidence if e.counts_as_case_report]
     for e in sorted(items, key=lambda e: e.alert.published or date.min, reverse=True):
         a = e.alert
         label = f"{SHORT_SOURCE.get(a.source, a.source_label)} · {a.published.isoformat() if a.published else '—'}"
@@ -520,6 +520,10 @@ def render_disease(d: DiseaseAssessment, t) -> None:
         if dis.red_flag and d.level != Level.NOT_FLAGGED
         else ""
     )
+    safety = "".join(
+        f"<div class='tt-flag'>{icon('alert-triangle')}<span>{esc(t('safety.' + code))}</span></div>"
+        for code in (d.safety if d.level != Level.NOT_FLAGGED else [])
+    )
     tests = (
         f"<div class='tt-tests'>{icon('flask')}<div><b>{esc(t('assess.tests'))}</b>"
         f"<span>{esc(dis.suggested_tests)}</span></div></div>"
@@ -531,7 +535,7 @@ def render_disease(d: DiseaseAssessment, t) -> None:
         f"<div class='tt-card-title'><span class='tt-name'>{esc(dis.name)}</span></div>"
         f"<div class='tt-card-tags'>{act}"
         + "".join(f"<span class='tt-tag'>{esc(x)}</span>" for x in tags)
-        + f"</div></div><div class='tt-card-body'>{card_blocks(d, t)}{flag}{tests}{card_sources(d, t)}</div></div>",
+        + f"</div></div><div class='tt-card-body'>{card_blocks(d, t)}{flag}{safety}{tests}{card_sources(d, t)}</div></div>",
         unsafe_allow_html=True,
     )
 
@@ -643,7 +647,7 @@ def _n(x: float) -> str:
 
 init_state()
 keep_form_state()
-demo_cases = {c["id"]: c for c in load_demo_cases()}
+demo_cases = {c["id"]: c for c in [*load_brief_scenarios(), *load_demo_cases()]}
 st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
 # ---- top navigation bar: brand, the three pages, language ------------------------------------------
@@ -1582,10 +1586,19 @@ if patient is not None:
     res, side = st.columns([1.55, 1], gap="large")
     with side, st.container(key="sticky_side"):
         flags = [d for d in high if d.act_today]
-        if flags:
+        # Same-day actions that are not a disease card of their own: the viral
+        # haemorrhagic fever screen and fixed medication-safety notes (e.g. no NSAIDs).
+        actions = []
+        if assessment.hcid_screen is not None:
+            actions.append(f"<li><b>{esc(t('assess.hcid_flag'))}</b></li>")
+        for code in dict.fromkeys(c for d in high for c in d.safety):
+            names = ", ".join(d.disease.name for d in high if code in d.safety)
+            actions.append(f"<li><b>{esc(names)}</b>: {esc(t('safety.' + code))}</li>")
+        if flags or actions:
             st.markdown(
                 f"<div class='tt-redflags'><div class='tt-errors-head'>{icon('alert-triangle')}"
                 f"{esc(t('assess.red_flags'))}</div><div class='tt-act-help'>{esc(t('act_today.help'))}</div><ul>"
+                + "".join(actions)
                 + "".join(
                     f"<li><b>{esc(d.disease.name)}</b>: {esc(d.disease.red_flag or t('assess.tests') + ': ' + d.disease.suggested_tests)}</li>"
                     for d in flags

@@ -14,10 +14,16 @@ from .patient import Patient, Stop, StopKind
 from .reference import CONFIG_DIR
 
 DEMO_FILE = CONFIG_DIR / "demo_cases.json"
+# The hackathon brief's four scenarios and negative control (with what each should show).
+BRIEF_FILE = CONFIG_DIR / "brief_scenarios.json"
 
 
 def load_demo_cases(path: Path = DEMO_FILE) -> list[dict]:
     return json.loads(path.read_text(encoding="utf-8"))["cases"]
+
+
+def load_brief_scenarios(path: Path = BRIEF_FILE) -> list[dict]:
+    return load_demo_cases(path)
 
 
 def _ago(days, today: date) -> date | None:

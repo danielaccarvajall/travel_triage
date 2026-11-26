@@ -48,7 +48,7 @@ def _best_reasons(d: DiseaseAssessment, t) -> list[str]:
 
 def _sources(d: DiseaseAssessment, t) -> list[str]:
     seen, out = set(), []
-    items = [e for e in d.evidence if not e.context_only]
+    items = [e for e in d.evidence if e.counts_as_case_report]
     for e in sorted(
         items,
         key=lambda e: (
@@ -147,6 +147,7 @@ def build_note(
             sec.lines += [f"- {r}" for r in _best_reasons(d, t)]
             if d.disease.red_flag:
                 sec.lines.append(f"{t('note.red_flag')}: {d.disease.red_flag}")
+            sec.lines += [t("safety." + code) for code in d.safety]
             if d.disease.suggested_tests:
                 sec.lines.append(f"{t('assess.tests')}: {d.disease.suggested_tests}")
             srcs = _sources(d, t)

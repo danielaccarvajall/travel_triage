@@ -248,9 +248,17 @@ def load_reference(config_dir: Path = CONFIG_DIR) -> Reference:
         options("symptoms"),
         options("exposures"),
         options("vaccines"),
-        {k: rules[k] for k in ("timing", "alerts", "classification", "altitude") if k in rules},
+        {
+            k: rules[k]
+            for k in ("timing", "alerts", "classification", "altitude", "hcid_screen", "safety")
+            if k in rules
+        },
         _load_local_areas(config_dir / "local_areas.toml", diseases),
     )
+    hcid = set(ref.settings.get("hcid_screen", {}).get("diseases", []))
+    for label, ids in (("hcid_screen", hcid), ("safety", set(ref.settings.get("safety", {})))):
+        if ids - set(diseases):
+            raise ValueError(f"risk_rules.toml [{label}]: unknown diseases {sorted(ids - set(diseases))}")
     for section in ("exposures", "vaccines"):
         for opt in getattr(ref, section).values():
             unknown = set(opt.diseases) - set(diseases)

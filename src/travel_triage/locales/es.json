@@ -431,5 +431,12 @@
   "case.age": "{n} años",
   "case.pregnant": "embarazada",
   "case.onset": "Síntomas desde el {date}",
-  "case.gap": "**{n} días** desde que salió del último lugar hasta los primeros síntomas."
+  "case.gap": "**{n} días** desde que salió del último lugar hasta los primeros síntomas.",
+  "reason.summary_mention": "{country} solo aparece en un resumen de varios países ({source}), por ejemplo por un caso importado o un total acumulado: no se cuenta como brote en este lugar.",
+  "followup.hcid_screen": "Cribado de fiebre hemorrágica viral antes de ingresar en planta: fiebre en los {window} días tras salir de {stops} ({diseases}). Pregunte: 1) ¿estancia rural o contacto con roedores o sus excrementos? 2) ¿sangrado o hematomas sin explicación? 3) ¿trabajó en o visitó un centro sanitario, cuidó a enfermos o asistió a un funeral? Si alguna respuesta es sí: aislar en habitación individual y seguir la evaluación de riesgo de FHV de UKHSA.",
+  "followup.hcid_screen_off_season": "Cribado de fiebre hemorrágica viral antes de ingresar en planta: fiebre en los {window} días tras salir de {stops} ({diseases}). Fuera de la temporada alta de {off_season}, pero hay casos todo el año, así que pregunte igualmente. 1) ¿estancia rural o contacto con roedores o sus excrementos? 2) ¿sangrado o hematomas sin explicación? 3) ¿trabajó en o visitó un centro sanitario, cuidó a enfermos o asistió a un funeral? Si alguna respuesta es sí: aislar en habitación individual y seguir la evaluación de riesgo de FHV de UKHSA.",
+  "safety.avoid_nsaids": "Seguridad de la medicación: evite AINE (ibuprofeno, naproxeno, diclofenaco) y aspirina hasta descartar dengue; aumentan el riesgo de sangrado grave. Use solo paracetamol.",
+  "safety.rule_out_malaria": "Descarte también malaria: esta ruta incluye una zona de malaria. Envíe hoy gota gruesa y extensión de sangre.",
+  "assess.hcid_flag": "Hace falta un cribado de fiebre hemorrágica viral antes de ingresar en planta (vea 'Preguntar al paciente').",
+  "exposure.soil": "Caminar descalzo / contacto de la piel con tierra"
 }
