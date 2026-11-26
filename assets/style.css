@@ -851,3 +851,11 @@ table.tt-gp-labs { width: 100%; border-collapse: collapse; font-size: .93rem; li
 /* labels of the evidence rows in sentence case: shorter lines, easier to read than spaced capitals */
 .tt-blocks .tt-block-h { text-transform: none; letter-spacing: 0; font-size: .88rem; color: var(--tt-navy); }
 .tt-nf-name > span:first-child { min-width: 0; }
+
+/* The items read in the first ten seconds, a step larger; everything else keeps its size,
+   so the page stays about as long as before. */
+.st-key-tier_1 .tt-name { font-size: 1.3rem; }
+.st-key-tier_1 .tt-host-msg { font-size: 1.07rem; line-height: 1.45; }
+.st-key-tier_1 .tt-flag { font-size: 1.02rem; }
+.tt-gp-line b { font-size: 1.06rem; }
+.tt-gp-val b { font-size: 1.1rem; }
