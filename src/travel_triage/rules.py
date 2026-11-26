@@ -164,6 +164,20 @@ class DiseaseAssessment:
         separate from the category, never a probability."""
         return bool(self.escalated_by) or (self.must_not_miss and self.level == Level.HIGH)
 
+    @property
+    def tier(self) -> int | None:
+        """Where the card sits on the Travel Triage Card (the brief's tiers):
+        1 = immediate action / isolation / urgent test: ``act_today``, or a potential
+        exposure with a same-day medication-safety note (e.g. avoid NSAIDs in dengue);
+        2 = consider in the differential (a potential exposure: travel, timing and
+        symptoms fit); 3 = routine / low likelihood (a possible match only; collapsed).
+        None when the disease was set aside. The category stays on the card as a label."""
+        if self.level == Level.NOT_FLAGGED:
+            return None
+        if self.act_today or (self.level == Level.HIGH and self.safety):
+            return 1
+        return 2 if self.level == Level.HIGH else 3
+
 
 # Which block of the card each reason belongs to.
 EVIDENCE_BLOCKS: dict[str, tuple[str, ...]] = {

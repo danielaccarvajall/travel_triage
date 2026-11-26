@@ -189,3 +189,38 @@ def test_summary_still_counts_where_the_source_states_the_place(ref):
     ebola.places.append(stated)
     _, _, by_id = run(ref, "brief_5_control", [ebola])
     assert any(f.link == "outbreak" for f in by_id["ebola"].findings)
+
+
+# The brief's tiers: what each scenario must put in Tier 1 (immediate action) and
+# Tier 2 (consider in the differential); the control has nothing in either.
+TIERS = {
+    "brief_1_lagos_vfr": {"malaria_pf": 1},
+    "brief_2_thailand_dengue": {"dengue": 1},
+    "brief_3_leishmaniasis": {"vl": 2},
+    "brief_4_strongyloides": {"strongy": 1},
+}
+
+
+@pytest.mark.parametrize("case_id", list(TIERS))
+def test_scenarios_land_in_the_brief_tier(ref, case_id):
+    _, _, by_id = run(ref, case_id)
+    for did, tier in TIERS[case_id].items():
+        assert by_id[did].tier == tier, (did, by_id[did].tier)
+
+
+def test_control_has_nothing_in_tier_1_or_2(ref):
+    _, a, _ = run(ref, "brief_5_control")
+    assert not [d.disease.id for d in a.diseases if d.tier in (1, 2)]
+    assert not [h.rule for h in a.host_alerts if h.tier in (1, 2)]
+
+
+def test_tier_follows_the_category():
+    # Not flagged has no tier; a possible match alone is Tier 3 (collapsed).
+    _, a, _ = run(load_reference(), "brief_3_leishmaniasis")
+    for d in a.diseases:
+        if d.level == Level.NOT_FLAGGED:
+            assert d.tier is None
+        elif d.level == Level.LOW:
+            assert d.tier == 3
+        elif d.act_today:
+            assert d.tier == 1

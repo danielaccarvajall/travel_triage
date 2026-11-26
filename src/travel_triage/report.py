@@ -152,7 +152,7 @@ def build_note(
         if not items:
             sec.lines.append(t("note.none"))
         for d in items:
-            head = d.disease.name
+            head = f"[Tier {d.tier}] {d.disease.name}"
             if d.category == "insufficient":
                 head += f" ({t('level.insufficient')})"
             if d.act_today:
@@ -173,7 +173,9 @@ def build_note(
     if a.host_alerts:
         host = Section(t("note.host", n=len(a.host_alerts)))
         for h in a.host_alerts:
-            host.lines.append(f"## [{t('host.priority.' + h.priority)}] {t('host.' + h.rule, **h.params)}")
+            host.lines.append(
+                f"## [Tier {h.tier} · {t('host.priority.' + h.priority)}] {t('host.' + h.rule, **h.params)}"
+            )
             host.lines += [f"- {t('host.kind.' + x.kind)}: {audit_text(x, t)}" for x in h.audit]
         sections.append(host)
 

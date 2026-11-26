@@ -55,6 +55,18 @@ Each brief scenario links a synthetic GP record: an HL7 FHIR R4 `Bundle` in `dat
 
 Every alert shows its audit trail: the exact record field (resource id, value, date), the time from leaving each place to symptom onset, and the rule with its source. An "act today" alert marks the disease it names as act today only when the engine already rates it a potential exposure; it never raises a category by itself. Medicines are matched by name (and route, so an inhaled steroid does not count); in production a dm+d / SNOMED CT code match would replace this.
 
+## Tiers on the Travel Triage Card
+
+Results are grouped in three tiers, so the most urgent actions are read first and low-value matches stay out of the way. The tier is derived from the category and the safety rules above; the category stays on each card as a label, and nothing here is a probability.
+
+| Tier | What goes in it | Shown |
+|---|---|---|
+| 1 · Immediate action, isolation or urgent test | `act_today` (a must-not-miss disease with a potential exposure, or a disease escalated by an "immediate" GP record rule); a potential exposure with a medication-safety note (e.g. avoid NSAIDs in dengue); "immediate" record and medication checks | open, first |
+| 2 · Consider in the differential | other potential exposures (travel, timing and symptoms fit, including months or years after travel); "consider" record checks | open |
+| 3 · Routine / low likelihood | possible epidemiological matches only (e.g. partly endemic country, non-specific symptoms) | collapsed |
+
+Diseases set aside ("no match found") have no tier and stay in their own collapsed list with the reason. The clinical note prefixes each disease and record check with its tier. `DiseaseAssessment.tier` and `HostAlert.tier` hold the rule; `tests/test_brief_scenarios.py` checks that each brief scenario lands in the expected tier and that the control has nothing in Tier 1 or 2.
+
 ## Reading a report: publisher, level, status and place
 
 Each outbreak report shows the following separately, so that none of them is mistaken for the patient's risk:
