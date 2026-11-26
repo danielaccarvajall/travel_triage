@@ -17,3 +17,6 @@ interval_hours = 6
 
 [sources.ukhsa]
 interval_hours = 2
+
+[sources.nathnac]
+interval_hours = 2
