@@ -172,7 +172,7 @@ The app reads `data/alerts.db` from the repository, so it picks up each new coll
 
 - **No patient database.** What the clinician types lives only in the browser session's memory and disappears when the tab is closed. It is never written to disk, the repository or logs.
 - **No language model, and no external calls with patient data.** Places are looked up in a local GeoNames file.
-- **Offline maps by default.** Maps are drawn from local country borders. The optional Esri background reveals only the map area being viewed.
+- **Detailed maps, with an offline fallback.** Maps always use the Esri grey background with English place names; the tile server only sees the map area being viewed. Local country borders are drawn underneath, so the map still works if tiles cannot load.
 - **Self-hosted fonts.** No font service sees who uses the app.
 - **Minimal logging.** Streamlit usage statistics are off, and its logger records only warnings.
 - **Public data only in the collector.** It handles only public information, and its job commits nothing but the alert database files.
@@ -190,7 +190,7 @@ The app reads `data/alerts.db` from the repository, so it picks up each new coll
 | Malaria Atlas Project | *P. falciparum* and *P. vivax* risk maps (~5 km) | CC BY 4.0 |
 | GeoNames | place names, coordinates and elevation | CC BY 4.0 |
 | Natural Earth | country borders, header map | public domain |
-| Esri World Light Gray Canvas | optional map background | Esri terms of use, with attribution |
+| Esri World Light Gray and Dark Gray Canvas | map background | Esri terms of use, with attribution |
 | Plus Jakarta Sans, DM Sans, Barlow Condensed | interface fonts | SIL Open Font Licence 1.1 |
 | Tabler Icons | interface icons | MIT |
 | Illustrations in `static/img/art/` | Overview header and shortcut card | original artwork for this project |

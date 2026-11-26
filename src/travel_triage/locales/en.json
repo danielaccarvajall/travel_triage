@@ -134,8 +134,6 @@
   "priority.routine": "Routine",
   "map.header": "Route and outbreak reports",
   "map.show_all": "Show all recent reports worldwide",
-  "map.tiles": "Detailed background map (Esri)",
-  "map.tiles_help": "Off: a map drawn from local country borders, with no outside request (hover a country for its name). On: a background with English place names from Esri; the tile server only receives the map area being viewed.",
   "map.legend": "**Legend.** Numbered pins: the patient's route (blue = stay, purple = transit, dashed line = transit leg). Small dot: report placed at a city found in its text. Dashed ring: report placed at a region; it marks an approximate area, not where cases were. Shaded country: report placed only at country level. Colour = who published it (red = official public-health agency, orange = secondary source, yellow = news), not the patient's risk. Thicker outline: report used in the assessment. Travel advice (FCDO) is not drawn.",
   "map.published": "Published",
   "map.layer_route": "Patient route",
@@ -189,7 +187,7 @@
   "basis.none": "not placed",
   "assess.summary_title": "At a glance",
   "app.kicker": "Clinical decision support for returning travellers",
-  "app.credits": "Typefaces: Plus Jakarta Sans, DM Sans and Barlow Condensed (SIL Open Font Licence). Icons: Tabler Icons (MIT). Header map drawn from Natural Earth (public domain). Country borders: Natural Earth (public domain). Optional map background © Esri, HERE, Garmin, © OpenStreetMap contributors and the GIS User Community.",
+  "app.credits": "Typefaces: Plus Jakarta Sans, DM Sans and Barlow Condensed (SIL Open Font Licence). Icons: Tabler Icons (MIT). Header map drawn from Natural Earth (public domain). Country borders: Natural Earth (public domain). Map background © Esri, HERE, Garmin, © OpenStreetMap contributors and the GIS User Community.",
   "patient.pregnant_help": "Required for women aged 12 to 55. Leave as 'Not asked' otherwise.",
   "form.choose": "Choose…",
   "form.choose_none_ok": "Choose… (leave empty if none)",
@@ -363,7 +361,7 @@
   "step.left": "{n} to answer",
   "step.ready": "Ready to assess",
   "case.title": "Case summary",
-  "case.hint": "The details used for this assessment.",
+  "case.hint": "The details used for this assessment. To change any answer, press Edit and then Assess risk again.",
   "case.age": "{n} years",
   "case.pregnant": "pregnant",
   "case.onset": "Symptoms since {date}",
@@ -468,5 +466,5 @@
   "card.title": "Travel Triage Card",
   "assess.tiers_title": "Matched risks by tier",
   "assess.tiers_hint": "Every card is shown. Tier 1 first; each card keeps its category as a label.",
-  "case.edit": "Edit the case details"
+  "case.edit": "Edit patient details"
 }

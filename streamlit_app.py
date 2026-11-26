@@ -1159,16 +1159,10 @@ def render_world() -> None:
     from streamlit_folium import st_folium
 
     with st.container(border=True, key="card_world_map"):
-        m1, m2 = st.columns([2.4, 1.6], vertical_alignment="bottom")
-        with m1:
-            risk_layer = risk_layer_picker("world_layer", default="pf")
-        with m2:
-            tiles = st.toggle(t("map.tiles"), value=False, help=t("map.tiles_help"), key="world_tiles")
+        risk_layer = risk_layer_picker("world_layer", default="pf")
         risk_legend(risk_layer)
     st_folium(
-        build_world_map(
-            shown, ref, t, country_name=gaz.country_name, tiles=tiles, today=today, risk_layer=risk_layer
-        ),
+        build_world_map(shown, ref, t, country_name=gaz.country_name, today=today, risk_layer=risk_layer),
         height=620,
         use_container_width=True,
         returned_objects=[],
@@ -1620,14 +1614,16 @@ with left:
         # below shows everything that was entered, and "Edit" brings the form back.
         st.markdown("<style>.st-key-intake_wrap { display: none; }</style>", unsafe_allow_html=True)
         section("user", t("case.title"), "navy", "", t("case.hint"), anchor="tt-case")
-        st.markdown(case_summary_html(st.session_state.submitted), unsafe_allow_html=True)
+        # First thing in the pane, so it is in view as soon as the results appear.
         st.button(
             t("case.edit"),
             key="edit_case",
+            type="primary",
             icon=":material/edit:",
             on_click=lambda: st.session_state.update(editing=True),
             width="stretch",
         )
+        st.markdown(case_summary_html(st.session_state.submitted), unsafe_allow_html=True)
     intake_wrap = st.container(key="intake_wrap")
 
 with intake_wrap:
@@ -1973,9 +1969,7 @@ if patient is not None:
     default_layer = "pf" if "malaria_pf" in flagged_ids else "pv" if "malaria_pv" in flagged_ids else None
     with st.container(border=True, key="card_map"):
         risk_layer = risk_layer_picker("map_layer", default=default_layer)
-        c1, c2 = st.columns(2)
-        show_all = c1.toggle(t("map.show_all"), value=False)
-        tiles = c2.toggle(t("map.tiles"), value=False, help=t("map.tiles_help"))
+        show_all = st.toggle(t("map.show_all"), value=False)
         risk_legend(risk_layer)
     fmap = build_map(
         patient,
@@ -1985,7 +1979,6 @@ if patient is not None:
         t,
         country_name=gaz.country_name,
         show_all=show_all,
-        tiles=tiles,
         risk_layer=risk_layer,
     )
     st_folium(fmap, height=580, use_container_width=True, returned_objects=[], key="map")

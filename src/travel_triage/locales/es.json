@@ -134,8 +134,6 @@
   "priority.routine": "Rutina",
   "map.header": "Ruta e informes de brotes",
   "map.show_all": "Mostrar todos los informes recientes del mundo",
-  "map.tiles": "Mapa de fondo detallado (Esri)",
-  "map.tiles_help": "Desactivado: un mapa dibujado con fronteras locales, sin ninguna petición externa (pase el ratón por un país para ver su nombre). Activado: un fondo con nombres en inglés de Esri; el servidor de teselas solo recibe la zona del mapa que se ve.",
   "map.legend": "**Leyenda.** Marcadores numerados: la ruta del paciente (azul = estancia, morado = tránsito, línea discontinua = tramo de tránsito). Punto pequeño: informe localizado en una ciudad encontrada en su texto. Anillo discontinuo: informe localizado en una región; marca una zona aproximada, no el lugar de los casos. País sombreado: informe localizado solo a nivel de país. Color = quién lo publica (rojo = agencia oficial de salud pública, naranja = fuente secundaria, amarillo = noticias), no el riesgo del paciente. Borde más grueso: informe usado en la evaluación. Los consejos de viaje (FCDO) no se dibujan.",
   "map.published": "Publicado",
   "map.layer_route": "Ruta del paciente",
@@ -256,7 +254,7 @@
   "basis.none": "sin localizar",
   "assess.summary_title": "Resumen",
   "app.kicker": "Apoyo a la decisión clínica para viajeros que regresan",
-  "app.credits": "Tipografías: Plus Jakarta Sans, DM Sans y Barlow Condensed (SIL Open Font Licence). Iconos: Tabler Icons (MIT). Mapa de la cabecera dibujado con Natural Earth (dominio público). Fronteras: Natural Earth (dominio público). Mapa de fondo opcional © Esri, HERE, Garmin, © colaboradores de OpenStreetMap y la comunidad de usuarios de SIG.",
+  "app.credits": "Tipografías: Plus Jakarta Sans, DM Sans y Barlow Condensed (SIL Open Font Licence). Iconos: Tabler Icons (MIT). Mapa de la cabecera dibujado con Natural Earth (dominio público). Fronteras: Natural Earth (dominio público). Mapa de fondo © Esri, HERE, Garmin, © colaboradores de OpenStreetMap y la comunidad de usuarios de SIG.",
   "patient.pregnant_help": "Obligatorio en mujeres de 12 a 55 años. Si no, deje 'No preguntado'.",
   "form.choose": "Elija…",
   "form.choose_none_ok": "Elija… (vacío si ninguna)",
@@ -430,7 +428,7 @@
   "step.left": "pendientes: {n}",
   "step.ready": "Listo para evaluar",
   "case.title": "Resumen del caso",
-  "case.hint": "Los datos usados en esta evaluación.",
+  "case.hint": "Los datos usados en esta evaluación. Para cambiar cualquier respuesta, pulsa Editar y luego Assess risk otra vez.",
   "case.age": "{n} años",
   "case.pregnant": "embarazada",
   "case.onset": "Síntomas desde el {date}",
@@ -536,5 +534,5 @@
   "card.title": "Tarjeta de Travel Triage",
   "assess.tiers_title": "Riesgos encontrados por tier",
   "assess.tiers_hint": "Se muestran todas las tarjetas. Primero Tier 1; cada tarjeta conserva su categoría como etiqueta.",
-  "case.edit": "Editar los datos del caso"
+  "case.edit": "Editar datos del paciente"
 }
