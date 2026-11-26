@@ -104,3 +104,13 @@ def test_antimalarial_in_record_silences_the_rule(ref):
 def test_no_record_no_host_alerts(ref):
     p = patient([stop("NG", 31, 10, "Lagos")], symptoms=["fever"], onset_days_ago=3)
     assert assess(p, [], ref).host_alerts == []
+
+
+def test_scientific_names_are_italic():
+    from travel_triage.sciname import italic_html, italic_md
+
+    assert italic_html("Malaria (P. falciparum)") == "Malaria (<em>P. falciparum</em>)"
+    assert italic_html("Strongyloides serology") == "<em>Strongyloides</em> serology"
+    assert italic_html("Leishmania infantum") == "<em>Leishmania infantum</em>"
+    assert italic_html("St. Louis encephalitis") == "St. Louis encephalitis"
+    assert italic_md("P. vivax") == "_P. vivax_"

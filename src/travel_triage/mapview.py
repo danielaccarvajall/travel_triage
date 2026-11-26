@@ -38,6 +38,7 @@ from .patient import Patient, StopKind
 from .places import WORLD_FILE
 from .reference import Reference
 from .rules import AUTHORITY_RANK, Assessment, Level, alert_overlaps_stay, haversine_km
+from .sciname import italic_html
 
 AUTHORITY_COLOURS = {
     "official_agency": "#c0392b",
@@ -119,7 +120,7 @@ def _popup(a: OutbreakAlert, place, t) -> str:
         if a.level_scale:
             level += f" <i>({html.escape(a.level_scale)})</i>"
     return (
-        f"<b>{html.escape(a.disease_name or '')}</b><br>"
+        f"<b>{italic_html(html.escape(a.disease_name or ''))}</b><br>"
         f"{html.escape(place.label)} · <i>{html.escape(t('basis.' + place.basis))}</i><br>"
         f"{html.escape(a.source_label)} · {html.escape(t('authority.' + a.source_authority))}{level}<br>"
         f"{t('map.published')}: {a.published or '?'} · {t('evidence.status')}: {html.escape(t('status.' + a.status))}<br>"
