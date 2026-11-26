@@ -3,7 +3,7 @@
   "cases": [
     {
       "id": "brief_1_lagos_vfr",
-      "title": "Brief scenario 1: fever after visiting family in Lagos (malaria and Lassa screen)",
+      "title": "1 · Fever after visiting family in Lagos (malaria and Lassa screen)",
       "summary": "34-year-old British-Nigerian man, 3 days of fever 39.4 C, headache and muscle pain; says it is 'bad flu'. Back from Lagos 10 days ago. GP record: no antimalarial prescription.",
       "patient": {
         "age": 34,
@@ -49,7 +49,7 @@
     },
     {
       "id": "brief_2_thailand_dengue",
-      "title": "Brief scenario 2: fever, rash and joint pain after Thailand (dengue, no NSAIDs)",
+      "title": "2 · Fever, rash and joint pain after Thailand (dengue, no NSAIDs)",
       "summary": "26-year-old woman back from backpacking in Thailand 5 days ago: sudden high fever, pain behind the eyes, severe joint pain, blanching rash, low platelets. Travel vaccines arranged privately (not in GP record).",
       "patient": {
         "age": 26,
@@ -102,7 +102,7 @@
     },
     {
       "id": "brief_3_leishmaniasis",
-      "title": "Brief scenario 3: weight loss and big spleen 9 months after hiking in Spain and Greece",
+      "title": "3 · Weight loss and big spleen 9 months after hiking in Spain and Greece",
       "summary": "52-year-old man, 6 weeks of fatigue, drenching night sweats, 6 kg weight loss, pancytopenia and splenomegaly. Answered No to 'travelled in the last 21 days'; mentioned rural hiking in Spain and Greece 9 months ago.",
       "patient": {
         "age": 52,
@@ -153,7 +153,7 @@
     },
     {
       "id": "brief_4_strongyloides",
-      "title": "Brief scenario 4: abdominal pain and sepsis after starting steroids, lived in rural Bangladesh 4 years ago",
+      "title": "4 · Abdominal pain and sepsis after starting steroids, lived in rural Bangladesh 4 years ago",
       "summary": "61-year-old woman with severe asthma started on prednisolone 40 mg daily; 48 hours later severe abdominal pain, vomiting and Gram-negative sepsis. GP record: residence in rural Bangladesh 4 years ago, eosinophils 0.8 x10^9/L.",
       "patient": {
         "age": 61,
@@ -195,7 +195,7 @@
     },
     {
       "id": "brief_5_control",
-      "title": "Brief control: cold symptoms after a weekend in Paris (should stay quiet)",
+      "title": "Control · Cold symptoms after a weekend in Paris (should stay quiet)",
       "summary": "40-year-old man, cough, sore throat and runny nose 3 days after a weekend in Paris. Low-risk travel: no alert should fire.",
       "patient": {
         "age": 40,

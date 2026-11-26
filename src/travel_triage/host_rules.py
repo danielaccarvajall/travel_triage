@@ -43,6 +43,11 @@ class HostAlert:
     audit: list[AuditLine]
     source: str = ""
 
+    @property
+    def tier(self) -> int:
+        """1 for an "immediate" rule (same-day safety action), 2 for "consider"."""
+        return 1 if self.priority == "immediate" else 2
+
 
 @dataclass(frozen=True)
 class Exposure:

@@ -183,6 +183,7 @@ def init_state() -> None:
     st.session_state.setdefault("gp_record", None)  # id of the linked synthetic GP record (data/fhir)
     st.session_state.setdefault("submitted", None)  # the Patient last assessed
     st.session_state.setdefault("problems", [])
+    st.session_state.setdefault("demo_group", "brief")  # which demo patients the picker lists
     st.session_state.setdefault("tour_step", None)  # guided demo: current step, or None
     st.session_state.setdefault("scroll_to", None)
     st.session_state.setdefault("view", "overview")  # the surveillance overview is the home page
@@ -506,7 +507,7 @@ def card_sources(d: DiseaseAssessment, t) -> str:
 def render_disease(d: DiseaseAssessment, t) -> None:
     dis = d.disease
     lvl = CATEGORY_CLASS[d.category]
-    tags = []
+    tags = [t(f"category.{d.category}")] if d.level != Level.NOT_FLAGGED else []
     if any(f.link == "outbreak" for f in d.findings):
         tags.append(t("tag.outbreak"))
     if any(f.link == "endemic" for f in d.findings):
@@ -731,7 +732,10 @@ def _n(x: float) -> str:
 
 init_state()
 keep_form_state()
-demo_cases = {c["id"]: c for c in [*load_brief_scenarios(), *load_demo_cases()]}
+# Demo patients in two groups: the brief's four scenarios and control first, then the
+# earlier cases (other diseases, the stopover prompt, the guided demo patient).
+demo_groups = {"brief": load_brief_scenarios(), "more": load_demo_cases()}
+demo_cases = {c["id"]: c for cases in demo_groups.values() for c in cases}
 st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
 # ---- top navigation bar: brand, the three pages, language ------------------------------------------
@@ -774,9 +778,18 @@ with st.sidebar:
     tour_box = st.container()  # filled below, once the tour helpers are defined
 
     side_label("users-group", t("sidebar.demo"))
+    st.segmented_control(
+        t("sidebar.demo_group"),
+        list(demo_groups),
+        key="demo_group",
+        format_func=lambda g: t(f"sidebar.demo_group_{g}", n=len(demo_groups[g])),
+        on_change=lambda: st.session_state.update(demo_choice=None),
+        label_visibility="collapsed",
+        width="stretch",
+    )
     st.selectbox(
         t("sidebar.demo"),
-        [None, *demo_cases],
+        [None, *(c["id"] for c in demo_groups[st.session_state.demo_group or "brief"])],
         key="demo_choice",
         label_visibility="collapsed",
         placeholder=t("sidebar.demo_none"),
@@ -1656,6 +1669,12 @@ if patient is not None:
     assessment = assess(patient, alerts, ref, margin_days=margin, country_name=gaz.country_name)
     fus = follow_ups(patient, assessment, ref, country_name=gaz.country_name)
     high, low, nf = (assessment.by_level(lv) for lv in (Level.HIGH, Level.LOW, Level.NOT_FLAGGED))
+    # The brief's tiers: (record / medication checks, disease cards) for each.
+    # 1 = immediate action, 2 = consider in the differential, 3 = routine / low likelihood.
+    tiers = {
+        n: ([h for h in assessment.host_alerts if h.tier == n], [d for d in high + low if d.tier == n])
+        for n in (1, 2, 3)
+    }
 
     with right:
         # ---- 5. the case as assessed, and the results at a glance ----------------------------------
@@ -1664,10 +1683,12 @@ if patient is not None:
         section("chart-bar", t("assess.summary_title"), "navy", "5", t("assess.header_hint"))
         st.markdown(
             "<div class='tt-tiles'>"
-            f"<div class='tt-tile high'><div class='n'>{len(high)}</div><div class='l'>{esc(t('tile.high'))}</div></div>"
-            f"<div class='tt-tile low'><div class='n'>{len(low)}</div><div class='l'>{esc(t('tile.low'))}</div></div>"
-            f"<div class='tt-tile nf'><div class='n'>{len(nf)}</div><div class='l'>{esc(t('tile.nf'))}</div></div>"
-            "</div>",
+            + "".join(
+                f"<div class='tt-tile tier{n}'><div class='n'>{len(tiers[n][0]) + len(tiers[n][1])}</div>"
+                f"<div class='l'>{esc(t(f'tier.{n}'))}</div></div>"
+                for n in (1, 2, 3)
+            )
+            + "</div>",
             unsafe_allow_html=True,
         )
 
@@ -1723,30 +1744,35 @@ if patient is not None:
             st.caption(t("route.read_as", places="; ".join(read_as)))
         st.info(t("assess.unrelated"), icon=":material/info:")
 
-    groups = (
-        ("high", "assess.high", [d for d in high + low if d.category == "potential_exposure"]),
-        ("low", "assess.low", [d for d in high + low if d.category == "possible_match"]),
-        ("low", "assess.insufficient", [d for d in high + low if d.category == "insufficient"]),
-    )
     with res:
-        # ---- record and medication checks first: each with its record field, travel delta and rule ----
-        if assessment.host_alerts:
-            st.markdown(
-                f"<div class='tt-group host'>{esc(t('host.title'))}"
-                f"<span class='tt-group-n'>{len(assessment.host_alerts)}</span></div>"
-                f"<div class='tt-host-hint'>{esc(t('host.hint'))}</div>"
-                + host_alerts_html(assessment.host_alerts, t),
-                unsafe_allow_html=True,
+        # One group per tier. Each card keeps its category ("potential exposure identified",
+        # "possible epidemiological match"...) as a label; record and medication checks show
+        # the record field, the time since travel and the rule.
+        for n in (1, 2, 3):
+            host_items, items = tiers[n]
+            if not (host_items or items):
+                continue
+            head = (
+                f"<div class='tt-group tier{n}'>{esc(t(f'tier.{n}.title'))}"
+                f"<span class='tt-group-n'>{len(host_items) + len(items)}</span></div>"
+                f"<div class='tt-host-hint'>{esc(t(f'tier.{n}.hint'))}</div>"
             )
-        for css, title, items in groups:
-            if items:
+            box = (
+                st.container()
+                if n < 3
+                else st.expander(
+                    f"{t(f'tier.{n}.title')} ({len(host_items) + len(items)})", icon=":material/low_priority:"
+                )
+            )
+            with box:
                 st.markdown(
-                    f"<div class='tt-group {css}'>{esc(t(title))}<span class='tt-group-n'>{len(items)}</span></div>",
+                    (head if n < 3 else f"<div class='tt-host-hint'>{esc(t(f'tier.{n}.hint'))}</div>")
+                    + host_alerts_html(host_items, t),
                     unsafe_allow_html=True,
                 )
                 for d in items:
                     render_disease(d, t)
-        if not (high or low):
+        if not (high or low or assessment.host_alerts):
             st.markdown(
                 f"<div class='tt-group'>{esc(t('assess.none_flagged'))}</div>", unsafe_allow_html=True
             )

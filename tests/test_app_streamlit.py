@@ -19,6 +19,9 @@ def _app():
 
 
 def _load_demo(at, case_id):
+    group = "brief" if case_id.startswith("brief_") else "more"
+    at.session_state["demo_group"] = group
+    at.run()
     at.sidebar.selectbox(key="demo_choice").set_value(case_id).run()
     next(b for b in at.sidebar.button if b.label == "Load demo" or b.label == "Cargar demo").click().run()
     assert not at.exception
@@ -80,7 +83,9 @@ def test_app_in_spanish():
     at.button(key="assess").click().run()
     assert not at.exception
     assert any("Dengue" in c for c in _cards(at, "high"))
-    assert any("Exposición potencial identificada" in m.value for m in at.markdown if "tt-group" in m.value)
+    assert any("Exposición potencial identificada" in c for c in _cards(at, "high"))  # category label
+    # Dengue with "avoid NSAIDs" is a same-day medication-safety action: Tier 1.
+    assert any("Tier 1 · Acción inmediata" in m.value for m in at.markdown if "tt-group" in m.value)
 
 
 def test_guided_demo_walks_through_the_story():
@@ -220,9 +225,11 @@ def test_results_use_categories_not_probabilities():
     assert not at.exception
     cards = _cards(at)
     malaria = next(c for c in cards if "falciparum" in c)
-    assert "tt-card high" in malaria  # under the "Potential exposure identified" heading
-    assert any("Potential exposure identified" in m.value for m in at.markdown if "tt-group" in m.value)
-    assert "tt-badge" not in malaria  # the category is the heading, not repeated in each card
+    assert "tt-card high" in malaria
+    # Grouped by the brief's tiers; the category stays on the card as a label.
+    assert any("Tier 1 · Immediate action" in m.value for m in at.markdown if "tt-group" in m.value)
+    assert "Potential exposure identified" in malaria
+    assert "tt-badge" not in malaria
     assert "Must not miss · act today" in malaria  # separate warning, not a probability
     assert "Dates and incubation" in malaria and "Symptoms" in malaria  # evidence in blocks
     assert not any(">HIGH<" in c or ">LOW<" in c for c in cards)

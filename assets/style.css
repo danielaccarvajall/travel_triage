@@ -739,3 +739,8 @@ p, li, .stMarkdown { line-height: 1.6; }
 .tt-audit-k.rule { background: var(--tt-slate-50); color: #334155; }
 .tt-group.host::before { background: var(--tt-red-d); box-shadow: 0 0 0 4px var(--tt-red-50); }
 .tt-host-hint { color: var(--tt-muted); font-size: .92rem; margin: -.2rem 0 .6rem; }
+
+/* Tiers (brief): 1 immediate action, 2 consider in the differential, 3 routine / low likelihood */
+.tt-tile.tier1 { --c: var(--tt-red); } .tt-tile.tier2 { --c: #B7791F; } .tt-tile.tier3 { --c: var(--tt-slate); }
+.tt-group.tier1::before { background: var(--tt-red); box-shadow: 0 0 0 4px var(--tt-red-50); }
+.tt-group.tier2::before { background: var(--tt-amber); box-shadow: 0 0 0 4px var(--tt-amber-50); }
