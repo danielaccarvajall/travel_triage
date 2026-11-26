@@ -255,6 +255,16 @@ def load_reference(config_dir: Path = CONFIG_DIR) -> Reference:
         },
         _load_local_areas(config_dir / "local_areas.toml", diseases),
     )
+    host_path = config_dir / "host_rules.toml"
+    if host_path.is_file():
+        with open(host_path, "rb") as fh:
+            ref.settings["host"] = tomllib.load(fh)
+        for rid, rule in ref.settings["host"]["rules"].items():
+            ids = set(rule.get("diseases", [])) | ({rule["disease"]} if "disease" in rule else set())
+            if ids - set(diseases):
+                raise ValueError(
+                    f"host_rules.toml [rules.{rid}]: unknown diseases {sorted(ids - set(diseases))}"
+                )
     hcid = set(ref.settings.get("hcid_screen", {}).get("diseases", []))
     for label, ids in (("hcid_screen", hcid), ("safety", set(ref.settings.get("safety", {})))):
         if ids - set(diseases):

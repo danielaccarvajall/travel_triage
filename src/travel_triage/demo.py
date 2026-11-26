@@ -10,6 +10,7 @@ import json
 from datetime import date, timedelta
 from pathlib import Path
 
+from .fhir import load_record
 from .patient import Patient, Stop, StopKind
 from .reference import CONFIG_DIR
 
@@ -60,4 +61,5 @@ def to_patient(case: dict, today: date | None = None) -> Patient:
         exposures=list(p.get("exposures", [])),
         exposures_asked=p.get("exposures_asked", False),
         seen_on=today,
+        record=load_record(case.get("gp_record", ""), today),
     )

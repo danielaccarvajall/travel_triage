@@ -1,0 +1,73 @@
+{
+  "resourceType": "Bundle",
+  "id": "brief_5_control-gp-record",
+  "meta": {
+    "tag": [
+      {
+        "system": "https://github.com/danielaccarvajall/travel_triage/synthetic-anchor",
+        "code": "2026-11-24"
+      }
+    ]
+  },
+  "type": "collection",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:brief_5_control",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "brief_5_control",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://github.com/danielaccarvajall/travel_triage/synthetic-anchor",
+              "code": "2026-11-24"
+            }
+          ]
+        },
+        "identifier": [
+          {
+            "system": "urn:travel-triage:synthetic-id",
+            "value": "brief_5_control"
+          }
+        ],
+        "name": [
+          {
+            "text": "Synthetic patient (no real person)"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1986-01-01"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:brief_5_control-imm-1",
+      "resource": {
+        "resourceType": "Immunization",
+        "id": "brief_5_control-imm-1",
+        "status": "completed",
+        "vaccineCode": {
+          "text": "MMR (dose 1)"
+        },
+        "patient": {
+          "reference": "Patient/brief_5_control"
+        },
+        "occurrenceDateTime": "1988-07-26"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:brief_5_control-imm-2",
+      "resource": {
+        "resourceType": "Immunization",
+        "id": "brief_5_control-imm-2",
+        "status": "completed",
+        "vaccineCode": {
+          "text": "MMR (dose 2)"
+        },
+        "patient": {
+          "reference": "Patient/brief_5_control"
+        },
+        "occurrenceDateTime": "1991-04-22"
+      }
+    }
+  ]
+}

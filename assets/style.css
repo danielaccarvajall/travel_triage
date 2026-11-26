@@ -710,3 +710,32 @@ p, li, .stMarkdown { line-height: 1.6; }
 }
 .st-key-topnav [data-testid="stRadioOption"] > div, .st-key-topnav [data-testid="stRadioOption"] [data-testid="stMarkdownContainer"] {
   width: 100%; display: flex; justify-content: center; text-align: center; }
+
+/* ---- GP record (synthetic FHIR) and record / medication checks ---- */
+.tt-gp { background: #fff; border: 1px solid var(--tt-line); border-top: 3px solid var(--tt-teal); border-radius: var(--tt-radius);
+  box-shadow: var(--tt-shadow); padding: .4rem 1rem .6rem; margin-bottom: 1rem; }
+.tt-gp-block { padding: .45rem 0; border-bottom: 1px solid var(--tt-line); }
+.tt-gp-block:last-child { border-bottom: 0; }
+.tt-gp-h { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: .8rem; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--tt-teal-d); margin-bottom: .2rem; }
+.tt-gp ul { margin: 0; padding-left: 1.1rem; }
+.tt-gp li { font-size: .95rem; line-height: 1.45; margin: .1rem 0; }
+.tt-gp li.none { color: var(--tt-muted); list-style: none; margin-left: -1.1rem; }
+.tt-gp-meta { color: var(--tt-muted); font-size: .88rem; }
+.tt-gp-flag { display: inline-block; font-size: .75rem; font-weight: 700; border-radius: 999px; padding: 0 .5rem; margin-left: .2rem;
+  background: var(--tt-amber-50); color: var(--tt-amber-d); border: 1px solid #F3D99B; }
+.tt-gp-flag.L { background: var(--tt-slate-50); color: #334155; border-color: #CBD5E1; }
+.tt-host { background: #fff; border: 1px solid var(--tt-line); border-left: 4px solid var(--tt-amber); border-radius: var(--tt-radius-s);
+  box-shadow: var(--tt-shadow); padding: .7rem .9rem; margin-bottom: .75rem; }
+.tt-host.immediate { border-left-color: var(--tt-red); }
+.tt-host-head { display: flex; gap: .6rem; align-items: flex-start; }
+.tt-host-msg { font-weight: 650; font-size: .96rem; line-height: 1.45; }
+.tt-audit { list-style: none; margin: .55rem 0 .2rem; padding: 0; }
+.tt-audit li { display: flex; gap: .55rem; align-items: baseline; font-size: .9rem; line-height: 1.45; color: var(--tt-muted); margin: .25rem 0; }
+.tt-audit-k { flex: 0 0 4.6rem; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+  border-radius: 6px; padding: .05rem .35rem; text-align: center; }
+.tt-audit-k.record { background: var(--tt-teal-50); color: var(--tt-teal-d); }
+.tt-audit-k.travel { background: var(--tt-amber-50); color: var(--tt-amber-d); }
+.tt-audit-k.rule { background: var(--tt-slate-50); color: #334155; }
+.tt-group.host::before { background: var(--tt-red-d); box-shadow: 0 0 0 4px var(--tt-red-50); }
+.tt-host-hint { color: var(--tt-muted); font-size: .92rem; margin: -.2rem 0 .6rem; }

@@ -49,6 +49,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from enum import Enum
 
+from . import host_rules
 from .alerts import AlertPlace, OutbreakAlert
 from .patient import Patient, Stop
 from .reference import Disease, LocalArea, Reference, months_between
@@ -127,6 +128,9 @@ class DiseaseAssessment:
     # Fixed safety notes ([safety] in risk_rules.toml), e.g. "avoid_nsaids" for dengue.
     # Shown on the card whenever the disease is flagged.
     safety: list[str] = field(default_factory=list)
+    # Set by an "immediate" host / medication rule (host_rules.py), e.g. steroids
+    # started after living in a Strongyloides area: same-day action.
+    escalated_by: list[str] = field(default_factory=list)
 
     @property
     def reasons(self) -> list[Reason]:
@@ -158,7 +162,7 @@ class DiseaseAssessment:
     def act_today(self) -> bool:
         """A must-not-miss disease with a potential exposure: same-day action. A warning,
         separate from the category, never a probability."""
-        return self.must_not_miss and self.level == Level.HIGH
+        return bool(self.escalated_by) or (self.must_not_miss and self.level == Level.HIGH)
 
 
 # Which block of the card each reason belongs to.
@@ -217,6 +221,7 @@ class Assessment:
     diseases: list[DiseaseAssessment]
     margin_days: int
     hcid_screen: HcidScreen | None = None
+    host_alerts: list = field(default_factory=list)  # host_rules.HostAlert, from the GP record
 
     def by_level(self, level: Level) -> list[DiseaseAssessment]:
         return [d for d in self.diseases if d.level == level]
@@ -617,15 +622,27 @@ def assess(
         if not malaria_link and "rule_out_malaria" in d.safety:
             d.safety.remove("rule_out_malaria")
 
+    out = Assessment(results, margin, hcid_screen(patient, route, alerts, ref, country_name))
+    # GP record (FHIR): medication, laboratory and host rules. An "immediate" alert
+    # makes the disease it names "act today" when the engine already rates it a
+    # potential exposure; it never raises the category itself.
+    out.host_alerts = host_rules.evaluate(patient, patient.record, out, ref, country_name)
+    for h in out.host_alerts:
+        if h.priority != "immediate" or not h.disease_id:
+            continue
+        for d in results:
+            if d.disease.id == h.disease_id and d.level == Level.HIGH:
+                d.escalated_by.append(h.rule)
     results.sort(
         key=lambda d: (
             d.level.rank,
+            not d.act_today,
             not d.must_not_miss,
             not any(f.link == "outbreak" for f in d.findings),
             d.disease.name,
         )
     )
-    return Assessment(results, margin, hcid_screen(patient, route, alerts, ref, country_name))
+    return out
 
 
 def hcid_screen(

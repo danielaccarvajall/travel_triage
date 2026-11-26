@@ -110,17 +110,43 @@ def test_scenario_4_strongyloides_flagged_years_later(ref):
     assert by_id["strongy"].level != Level.NOT_FLAGGED
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Needs the GP record (MedicationStatement: prednisolone; Observation: eosinophils) and host-medication rules",
-)
 def test_scenario_4_steroid_trigger_is_an_immediate_safety_alert(ref):
-    _, _, by_id = run(ref, "brief_4_strongyloides")
+    _, a, by_id = run(ref, "brief_4_strongyloides")
     assert by_id["strongy"].act_today
+    alert = next(h for h in a.host_alerts if h.rule == "strongy_immunosuppression")
+    assert alert.priority == "immediate"
+    kinds = {line.kind for line in alert.audit}
+    assert kinds == {"record", "travel", "rule"}  # record field + travel delta + rule
+    assert any(line.code == "record_lab" for line in alert.audit)  # historical eosinophilia
+
+
+def test_scenario_1_no_antimalarial_in_gp_record(ref):
+    _, a, by_id = run(ref, "brief_1_lagos_vfr")
+    assert [h.rule for h in a.host_alerts] == ["no_antimalarial"]
+    assert "no_antimalarial" in by_id["malaria_pf"].escalated_by
+
+
+def test_scenario_2_ibuprofen_and_low_platelets(ref):
+    _, a, by_id = run(ref, "brief_2_thailand_dengue")
+    rules = {h.rule for h in a.host_alerts}
+    assert {"nsaid_dengue", "thrombocytopenia_travel"} <= rules
+    assert by_id["dengue"].act_today
+    # Thailand is only partly malarious: no "no antimalarial" escalation, but films are still asked.
+    assert "no_antimalarial" not in rules
+    assert "rule_out_malaria" in by_id["dengue"].safety
+
+
+def test_scenario_3_pancytopenia_keeps_leishmaniasis_in_view(ref):
+    _, a, by_id = run(ref, "brief_3_leishmaniasis")
+    alert = next(h for h in a.host_alerts if h.rule == "pancytopenia_vl")
+    assert alert.priority == "consider"
+    assert not by_id["vl"].act_today
 
 
 def test_control_stays_quiet(ref):
     p, a, _ = run(ref, "brief_5_control")
+    assert p.record is not None
+    assert a.host_alerts == []
     assert [d.disease.id for d in a.diseases if d.level != Level.NOT_FLAGGED] == []
     assert a.hcid_screen is None
     assert not any(d.safety for d in a.diseases if d.level != Level.NOT_FLAGGED)

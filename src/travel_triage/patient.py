@@ -10,6 +10,8 @@ from dataclasses import dataclass, field
 from datetime import date
 from enum import Enum
 
+from .fhir import GpRecord
+
 
 class StopKind(str, Enum):
     STAY = "stay"  # the patient stayed there (nights, or left the airport)
@@ -60,3 +62,5 @@ class Patient:
     exposures: list[str] = field(default_factory=list)  # ids from [exposures]
     exposures_asked: bool = False
     seen_on: date = field(default_factory=date.today)  # date of the assessment
+    # The linked GP record (synthetic FHIR, data/fhir); None when no record is linked.
+    record: GpRecord | None = None

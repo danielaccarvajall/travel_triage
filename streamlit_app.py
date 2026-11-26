@@ -31,6 +31,7 @@ from outbreak_collector.config import load_settings  # noqa: E402
 from outbreak_collector.health import check_health  # noqa: E402
 from travel_triage.alerts import load_alerts  # noqa: E402
 from travel_triage.demo import load_brief_scenarios, load_demo_cases, to_patient  # noqa: E402
+from travel_triage.fhir import load_record  # noqa: E402
 from travel_triage.followup import follow_ups  # noqa: E402
 from travel_triage.grids import LAYERS_FILE  # noqa: E402
 from travel_triage.i18n import Translator, available_languages  # noqa: E402
@@ -38,7 +39,7 @@ from travel_triage.mapview import AUTHORITY_COLOURS, build_map, build_world_map,
 from travel_triage.patient import Patient, Stop, StopKind  # noqa: E402
 from travel_triage.places import default_gazetteer, key  # noqa: E402
 from travel_triage.reference import default_reference  # noqa: E402
-from travel_triage.report import build_note, to_pdf, to_text  # noqa: E402
+from travel_triage.report import audit_text, build_note, to_pdf, to_text  # noqa: E402
 from travel_triage.rules import (  # noqa: E402
     AUTHORITY_RANK,
     DiseaseAssessment,
@@ -179,6 +180,7 @@ def init_state() -> None:
     st.session_state.setdefault("route_df", empty_route())
     st.session_state.setdefault("route_version", 0)
     st.session_state.setdefault("seen_on", date.today())
+    st.session_state.setdefault("gp_record", None)  # id of the linked synthetic GP record (data/fhir)
     st.session_state.setdefault("submitted", None)  # the Patient last assessed
     st.session_state.setdefault("problems", [])
     st.session_state.setdefault("tour_step", None)  # guided demo: current step, or None
@@ -202,6 +204,7 @@ def load_patient_into_form(p: Patient) -> None:
         exposures=p.exposures,
         exposures_asked=p.exposures_asked,
         seen_on=p.seen_on,
+        gp_record=p.record.id.removesuffix("-gp-record") if p.record else None,
     )
     rows = [
         {
@@ -584,6 +587,87 @@ def render_disease(d: DiseaseAssessment, t) -> None:
                 column_config={t("evidence.link"): st.column_config.LinkColumn(display_text=t("world.open"))},
             )
         st.markdown(details_panel(d, t), unsafe_allow_html=True)
+
+
+def gp_record_html(rec, t) -> str:
+    """The linked GP record (synthetic FHIR), as a compact read-only summary."""
+
+    def block(title: str, items: list[str]) -> str:
+        body = "".join(f"<li>{x}</li>" for x in items) or f"<li class='none'>{esc(t('gp.none'))}</li>"
+        return f"<div class='tt-gp-block'><div class='tt-gp-h'>{esc(title)}</div><ul>{body}</ul></div>"
+
+    conditions = [
+        f"{esc(c.text)}"
+        + (
+            f" <span class='tt-gp-meta'>{esc(t('gp.since', date=c.onset.isoformat()))}</span>"
+            if c.onset
+            else ""
+        )
+        for c in rec.conditions
+    ]
+    meds = [
+        f"<b>{esc(m.text)}</b> · {esc(m.dose)} ({esc(m.route)})"
+        f" <span class='tt-gp-meta'>{esc(t('gp.since', date=m.start.isoformat()) if m.start else '')} · {esc(m.source)}</span>"
+        for m in rec.medications
+    ]
+    imms = [
+        f"{esc(i.text)} <span class='tt-gp-meta'>{esc(i.on.isoformat() if i.on else '')}</span>"
+        for i in rec.immunizations
+    ]
+    labs = []
+    for lab in sorted(rec.labs, key=lambda x: x.on or date.min, reverse=True):
+        flag = (
+            "H"
+            if lab.high is not None and lab.value > lab.high
+            else "L"
+            if lab.low is not None and lab.value < lab.low
+            else ""
+        )
+        name = re.sub(r"\s*\[.*$", "", lab.name)
+        pill = f" <span class='tt-gp-flag {flag}'>{esc(t('gp.flag.' + flag))}</span>" if flag else ""
+        labs.append(
+            f"{esc(name)} <b>{lab.value:g}</b> {esc(lab.unit.replace('10*9', '10^9'))}{pill}"
+            f" <span class='tt-gp-meta'>{esc(lab.on.isoformat() if lab.on else '')}</span>"
+        )
+    travel = [
+        f"<b>{esc(x.country_name)}</b> <span class='tt-gp-meta'>{esc(x.start.isoformat() if x.start else '?')} to "
+        f"{esc(x.end.isoformat() if x.end else '?')}</span>"
+        + (f"<br><span class='tt-gp-meta'>{esc(x.note)}</span>" if x.note else "")
+        for x in rec.travel
+    ]
+    return (
+        "<div class='tt-gp'>"
+        + block(t("gp.conditions"), conditions)
+        + block(t("gp.medications"), meds)
+        + block(t("gp.labs"), labs)
+        + block(t("gp.immunizations"), imms)
+        + block(t("gp.travel"), travel)
+        + "</div>"
+    )
+
+
+def host_alerts_html(alerts, t) -> str:
+    """Record and medication checks, each with its audit trail (record field, travel, rule)."""
+    items = []
+    for h in alerts:
+        audit = "".join(
+            f"<li><span class='tt-audit-k {a.kind}'>{esc(t('host.kind.' + a.kind))}</span>"
+            f"<span>{esc(audit_text(a, t))}</span></li>"
+            for a in h.audit
+        )
+        src = (
+            f"<a class='tt-ref' href='{esc(h.source)}' target='_blank' rel='noopener'>{esc(t('host.source'))}</a>"
+            if h.source
+            else ""
+        )
+        items.append(
+            f"<div class='tt-host {h.priority}'><div class='tt-host-head'>"
+            f"<span class='tt-pill {'urgent' if h.priority == 'immediate' else 'important'}'>"
+            f"{esc(t('host.priority.' + h.priority))}</span>"
+            f"<span class='tt-host-msg'>{esc(t('host.' + h.rule, **h.params))}</span></div>"
+            f"<ul class='tt-audit'>{audit}</ul>{src}</div>"
+        )
+    return "".join(items)
 
 
 def details_panel(d: DiseaseAssessment, t) -> str:
@@ -1512,6 +1596,7 @@ def read_form(table: pd.DataFrame) -> tuple[Patient, list]:
         exposures=list(st.session_state.exposures),
         exposures_asked=st.session_state.exposures_asked,
         seen_on=st.session_state.seen_on,
+        record=load_record(st.session_state.get("gp_record") or "", st.session_state.seen_on),
     )
     problems = form_problems(
         patient,
@@ -1544,6 +1629,11 @@ if problems:
         )
 
 with right:
+    # ---- the linked GP record (synthetic FHIR), read automatically ---------------------------------
+    gp_record = load_record(st.session_state.get("gp_record") or "", st.session_state.seen_on)
+    if gp_record is not None:
+        section("file-text", t("gp.title"), "teal", "", t("gp.hint"), anchor="tt-gp")
+        st.markdown(gp_record_html(gp_record, t), unsafe_allow_html=True)
     if patient is None:
         # ---- before assessment: how to use the page, and what to ask ----------------------------
         section("clipboard-check", t("guide.title"), "navy", "")
@@ -1591,6 +1681,10 @@ if patient is not None:
         actions = []
         if assessment.hcid_screen is not None:
             actions.append(f"<li><b>{esc(t('assess.hcid_flag'))}</b></li>")
+        for h in assessment.host_alerts:
+            if h.priority == "immediate":
+                # Short form; the full text and its audit trail open the results.
+                actions.append(f"<li><b>{esc(t('host.short.' + h.rule, **h.params))}</b></li>")
         for code in dict.fromkeys(c for d in high for c in d.safety):
             names = ", ".join(d.disease.name for d in high if code in d.safety)
             actions.append(f"<li><b>{esc(names)}</b>: {esc(t('safety.' + code))}</li>")
@@ -1635,6 +1729,15 @@ if patient is not None:
         ("low", "assess.insufficient", [d for d in high + low if d.category == "insufficient"]),
     )
     with res:
+        # ---- record and medication checks first: each with its record field, travel delta and rule ----
+        if assessment.host_alerts:
+            st.markdown(
+                f"<div class='tt-group host'>{esc(t('host.title'))}"
+                f"<span class='tt-group-n'>{len(assessment.host_alerts)}</span></div>"
+                f"<div class='tt-host-hint'>{esc(t('host.hint'))}</div>"
+                + host_alerts_html(assessment.host_alerts, t),
+                unsafe_allow_html=True,
+            )
         for css, title, items in groups:
             if items:
                 st.markdown(
