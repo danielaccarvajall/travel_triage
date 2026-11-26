@@ -114,7 +114,7 @@ flowchart LR
 
 ### Part A: outbreak alert collector (`src/outbreak_collector/`)
 
-A GitHub Actions job runs every 2 hours and collects only the sources that are due.
+A GitHub Actions job wakes up about every hour and collects only the sources that are due. Each run starts the next one itself, because GitHub often skips scheduled runs (see [docs/collector.md](docs/collector.md#schedule)).
 - **Schedule** (set in `config/collection_schedule.toml`): WHO, CDC, ECDC and UKHSA every 2 hours; FCDO travel advice every 6 hours.
 - **Extraction:** for each report it works out **which disease** (from a reference table of 38 diseases) and **where** (country, region or city), using GeoNames and spaCy. Each place records how it was found, for example "country stated by the source" or "region identified in the text".
 - **Storage:** reports are never deleted. They are marked active, closed, historical or unknown, and running the job twice never creates duplicates.
