@@ -744,3 +744,110 @@ p, li, .stMarkdown { line-height: 1.6; }
 .tt-tile.tier1 { --c: var(--tt-red); } .tt-tile.tier2 { --c: #B7791F; } .tt-tile.tier3 { --c: var(--tt-slate); }
 .tt-group.tier1::before { background: var(--tt-red); box-shadow: 0 0 0 4px var(--tt-red-50); }
 .tt-group.tier2::before { background: var(--tt-amber); box-shadow: 0 0 0 4px var(--tt-amber-50); }
+
+/* ---- Clinical readability: one colour per kind of information, every entry on its own row ----
+   Patient = navy, travel = teal, prevention and exposures = green, GP record = indigo,
+   diseases set aside = slate. The colours say what kind of information it is, never a risk level. */
+:root { --tt-indigo: #3E4F96; --tt-indigo-50: #ECEFFA; --tt-row-line: #EEE8DD; }
+.tt-section.green .tt-num { background: var(--tt-green); }
+.tt-section.green .tt-ico { background: var(--tt-green-50); color: var(--tt-green); }
+.tt-section.indigo .tt-num { background: var(--tt-indigo); }
+.tt-section.indigo .tt-ico { background: var(--tt-indigo-50); color: var(--tt-indigo); }
+.tt-section.slate .tt-ico { background: var(--tt-slate-50); color: #475569; }
+.st-key-card_patient { border-top: 3px solid var(--tt-navy) !important; }
+.st-key-card_travel { border-top: 3px solid var(--tt-teal) !important; }
+.st-key-card_prevention { border-top: 3px solid var(--tt-green) !important; }
+
+/* GP record: medications as separate entries, blood results as a table, the rest as label | date rows */
+.tt-gp { border-top-color: var(--tt-indigo); padding: 0; font-variant-numeric: tabular-nums; }
+.tt-gp-sec { padding: .6rem 1rem .6rem; border-bottom: 1px solid var(--tt-line); }
+.tt-gp-sec:last-child { border-bottom: 0; }
+.tt-gp-h { display: flex; align-items: center; gap: .45rem; color: var(--tt-indigo); font-size: .86rem; margin-bottom: .3rem; }
+.tt-gp-count { font-size: .8rem; letter-spacing: 0; background: var(--tt-indigo-50); color: #2E3C78; border-radius: 999px; padding: 0 .45rem; }
+.tt-gp-none { color: var(--tt-muted); font-size: .92rem; }
+.tt-gp-row { display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; padding: .25rem 0; font-size: .95rem;
+  line-height: 1.4; border-top: 1px dashed var(--tt-row-line); }
+.tt-gp-row:first-of-type { border-top: 0; }
+.tt-gp-main { min-width: 0; }
+.tt-gp-date { flex: none; color: var(--tt-muted); font-size: .88rem; white-space: nowrap; }
+.tt-gp-note { color: var(--tt-muted); font-size: .88rem; line-height: 1.4; margin: -.1rem 0 .2rem; }
+.tt-gp-med { padding: .45rem .65rem; margin: .35rem 0 0; border: 1px solid var(--tt-row-line); border-radius: 8px; background: #FDFBF7; line-height: 1.4; }
+.tt-gp-line { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; }
+.tt-gp-line b { color: var(--tt-navy); font-size: .97rem; }
+.tt-gp-dose { font-size: .95rem; color: var(--tt-text); }
+.tt-gp .tt-gp-meta { font-size: .88rem; color: var(--tt-muted); }
+.tt-gp-status { flex: none; font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #1E6B45; }
+.tt-gp-status.stopped, .tt-gp-status.completed, .tt-gp-status.not-taken, .tt-gp-status.entered-in-error,
+.tt-gp-status.unknown { color: #475569; }
+.tt-gp-med.cited { box-shadow: inset 3px 0 0 var(--tt-marigold); }
+.tt-gp-cited { display: inline-block; margin-top: .3rem; font-size: .8rem; font-weight: 700; line-height: 1.5; color: #5C3D00;
+  background: var(--tt-amber-50); border: 1px solid #F3D9A0; border-radius: 6px; padding: 0 .4rem; }
+table.tt-gp-labs { width: 100%; border-collapse: collapse; font-size: .93rem; line-height: 1.4; margin: 0; border: 0; }
+.tt-gp-labs th { text-align: left; font-size: .8rem; font-weight: 700; color: var(--tt-muted); padding: .1rem .5rem .25rem 0;
+  border: 0; border-bottom: 1px solid var(--tt-line); background: none; }
+.tt-gp-labs td { padding: .32rem .5rem .32rem 0; border: 0; border-bottom: 1px dashed var(--tt-row-line); vertical-align: top; }
+.tt-gp-labs tr:last-child td { border-bottom: 0; }
+.tt-gp-labs th:first-child, .tt-gp-labs td:first-child { padding-left: .5rem; }
+.tt-gp-labs tr.cited td:first-child { box-shadow: inset 3px 0 0 var(--tt-marigold); }
+.tt-gp-labs .tt-gp-cited { display: block; width: fit-content; }
+.tt-gp-val { white-space: nowrap; }
+.tt-gp-val b { color: var(--tt-navy); }
+.tt-gp-val span { color: var(--tt-muted); font-size: .86rem; }
+.tt-gp-ref, .tt-gp-on { color: var(--tt-muted); font-size: .88rem; white-space: nowrap; }
+.tt-gp-flag { font-size: .8rem; margin-left: .35rem; }
+
+/* Record and medication checks: the audit trail as a two-column list (kind | what it says) */
+.tt-audit li { display: grid; grid-template-columns: 4.9rem minmax(0, 1fr); gap: .6rem; color: var(--tt-text); font-size: .92rem;
+  margin: 0; padding: .3rem 0; }
+.tt-audit li + li { border-top: 1px dashed var(--tt-row-line); }
+.tt-audit-k { flex: none; align-self: start; font-size: .76rem; }
+.tt-audit-id { display: block; margin-top: .1rem; color: var(--tt-muted); font-size: .84rem;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+
+/* Disease cards: the evidence as one panel of label | content rows (where, when, what, how),
+   so the eye runs down a single column of labels instead of four separate boxes */
+.tt-blocks { border: 1px solid #E8EDF2; border-radius: var(--tt-radius-s); background: #F8FAFC; padding: .1rem .8rem; }
+.tt-blocks .tt-block { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: .8rem; margin: 0; padding: .45rem 0;
+  background: none; border: 0; border-radius: 0; }
+.tt-blocks .tt-block + .tt-block { border-top: 1px solid #E6ECF2; }
+.tt-blocks .tt-block-h { align-items: flex-start; line-height: 1.3; margin: 0; padding-top: .2rem; }
+.tt-blocks .tt-why { margin: 0; }
+.tt-blocks .tt-why li:first-child { margin-top: 0; }
+@media (max-width: 700px) { .tt-blocks .tt-block { grid-template-columns: 1fr; gap: .2rem; } }
+
+/* At a glance: the three tiers in one row, each a link to its group of results */
+.tt-tiles.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.tt-tiles.three .tt-tile { display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; padding: .6rem .7rem .65rem .95rem;
+  text-decoration: none; color: inherit; }
+.tt-tiles.three .tt-tile .n { font-size: 2rem; min-width: 0; }
+.tt-tiles.three .tt-tile .l { margin-top: 0; font-size: .86rem; line-height: 1.3; color: var(--tt-muted); }
+.tt-tiles.three .tt-tile .l b { display: block; color: var(--tt-navy); font-size: .95rem; }
+.tt-tiles.three .tt-tile { flex-direction: column; align-items: flex-start; gap: .25rem; }
+.tt-group[id] { scroll-margin-top: 8.5rem; }
+
+/* Diseases set aside by the rules: one compact row each, with the reasons against first */
+.tt-nf { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: .5rem; margin-bottom: .6rem; }
+.tt-nf-row { background: #fff; border: 1px solid var(--tt-line); border-left: 3px solid #94A3B8; border-radius: var(--tt-radius-s);
+  padding: .5rem .8rem .45rem; }
+.tt-nf-name { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; font-weight: 700; color: var(--tt-navy);
+  font-size: .97rem; font-family: "Plus Jakarta Sans", "DM Sans", sans-serif; }
+.tt-nf-links { display: inline-flex; gap: .3rem; flex: none; }
+.tt-nf-why { margin-top: .15rem; }
+.tt-nf-why li { font-size: .9rem; margin: .1rem 0; }
+@media (max-width: 700px) { .tt-nf { grid-template-columns: 1fr; } }
+.tt-gp-key { display: flex; align-items: center; gap: .45rem; margin-top: .35rem; font-size: .86rem; color: var(--tt-muted); }
+.tt-gp-key .tt-gp-cited { margin-top: 0; box-shadow: inset 3px 0 0 var(--tt-marigold); padding-left: .55rem; }
+.tt-gp-labs th, .tt-gp-labs td { padding-right: .4rem; }
+.tt-gp-labs td.tt-gp-on, .tt-gp-labs th:last-child { padding-right: 0; text-align: right; }
+
+/* Tier 3: compact cards, two per row across the page */
+.tt-card.compact .tt-card-head { padding: .6rem .9rem .45rem; }
+.tt-card.compact .tt-name { font-size: 1.02rem; }
+.tt-card.compact .tt-card-body { padding: .5rem .9rem .65rem; gap: .4rem; }
+.tt-card.compact .tt-blocks { padding: 0 .6rem; }
+.tt-card.compact .tt-blocks .tt-block { grid-template-columns: 7.6rem minmax(0, 1fr); gap: .6rem; padding: .35rem 0; }
+.tt-card.compact .tt-why li { font-size: .92rem; margin: .1rem 0; }
+.tt-card.compact .tt-flag, .tt-card.compact .tt-tests { padding: .4rem .65rem; font-size: .92rem; }
+/* labels of the evidence rows in sentence case: shorter lines, easier to read than spaced capitals */
+.tt-blocks .tt-block-h { text-transform: none; letter-spacing: 0; font-size: .88rem; color: var(--tt-navy); }
+.tt-nf-name > span:first-child { min-width: 0; }
