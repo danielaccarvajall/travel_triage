@@ -482,12 +482,14 @@ def card_blocks(d: DiseaseAssessment, t) -> str:
         if text not in seen:
             seen.add(text)
             grouped[evidence_block(r.code)].append(f"<li class='{r.kind}'>{esc(text)}</li>")
-    return "".join(
+    blocks = "".join(
         f"<div class='tt-block {b}'><div class='tt-block-h'>{icon(BLOCK_ICONS[b])}{esc(t('block.' + b))}</div>"
-        f"<ul class='tt-why'>{''.join(items[:3])}</ul></div>"
+        f"<ul class='tt-why'>{''.join(items)}</ul></div>"
         for b, items in grouped.items()
         if items
     )
+    # Side by side on wide screens (where / when | what / how), one under the other on narrow ones.
+    return f"<div class='tt-blocks'>{blocks}</div>"
 
 
 def card_sources(d: DiseaseAssessment, t) -> str:
@@ -511,7 +513,8 @@ def card_sources(d: DiseaseAssessment, t) -> str:
     )
 
 
-def render_disease(d: DiseaseAssessment, t) -> None:
+def render_disease(d: DiseaseAssessment, t, compact: bool = False) -> None:
+    """One disease card. ``compact``: tighter spacing, for the two-column Tier 3 list."""
     dis = d.disease
     lvl = CATEGORY_CLASS[d.category]
     tags = [t(f"category.{d.category}")] if d.level != Level.NOT_FLAGGED else []
@@ -542,7 +545,7 @@ def render_disease(d: DiseaseAssessment, t) -> None:
         else ""
     )
     st.markdown(
-        f"<div class='tt-card {lvl}'><div class='tt-card-head'>"
+        f"<div class='tt-card {lvl}{' compact' if compact else ''}'><div class='tt-card-head'>"
         f"<div class='tt-card-title'><span class='tt-name'>{esc(dis.name)}</span></div>"
         f"<div class='tt-card-tags'>{act}"
         + "".join(f"<span class='tt-tag'>{esc(x)}</span>" for x in tags)
@@ -597,32 +600,113 @@ def render_disease(d: DiseaseAssessment, t) -> None:
         st.markdown(details_panel(d, t), unsafe_allow_html=True)
 
 
-def gp_record_html(rec, t) -> str:
-    """The linked GP record (synthetic FHIR), as a compact read-only summary."""
+def _iso(d: date | None) -> str:
+    return d.isoformat() if d else "—"
 
-    def block(title: str, items: list[str]) -> str:
-        body = "".join(f"<li>{x}</li>" for x in items) or f"<li class='none'>{esc(t('gp.none'))}</li>"
-        return f"<div class='tt-gp-block'><div class='tt-gp-h'>{esc(title)}</div><ul>{body}</ul></div>"
 
-    conditions = [
-        f"{esc(c.text)}"
-        + (
-            f" <span class='tt-gp-meta'>{esc(t('gp.since', date=c.onset.isoformat()))}</span>"
-            if c.onset
-            else ""
+def _lab_range(lab) -> str:
+    """The reference range stored with the result, e.g. "0.04–0.5"; empty when the record has none."""
+    if lab.low is not None and lab.high is not None:
+        return f"{lab.low:g}–{lab.high:g}"
+    if lab.high is not None:
+        return f"≤ {lab.high:g}"
+    if lab.low is not None:
+        return f"≥ {lab.low:g}"
+    return ""
+
+
+def cited_record_items(host_alerts) -> dict[str, int]:
+    """Record entries (medications, blood results) that a record or medication check cites in its
+    audit trail, with the tier of that check. Used only to point at them in the GP record."""
+    cited: dict[str, int] = {}
+    for h in host_alerts or []:
+        for a in h.audit:
+            rid = a.params.get("id") if a.kind == "record" else None
+            if rid:
+                cited[rid] = min(cited.get(rid, 9), h.tier)
+    return cited
+
+
+def tier_tile(n: int, count: int) -> str:
+    """One "at a glance" tile: the count, "Tier n" and what the tier means; a link to its results."""
+    name, _, meaning = t(f"tier.{n}").partition(" · ")
+    return (
+        f"<a class='tt-tile tier{n}' href='#tt-tier{n}'><div class='n'>{count}</div>"
+        f"<div class='l'><b>{esc(name)}</b>{esc(meaning)}</div></a>"
+    )
+
+
+def not_flagged_html(items: list[DiseaseAssessment], t) -> str:
+    """Diseases linked to the route that the rules set aside, one compact row each: the name, the
+    reasons against (why it was set aside) as a list, then the reasons for on one line, and the references.
+    The same reasons the full card showed, in much less height."""
+    rows = []
+    for d in items:
+        best = next((f for f in d.findings if f.level == d.level), d.findings[0])
+        against, support, seen = [], [], set()
+        for r in best.reasons + d.modifiers:
+            text = t.reason(r)
+            if text not in seen:
+                seen.add(text)
+                (against if r.kind == "against" else support).append(text)
+        reasons = "".join(f"<li class='against'>{esc(x)}</li>" for x in against)
+        reasons += f"<li class='info'>{esc(' · '.join(support))}</li>" if support else ""
+        links = "".join(
+            f"<a class='tt-ref' href='{attr(url)}' target='_blank' rel='noopener'>{name}</a>"
+            for name, url in (("CDC", d.disease.source_cdc), ("WHO", d.disease.source_who))
+            if url
         )
+        rows.append(
+            f"<div class='tt-nf-row'><div class='tt-nf-name'><span>{esc(d.disease.name)}</span>"
+            f"<span class='tt-nf-links'>{links}</span></div><ul class='tt-why tt-nf-why'>{reasons}</ul></div>"
+        )
+    return f"<div class='tt-nf'>{''.join(rows)}</div>"
+
+
+def gp_record_html(rec, t, cited: dict[str, int] | None = None) -> str:
+    """The linked GP record (synthetic FHIR), read-only and complete: every condition, medication,
+    blood result, immunisation and travel entry, each in its own row so it can be scanned.
+
+    ``cited``: record entries used by a record or medication check (see cited_record_items); they get
+    a small "cited by Tier n check" label, which says where the check got its data, not a risk level.
+    """
+    cited = cited or {}
+
+    def mark(rid: str) -> tuple[str, str]:
+        if rid not in cited:
+            return "", ""
+        label = f"<span class='tt-gp-cited'>{esc(t('gp.cited', tier=cited[rid]))}</span>"
+        return " cited", label
+
+    def block(kind: str, title: str, n: int, body: str) -> str:
+        count = f"<span class='tt-gp-count'>{n}</span>" if n else ""
+        body = body if n else f"<div class='tt-gp-none'>{esc(t('gp.none'))}</div>"
+        return f"<section class='tt-gp-sec {kind}'><div class='tt-gp-h'>{esc(title)}{count}</div>{body}</section>"
+
+    conditions = "".join(
+        f"<div class='tt-gp-row'><span class='tt-gp-main'>{esc(c.text)}</span>"
+        f"<span class='tt-gp-date'>{esc(t('gp.since', date=c.onset.isoformat()) if c.onset else '')}</span></div>"
         for c in rec.conditions
-    ]
-    meds = [
-        f"<b>{esc(m.text)}</b> · {esc(m.dose)} ({esc(m.route)})"
-        f" <span class='tt-gp-meta'>{esc(t('gp.since', date=m.start.isoformat()) if m.start else '')} · {esc(m.source)}</span>"
-        for m in rec.medications
-    ]
-    imms = [
-        f"{esc(i.text)} <span class='tt-gp-meta'>{esc(i.on.isoformat() if i.on else '')}</span>"
-        for i in rec.immunizations
-    ]
-    labs = []
+    )
+
+    meds = []
+    for m in rec.medications:
+        cls, label = mark(m.id)
+        status = (m.status or "unknown").lower()
+        dose = " · ".join(x for x in (m.dose, m.route) if x)
+        meta = [
+            t("gp.since", date=m.start.isoformat()) if m.start else "",
+            t("gp.until", date=m.end.isoformat()) if m.end else "",
+            m.source,
+        ]
+        meds.append(
+            f"<div class='tt-gp-med{cls}'><div class='tt-gp-line'><b>{esc(m.text)}</b>"
+            f"<span class='tt-gp-status {attr(status)}'>{esc(t.label('gp.status', status, status))}</span></div>"
+            + (f"<div class='tt-gp-dose'>{esc(dose)}</div>" if dose else "")
+            + f"<div class='tt-gp-meta'>{esc(' · '.join(x for x in meta if x))}</div>{label}</div>"
+        )
+
+    lab_rows = []
     for lab in sorted(rec.labs, key=lambda x: x.on or date.min, reverse=True):
         flag = (
             "H"
@@ -631,26 +715,72 @@ def gp_record_html(rec, t) -> str:
             if lab.low is not None and lab.value < lab.low
             else ""
         )
+        cls, _ = mark(lab.id)
         name = re.sub(r"\s*\[.*$", "", lab.name)
-        pill = f" <span class='tt-gp-flag {flag}'>{esc(t('gp.flag.' + flag))}</span>" if flag else ""
-        labs.append(
-            f"{esc(name)} <b>{lab.value:g}</b> {esc(lab.unit.replace('10*9', '10^9'))}{pill}"
-            f" <span class='tt-gp-meta'>{esc(lab.on.isoformat() if lab.on else '')}</span>"
+        pill = f"<span class='tt-gp-flag {flag}'>{esc(t('gp.flag.' + flag))}</span>" if flag else ""
+        unit = lab.unit.replace("10*9", "10^9")
+        lab_rows.append(
+            f"<tr class='{cls.strip()}'><td class='tt-gp-test'>{esc(name)}</td>"
+            f"<td class='tt-gp-val'><b>{lab.value:g}</b> <span>{esc(unit)}</span>{pill}</td>"
+            f"<td class='tt-gp-ref'>{esc(_lab_range(lab))}</td><td class='tt-gp-on'>{esc(_iso(lab.on))}</td></tr>"
         )
-    travel = [
-        f"<b>{esc(x.country_name)}</b> <span class='tt-gp-meta'>{esc(x.start.isoformat() if x.start else '?')} to "
-        f"{esc(x.end.isoformat() if x.end else '?')}</span>"
-        + (f"<br><span class='tt-gp-meta'>{esc(x.note)}</span>" if x.note else "")
+    labs = (
+        "<table class='tt-gp-labs'><thead><tr>"
+        + "".join(
+            f"<th>{esc(t(k))}</th>" for k in ("gp.col.test", "gp.col.result", "gp.col.range", "gp.col.date")
+        )
+        + f"</tr></thead><tbody>{''.join(lab_rows)}</tbody></table>"
+        if lab_rows
+        else ""
+    )
+    lab_tiers = sorted({cited[lab.id] for lab in rec.labs if lab.id in cited})
+    if lab_tiers:  # one key under the table instead of a label in every row
+        labs += "".join(
+            f"<div class='tt-gp-key'><span class='tt-gp-cited'>{esc(t('gp.cited', tier=n))}</span>"
+            f"<span>{esc(t('gp.cited_rows'))}</span></div>"
+            for n in lab_tiers
+        )
+
+    imms = "".join(
+        f"<div class='tt-gp-row'><span class='tt-gp-main'>{esc(i.text)}</span>"
+        f"<span class='tt-gp-date'>{esc(_iso(i.on))}</span></div>"
+        for i in rec.immunizations
+    )
+    travel = "".join(
+        f"<div class='tt-gp-row'><span class='tt-gp-main'><b>{esc(x.country_name)}</b></span>"
+        f"<span class='tt-gp-date'>{esc(x.start.isoformat() if x.start else '?')} – "
+        f"{esc(x.end.isoformat() if x.end else '?')}</span></div>"
+        + (f"<div class='tt-gp-note'>{esc(x.note)}</div>" if x.note else "")
         for x in rec.travel
-    ]
+    )
     return (
         "<div class='tt-gp'>"
-        + block(t("gp.conditions"), conditions)
-        + block(t("gp.medications"), meds)
-        + block(t("gp.labs"), labs)
-        + block(t("gp.immunizations"), imms)
-        + block(t("gp.travel"), travel)
+        + block("meds", t("gp.medications"), len(rec.medications), "".join(meds))
+        + block("labs", t("gp.labs"), len(rec.labs), labs)
+        + block("cond", t("gp.conditions"), len(rec.conditions), conditions)
+        + block("travel", t("gp.travel"), len(rec.travel), travel)
+        + block("imm", t("gp.immunizations"), len(rec.immunizations), imms)
         + "</div>"
+    )
+
+
+AUDIT_ID = re.compile(r"^(MedicationStatement|Observation)( [^:\s]+)?: ")
+
+
+def audit_html(a, t) -> str:
+    """One audit line. A record line starts with the FHIR resource and its id
+    ("MedicationStatement brief_4-med-1: ..."): the id moves to a small line underneath,
+    so the clinical content reads first and the reference is still there to check."""
+    text = audit_text(a, t)
+    m = AUDIT_ID.match(text) if a.kind == "record" else None
+    ref_line = ""
+    if m:
+        text = text[m.end() :]
+        text = text[:1].upper() + text[1:]
+        ref_line = f"<span class='tt-audit-id'>{esc(m.group(1) + (m.group(2) or ''))}</span>"
+    return (
+        f"<li><span class='tt-audit-k {a.kind}'>{esc(t('host.kind.' + a.kind))}</span>"
+        f"<span class='tt-audit-t'>{esc(text)}{ref_line}</span></li>"
     )
 
 
@@ -658,11 +788,7 @@ def host_alerts_html(alerts, t) -> str:
     """Record and medication checks, each with its audit trail (record field, travel, rule)."""
     items = []
     for h in alerts:
-        audit = "".join(
-            f"<li><span class='tt-audit-k {a.kind}'>{esc(t('host.kind.' + a.kind))}</span>"
-            f"<span>{esc(audit_text(a, t))}</span></li>"
-            for a in h.audit
-        )
+        audit = "".join(audit_html(a, t) for a in h.audit)
         src = (
             f"<a class='tt-ref' href='{attr(h.source)}' target='_blank' rel='noopener'>{esc(t('host.source'))}</a>"
             if h.source
@@ -1464,7 +1590,7 @@ def case_summary_html(p: Patient) -> str:
 stepper_slot = st.empty()  # drawn once the answers to "Assess risk" are known (below)
 
 # Wide screens: the form on the left, guidance on the right. Narrow screens stack them.
-left, right = st.columns([1.5, 1], gap="large")
+left, right = st.columns([1.35, 1], gap="large")
 
 with left:
     # The form: nothing is assessed until "Assess risk" is pressed.
@@ -1538,7 +1664,7 @@ with left:
             st.checkbox(req(t("route.transits_asked")), key="transits_asked")
 
         # ---- 3. prevention and exposures ----------------------------------------------------------
-        section("shield-check", t("history.header"), "teal", "3", anchor="tt-prevention")
+        section("shield-check", t("history.header"), "green", "3", anchor="tt-prevention")
         with st.container(border=True, key="card_prevention"):
             c1, c2 = st.columns(2)
             with c1:
@@ -1648,12 +1774,26 @@ if problems:
             unsafe_allow_html=True,
         )
 
+if patient is not None:
+    # ---- run the engine (in memory only; nothing is stored or logged) --------------------------------
+    assessment = assess(patient, alerts, ref, margin_days=margin, country_name=gaz.country_name)
+    fus = follow_ups(patient, assessment, ref, country_name=gaz.country_name)
+    high, low, nf = (assessment.by_level(lv) for lv in (Level.HIGH, Level.LOW, Level.NOT_FLAGGED))
+    # The brief's tiers: (record / medication checks, disease cards) for each.
+    # 1 = immediate action, 2 = consider in the differential, 3 = routine / low likelihood.
+    tiers = {
+        n: ([h for h in assessment.host_alerts if h.tier == n], [d for d in high + low if d.tier == n])
+        for n in (1, 2, 3)
+    }
+
+
 with right:
     # ---- the linked GP record (synthetic FHIR), read automatically ---------------------------------
     gp_record = load_record(st.session_state.get("gp_record") or "", st.session_state.seen_on)
     if gp_record is not None:
-        section("file-text", t("gp.title"), "teal", "", t("gp.hint"), anchor="tt-gp")
-        st.markdown(gp_record_html(gp_record, t), unsafe_allow_html=True)
+        section("file-text", t("gp.title"), "indigo", "", t("gp.hint"), anchor="tt-gp")
+        cited = cited_record_items(assessment.host_alerts) if patient is not None else {}
+        st.markdown(gp_record_html(gp_record, t, cited), unsafe_allow_html=True)
     if patient is None:
         # ---- before assessment: how to use the page, and what to ask ----------------------------
         section("clipboard-check", t("guide.title"), "navy", "")
@@ -1672,29 +1812,14 @@ with right:
         )
 
 if patient is not None:
-    # ---- run the engine (in memory only; nothing is stored or logged) --------------------------------
-    assessment = assess(patient, alerts, ref, margin_days=margin, country_name=gaz.country_name)
-    fus = follow_ups(patient, assessment, ref, country_name=gaz.country_name)
-    high, low, nf = (assessment.by_level(lv) for lv in (Level.HIGH, Level.LOW, Level.NOT_FLAGGED))
-    # The brief's tiers: (record / medication checks, disease cards) for each.
-    # 1 = immediate action, 2 = consider in the differential, 3 = routine / low likelihood.
-    tiers = {
-        n: ([h for h in assessment.host_alerts if h.tier == n], [d for d in high + low if d.tier == n])
-        for n in (1, 2, 3)
-    }
-
     with right:
         # ---- 5. the case as assessed, and the results at a glance ----------------------------------
         section("user", t("case.title"), "navy", "", t("case.hint"))
         st.markdown(case_summary_html(patient), unsafe_allow_html=True)
         section("chart-bar", t("assess.summary_title"), "navy", "5", t("assess.header_hint"))
         st.markdown(
-            "<div class='tt-tiles'>"
-            + "".join(
-                f"<div class='tt-tile tier{n}'><div class='n'>{len(tiers[n][0]) + len(tiers[n][1])}</div>"
-                f"<div class='l'>{esc(t(f'tier.{n}'))}</div></div>"
-                for n in (1, 2, 3)
-            )
+            "<div class='tt-tiles three'>"
+            + "".join(tier_tile(n, len(tiers[n][0]) + len(tiers[n][1])) for n in (1, 2, 3))
             + "</div>",
             unsafe_allow_html=True,
         )
@@ -1751,38 +1876,53 @@ if patient is not None:
             st.caption(t("route.read_as", places="; ".join(read_as)))
         st.info(t("assess.unrelated"), icon=":material/info:")
 
+    def tier_head(n: int) -> str:
+        host_items, items = tiers[n]
+        return (
+            f"<div class='tt-group tier{n}' id='tt-tier{n}'>{esc(t(f'tier.{n}.title'))}"
+            f"<span class='tt-group-n'>{len(host_items) + len(items)}</span></div>"
+            f"<div class='tt-host-hint'>{esc(t(f'tier.{n}.hint'))}</div>"
+        )
+
     with res:
-        # One group per tier. Each card keeps its category ("potential exposure identified",
-        # "possible epidemiological match"...) as a label; record and medication checks show
-        # the record field, the time since travel and the rule.
-        for n in (1, 2, 3):
+        # Tiers 1 and 2 next to "act today" and "ask the patient". Each card keeps its category
+        # ("potential exposure identified", "possible epidemiological match"...) as a label; record
+        # and medication checks show the record field, the time since travel and the rule.
+        for n in (1, 2):
             host_items, items = tiers[n]
             if not (host_items or items):
                 continue
-            head = (
-                f"<div class='tt-group tier{n}'>{esc(t(f'tier.{n}.title'))}"
-                f"<span class='tt-group-n'>{len(host_items) + len(items)}</span></div>"
-                f"<div class='tt-host-hint'>{esc(t(f'tier.{n}.hint'))}</div>"
-            )
-            box = (
-                st.container()
-                if n < 3
-                else st.expander(
-                    f"{t(f'tier.{n}.title')} ({len(host_items) + len(items)})", icon=":material/low_priority:"
-                )
-            )
-            with box:
-                st.markdown(
-                    (head if n < 3 else f"<div class='tt-host-hint'>{esc(t(f'tier.{n}.hint'))}</div>")
-                    + host_alerts_html(host_items, t),
-                    unsafe_allow_html=True,
-                )
+            with st.container(key=f"tier_{n}"):
+                st.markdown(tier_head(n) + host_alerts_html(host_items, t), unsafe_allow_html=True)
                 for d in items:
                     render_disease(d, t)
         if not (high or low or assessment.host_alerts):
             st.markdown(
                 f"<div class='tt-group'>{esc(t('assess.none_flagged'))}</div>", unsafe_allow_html=True
             )
+
+    # Tier 3 is shown open too (nothing clinical is folded away), across the full width in two
+    # columns of compact cards, so it adds little to the length of the page.
+    host_items, items = tiers[3]
+    if host_items or items:
+        with st.container(key="tier_3"):
+            st.markdown(tier_head(3) + host_alerts_html(host_items, t), unsafe_allow_html=True)
+            cols = st.columns(2, gap="medium")
+            for i, d in enumerate(items):
+                with cols[i % 2]:
+                    render_disease(d, t, compact=True)
+
+    # ---- diseases the rules set aside, with the reason: a compact list, always visible -------------------
+    if nf:
+        section(
+            "search",
+            f"{t('assess.not_flagged')} ({len(nf)})",
+            "slate",
+            "",
+            t("assess.not_flagged_help"),
+            anchor="tt-not-flagged",
+        )
+        st.markdown(not_flagged_html(nf, t), unsafe_allow_html=True)
 
     # ---- 7. map --------------------------------------------------------------------------------------
     section("map-2", t("map.header"), "teal", "8", t("map.hint"), anchor="tt-map")
@@ -1810,13 +1950,6 @@ if patient is not None:
     )
     st_folium(fmap, height=580, use_container_width=True, returned_objects=[], key="map")
     map_note()
-
-    # ---- more: not flagged, download ------------------------------------------------------------------
-    if nf:
-        with st.expander(f"{t('assess.not_flagged')} ({len(nf)})", icon=":material/visibility_off:"):
-            st.caption(t("assess.not_flagged_help"))
-            for d in nf:
-                render_disease(d, t)
 
     # ---- 8. clinical note: text to paste into the record, or a PDF (built in memory) -------------------
     section("clipboard-check", t("note.header"), "navy", "9", t("note.hint"), anchor="tt-note")
