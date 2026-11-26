@@ -8,6 +8,11 @@ on:
   pull_request:
   push:
     branches: [main]
+    # The collector's data commits change only these files; re-running the
+    # whole suite on them would use private-repository minutes for nothing.
+    paths-ignore:
+      - "data/alerts.db"
+      - "data/alerts.geojson"
 
 permissions:
   contents: read

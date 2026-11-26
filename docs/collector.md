@@ -123,15 +123,11 @@ Automatic place extraction can be wrong, so every location says how it was found
 
 Every automatic run collects only the sources that are **due**, i.e. whose interval in `config/collection_schedule.toml` has passed since their last attempt (`python -m outbreak_collector collect --due`); a manual "Run workflow" collects every source. A source counts as due up to 15 minutes early, so that a run which starts a few minutes earlier than the previous one does not wait a whole extra hour.
 
-**What starts the runs.** `.github/workflows/collect.yml` has two jobs. `collect` does the work. `timer` then waits about 55 minutes and starts the next run itself (`gh workflow run collect.yml -f scope=due`). So the job keeps a roughly hourly rhythm on its own.
+**What starts the runs.** `.github/workflows/collect.yml` runs every 6 hours (`17 */6 * * *`). The repository is private, and GitHub Actions on private repositories is free only up to 2,000 runner minutes a month. A collection takes about 5 minutes, so 4 runs a day use about 600 minutes a month; the health check (every 6 hours, about 1 minute) and CI on pull requests use most of the rest. CI no longer runs on the collector's data-only commits.
 
-**Why not just a cron schedule?** GitHub runs `schedule` triggers on a best-effort basis and can drop them without warning. On 25 Nov 2026 a 6-hourly cron missed the 06:17 and 12:17 runs. An hourly cron was tried next, but between 25 Nov 15:46 and 26 Nov 09:39 UTC GitHub started only 2 of about 18 hourly runs, so the data was 9 hours old twice. A run started by `workflow_dispatch` is not subject to those drops.
+**Known limit.** GitHub runs `schedule` triggers on a best-effort basis and can drop them without warning (on 25-26 Nov 2026 it started only 2 of about 18 hourly runs). An earlier version kept a job waiting about an hour and starting the next run itself, but waiting counts as runner time, which a private repository pays for. To refresh the data on demand, for example before a demo, use **Actions → Collect outbreak alerts → Run workflow**, which collects every source. A free external scheduler (for example cron-job.org calling the `workflow_dispatch` API with a fine-grained token) would make the schedule reliable without using runner time.
 
-**Safety nets.**
-- The hourly cron (`17 * * * *`) is kept as a backup. If the chain ever stops (a GitHub outage, a cancelled run), the next cron run that GitHub does start restarts it.
-- The `timer` job uses a concurrency group with `cancel-in-progress: true`: a newer timer (from a cron or manual run) cancels the older one. There is always exactly one chain, never several in parallel. Those runs show as "cancelled" in the Actions tab; that is expected.
-- The `collect` job has its own concurrency group, so two collections never run at the same time.
-- Waiting uses free runner time (GitHub Actions is free for public repositories). If the repository became private, an external free scheduler (for example cron-job.org calling the `workflow_dispatch` API with a fine-grained token) would be the alternative.
+**Safety net.** The `collect` job has a concurrency group, so two collections never run at the same time.
 
 Even so, the app should never promise "updated every N hours"; it shows each source's real `last_success_at` from `source_runs` (e.g. "CDC data last updated 3 h ago"), and the separate health workflow opens an issue if any source is older than 24 hours.
 

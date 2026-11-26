@@ -114,7 +114,7 @@ flowchart LR
 
 ### Part A: outbreak alert collector (`src/outbreak_collector/`)
 
-A GitHub Actions job wakes up about every hour and collects only the sources that are due. Each run starts the next one itself, because GitHub often skips scheduled runs (see [docs/collector.md](docs/collector.md#schedule)).
+A GitHub Actions job runs about every 6 hours and collects the sources that are due; the Run workflow button refreshes everything on demand (see [docs/collector.md](docs/collector.md#schedule)).
 - **Schedule** (set in `config/collection_schedule.toml`): WHO, CDC, ECDC and UKHSA every 2 hours; FCDO travel advice every 6 hours.
 - **Extraction:** for each report it works out **which disease** (from a reference table of 38 diseases) and **where** (country, region or city), using GeoNames and spaCy. Each place records how it was found, for example "country stated by the source" or "region identified in the text".
 - **Storage:** reports are never deleted. They are marked active, closed, historical or unknown, and running the job twice never creates duplicates.
@@ -214,7 +214,7 @@ Incubation periods, symptoms, tests and red flags come from `config/disease_refe
 ## Reliability and roadmap to production
 
 **Already in place**
-- **Monitoring.** After each collection, and every ~3 hours, a health check looks at every source. If one fails or its data is over 24 hours old, a GitHub issue opens and e-mails the owner; it closes itself when the problem is gone.
+- **Monitoring.** After each collection, and every ~6 hours, a health check looks at every source. If one fails or its data is over 24 hours old, a GitHub issue opens and e-mails the owner; it closes itself when the problem is gone.
 - **Source changes.** A weekly live test against the real websites opens an issue if a source changes its format.
 - **Quality.** Every pull request runs lint (ruff) and the offline tests. Dependabot proposes dependency and security updates weekly.
 - **Privacy guards.** Tests fail the build if the app logs, caches or puts patient input in URLs.
