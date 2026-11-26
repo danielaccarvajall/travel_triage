@@ -1,0 +1,122 @@
+{
+  "_comment": "The four clinical breakdown scenarios and the negative control of the hackathon brief, as SYNTHETIC patients. Dates are days before the assessment date. `expected` is what the brief asks the system to show; tests/test_brief_scenarios.py checks it on every change. Fields the app cannot read yet (GP medications, laboratory results) are kept in medical_history / other_symptoms as free text.",
+  "cases": [
+    {
+      "id": "brief_1_lagos_vfr",
+      "title": "Brief scenario 1: fever after visiting family in Lagos (malaria and Lassa screen)",
+      "summary": "34-year-old British-Nigerian man, 3 days of fever 39.4 C, headache and muscle pain; says it is 'bad flu'. Back from Lagos 10 days ago. GP record: no antimalarial prescription.",
+      "patient": {
+        "age": 34, "sex": "male",
+        "medical_history": "GP record: no antimalarial prescription. Visited family in Lagos.",
+        "symptoms": ["fever", "headache", "myalgia"],
+        "other_symptoms": "Temperature 39.4 C",
+        "onset_days_ago": 3,
+        "route": [
+          {"country": "NG", "place": "Lagos", "kind": "stay", "arrived_days_ago": 31, "left_days_ago": 10}
+        ],
+        "transits_asked": true,
+        "vaccines": [], "vaccines_asked": true,
+        "malaria_prophylaxis": "no",
+        "exposures": ["vfr"], "exposures_asked": true
+      },
+      "expected": {
+        "act_today": ["malaria_pf"],
+        "hcid_screen": ["lassa"],
+        "flagged": ["malaria_pf"]
+      }
+    },
+    {
+      "id": "brief_2_thailand_dengue",
+      "title": "Brief scenario 2: fever, rash and joint pain after Thailand (dengue, no NSAIDs)",
+      "summary": "26-year-old woman back from backpacking in Thailand 5 days ago: sudden high fever, pain behind the eyes, severe joint pain, blanching rash, low platelets. Travel vaccines arranged privately (not in GP record).",
+      "patient": {
+        "age": 26, "sex": "female", "pregnant": false,
+        "medical_history": "No travel vaccines in the GP record (arranged privately).",
+        "symptoms": ["fever", "headache", "retro_orbital", "arthralgia", "rash"],
+        "other_symptoms": "Blanching rash. Low platelets on bloods.",
+        "onset_days_ago": 2,
+        "route": [
+          {"country": "TH", "place": "", "kind": "stay", "arrived_days_ago": 26, "left_days_ago": 5}
+        ],
+        "transits_asked": true,
+        "vaccines": [], "vaccines_asked": true,
+        "malaria_prophylaxis": "no",
+        "exposures": ["mosquito"], "exposures_asked": true
+      },
+      "expected": {
+        "potential_exposure": ["dengue"],
+        "safety": {"dengue": ["avoid_nsaids", "rule_out_malaria"]},
+        "flagged": ["dengue", "malaria_pf"]
+      }
+    },
+    {
+      "id": "brief_3_leishmaniasis",
+      "title": "Brief scenario 3: weight loss and big spleen 9 months after hiking in Spain and Greece",
+      "summary": "52-year-old man, 6 weeks of fatigue, drenching night sweats, 6 kg weight loss, pancytopenia and splenomegaly. Answered No to 'travelled in the last 21 days'; mentioned rural hiking in Spain and Greece 9 months ago.",
+      "patient": {
+        "age": 52, "sex": "male",
+        "medical_history": "Referred on a suspected haematological malignancy pathway. Pancytopenia.",
+        "symptoms": ["fatigue", "night_sweats", "weight_loss", "splenomegaly"],
+        "other_symptoms": "Pancytopenia. 6 kg weight loss.",
+        "onset_days_ago": 42,
+        "route": [
+          {"country": "ES", "place": "", "kind": "stay", "arrived_days_ago": 285, "left_days_ago": 277},
+          {"country": "GR", "place": "", "kind": "stay", "arrived_days_ago": 277, "left_days_ago": 270}
+        ],
+        "transits_asked": true,
+        "vaccines": [], "vaccines_asked": true,
+        "malaria_prophylaxis": "unknown",
+        "exposures": ["rural"], "exposures_asked": true
+      },
+      "expected": {
+        "potential_exposure": ["vl"],
+        "flagged": ["vl"]
+      }
+    },
+    {
+      "id": "brief_4_strongyloides",
+      "title": "Brief scenario 4: abdominal pain and sepsis after starting steroids, lived in rural Bangladesh 4 years ago",
+      "summary": "61-year-old woman with severe asthma started on prednisolone 40 mg daily; 48 hours later severe abdominal pain, vomiting and Gram-negative sepsis. GP record: residence in rural Bangladesh 4 years ago, eosinophils 0.8 x10^9/L.",
+      "patient": {
+        "age": 61, "sex": "female", "pregnant": false,
+        "medical_history": "Severe asthma. Prednisolone 40 mg daily started 48 hours ago. Historical eosinophilia 0.8 x10^9/L. Lived in rural Bangladesh 4 years ago.",
+        "symptoms": ["abdominal_pain", "vomiting", "fever"],
+        "other_symptoms": "Gram-negative sepsis",
+        "onset_days_ago": 0,
+        "route": [
+          {"country": "BD", "place": "", "kind": "stay", "arrived_days_ago": 1825, "left_days_ago": 1460}
+        ],
+        "transits_asked": true,
+        "vaccines": [], "vaccines_asked": true,
+        "malaria_prophylaxis": "unknown",
+        "exposures": ["rural"], "exposures_asked": true
+      },
+      "expected": {
+        "flagged": ["strongy"],
+        "pending": "Steroid trigger (MedicationStatement) and eosinophilia (Observation) need the GP record: next step."
+      }
+    },
+    {
+      "id": "brief_5_control",
+      "title": "Brief control: cold symptoms after a weekend in Paris (should stay quiet)",
+      "summary": "40-year-old man, cough, sore throat and runny nose 3 days after a weekend in Paris. Low-risk travel: no alert should fire.",
+      "patient": {
+        "age": 40, "sex": "male",
+        "medical_history": "No significant history.",
+        "symptoms": ["fever", "cough", "sore_throat", "coryza"],
+        "onset_days_ago": 3,
+        "route": [
+          {"country": "FR", "place": "Paris", "kind": "stay", "arrived_days_ago": 8, "left_days_ago": 6}
+        ],
+        "transits_asked": true,
+        "vaccines": ["mmr"], "vaccines_asked": true,
+        "malaria_prophylaxis": "unknown",
+        "exposures": [], "exposures_asked": true
+      },
+      "expected": {
+        "flagged": [],
+        "quiet": true
+      }
+    }
+  ]
+}

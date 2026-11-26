@@ -364,5 +364,11 @@
   "case.age": "{n} years",
   "case.pregnant": "pregnant",
   "case.onset": "Symptoms since {date}",
-  "case.gap": "**{n} days** from leaving the last place to the first symptoms."
+  "case.gap": "**{n} days** from leaving the last place to the first symptoms.",
+  "reason.summary_mention": "{country} is only named in a multi-country summary ({source}), for example for an imported case or a running total: not counted as an outbreak at this place.",
+  "followup.hcid_screen": "Viral haemorrhagic fever screen before ward placement: fever within {window} days of leaving {stops} ({diseases}). Ask: 1) rural stay, or contact with rodents or their droppings? 2) any unexplained bleeding or bruising? 3) worked in or visited a clinic or hospital, cared for sick people or attended a funeral? Any yes: isolate in a side room and follow the UKHSA VHF risk assessment.",
+  "followup.hcid_screen_off_season": "Viral haemorrhagic fever screen before ward placement: fever within {window} days of leaving {stops} ({diseases}). Out of peak season for {off_season}, but cases occur all year, so still ask. 1) rural stay, or contact with rodents or their droppings? 2) any unexplained bleeding or bruising? 3) worked in or visited a clinic or hospital, cared for sick people or attended a funeral? Any yes: isolate in a side room and follow the UKHSA VHF risk assessment.",
+  "safety.avoid_nsaids": "Medication safety: avoid NSAIDs (ibuprofen, naproxen, diclofenac) and aspirin until dengue is excluded; they raise the risk of severe bleeding. Use paracetamol only.",
+  "safety.rule_out_malaria": "Rule out malaria too: this route includes a malaria area. Send thick and thin blood films today.",
+  "assess.hcid_flag": "Viral haemorrhagic fever screen needed before ward placement (see 'Ask the patient')."
 }

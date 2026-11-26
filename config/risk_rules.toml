@@ -23,6 +23,14 @@ validity_days = { cdc_notices = 365, fcdo = 180, who_don = 120, ecdc = 90 }
 # country (e.g. "Ebola screening on arrival in Ghana"). Shown as context; on
 # their own they never make an "outbreak at a visited place" link.
 context_only_sources = ["fcdo", "ukhsa", "nathnac"]
+# Multi-country summaries (e.g. ECDC "Ebola disease: Multi-country outbreak",
+# monthly world monitoring) name many countries: some with local cases, others
+# only for an imported case, a medical evacuation or a historical total. When a
+# report names at least this many countries, a country that was only found in
+# its text (not stated by the source, not in the title, no region or city) is
+# shown as "mentioned in a multi-country summary" and does not count as an
+# outbreak at a visited place. Regions and cities named in the text still count.
+multi_country_min = 4
 # Patient place and alert both have a precise location (city or region) and
 # they are further apart than this: treated as "same country, far away".
 far_km = 500
@@ -57,6 +65,28 @@ exposure_required = ["ebola", "marburg", "lassa", "cchf", "mpox", "h5n1", "mers"
 fever_alone_enough = ["malaria_pf"]
 # Symptoms too common to count as "specific" on their own.
 generic_symptoms = ["fever", "chills", "headache", "myalgia", "fatigue", "vomiting"]
+
+# Screen for high consequence infectious diseases (UKHSA viral haemorrhagic
+# fever risk assessment): fever within `window_days` of leaving a country where
+# one of these diseases is endemic or reported. The screen is always shown in
+# that case, whatever the season (Lassa peaks December-April in Nigeria but
+# occurs all year): the season only changes the wording. Answering yes to any
+# question means isolate and follow the UKHSA VHF algorithm.
+[hcid_screen]
+diseases = ["lassa", "ebola", "marburg", "cchf"]
+window_days = 21
+trigger_symptoms = ["fever", "chills"]
+source = "https://www.gov.uk/government/publications/viral-haemorrhagic-fever-acdp-algorithm-and-guidance-on-management-of-patients"
+
+# Fixed safety notes shown on a disease card whenever the disease is flagged.
+# avoid_nsaids: NSAIDs and aspirin raise the bleeding risk in dengue (WHO, CDC);
+# chikungunya and Zika look alike early on, so the same advice applies until
+# dengue is excluded. rule_out_malaria: shown only when the route also has a
+# malaria link.
+[safety]
+dengue = ["avoid_nsaids", "rule_out_malaria"]
+chikungunya = ["avoid_nsaids", "rule_out_malaria"]
+zika = ["avoid_nsaids", "rule_out_malaria"]
 
 # Symptom vocabulary. `keywords` are searched in the `key_symptoms` column of
 # disease_reference.csv to decide which diseases a symptom is compatible with.
@@ -102,7 +132,7 @@ throat_membrane = { label = "Grey membrane in the throat", keywords = ["grey mem
 # endemic-only LOW into HIGH (see rules.py).
 [exposures]
 mosquito = { label = "Mosquito bites", diseases = ["malaria_pf", "malaria_pv", "dengue", "chikungunya", "zika", "yellow_fever", "jev", "wnv", "oropouche", "rvf"] }
-rural = { label = "Rural stay / overnight outside cities", diseases = ["malaria_pf", "malaria_pv", "jev", "lassa", "lepto", "rickettsia", "cchf", "yellow_fever", "hat_rhodesiense", "hat_gambiense", "vl", "plague", "melioidosis"] }
+rural = { label = "Rural stay / overnight outside cities", diseases = ["malaria_pf", "malaria_pv", "jev", "lassa", "lepto", "rickettsia", "cchf", "yellow_fever", "hat_rhodesiense", "hat_gambiense", "vl", "plague", "melioidosis", "strongy"] }
 freshwater = { label = "Swimming / wading in lakes, rivers, floods", diseases = ["schisto", "lepto", "melioidosis"] }
 food_water = { label = "Street food / untreated water", diseases = ["typhoid", "cholera", "td_etec", "hav", "hev", "polio"] }
 vfr = { label = "Visiting friends and relatives", diseases = ["malaria_pf", "malaria_pv", "typhoid", "hav", "measles"] }
@@ -117,6 +147,7 @@ sick_contacts = { label = "Contact with sick people / funerals", diseases = ["eb
 healthcare = { label = "Healthcare work or hospital visit abroad", diseases = ["ebola", "marburg", "lassa", "cchf", "mers", "nipah", "diphtheria"] }
 sexual = { label = "New sexual partner(s)", diseases = ["zika", "mpox"] }
 tsetse = { label = "Tsetse fly bites / game parks in Africa", diseases = ["hat_rhodesiense", "hat_gambiense"] }
+soil = { label = "Walking barefoot / skin contact with soil", diseases = ["strongy"] }
 sandfly = { label = "Sand fly bites / sleeping outdoors", diseases = ["vl"] }
 raw_sap = { label = "Raw date palm sap or fruit bitten by bats", diseases = ["nipah"] }
 mass_gathering = { label = "Mass gathering (e.g. Hajj, festival)", diseases = ["mening", "mers", "measles"] }

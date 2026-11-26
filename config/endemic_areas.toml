@@ -174,3 +174,9 @@ partial = ["@middle_east", "TR", "EG", "MA", "DZ", "TN", "LY", "KZ", "KG", "TJ",
 # WHO: Bangladesh (almost yearly) and India (Kerala, West Bengal).
 countries = ["BD", "IN"]
 partial = ["BD", "IN"]
+
+[endemic.strongy]
+# WHO: transmission mainly in tropical and subtropical regions (also some temperate
+# countries, not listed here). Infection persists for life, so travel or residence
+# decades ago still counts. Regional simplification.
+countries = ["@west_africa", "@central_africa", "@east_africa", "@southern_africa", "@south_asia", "@southeast_asia", "@central_america", "@tropical_south_america", "@caribbean", "@pacific_islands", "CN"]

@@ -42,6 +42,24 @@ def follow_ups(
     active = [d for d in assessment.diseases if d.level != Level.NOT_FLAGGED]
     active_ids = {d.disease.id for d in active}
 
+    # -- viral haemorrhagic fever screen (UKHSA/ACDP) ---------------------------
+    # Always first, whatever the season: the three questions are what reveal the exposure.
+    hs = assessment.hcid_screen
+    if hs is not None:
+        params = {
+            "stops": ", ".join(hs.stops),
+            "diseases": ", ".join(hs.diseases),
+            "window": ref.settings.get("hcid_screen", {}).get("window_days", 21),
+        }
+        if hs.off_season:
+            out.append(
+                FollowUp(
+                    "hcid_screen_off_season", "urgent", {**params, "off_season": ", ".join(hs.off_season)}
+                )
+            )
+        else:
+            out.append(FollowUp("hcid_screen", "urgent", params))
+
     # -- route --------------------------------------------------------------
     if not route:
         out.append(FollowUp("ask_route", "urgent"))
