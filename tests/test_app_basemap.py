@@ -1,4 +1,4 @@
-"""The map background: offline by default, and the optional tiles really load.
+"""The map background: always the detailed Esri tiles, with offline borders underneath.
 
 CARTO's raster tiles started returning an "API KEY REQUIRED" placeholder in
 September 2026. A placeholder is still a valid image, so a plain "status 200"
@@ -18,26 +18,30 @@ pytest.importorskip("folium")
 from app_helpers import TODAY  # noqa: E402
 
 from travel_triage.i18n import Translator  # noqa: E402
-from travel_triage.mapview import LABELS_URL, TILES_URL, build_world_map  # noqa: E402
+from travel_triage.mapview import (  # noqa: E402
+    DARK_LABELS_URL,
+    DARK_TILES_URL,
+    LABELS_URL,
+    TILES_URL,
+    build_world_map,
+)
 from travel_triage.reference import default_reference  # noqa: E402
 
 
-def test_default_map_is_offline_with_country_names():
+def test_map_always_has_the_detailed_background_and_an_offline_fallback():
     html = build_world_map([], default_reference(), Translator("en"), today=TODAY).get_root().render()
-    assert "arcgisonline" not in html and "cartocdn" not in html and "openstreetmap.org/{z}" not in html
-    assert "France" in html  # country names for the hover tooltip
-
-
-def test_optional_background_needs_no_api_key():
-    html = (
-        build_world_map([], default_reference(), Translator("en"), tiles=True, today=TODAY)
-        .get_root()
-        .render()
-    )
     assert "World_Light_Gray_Base" in html and "World_Light_Gray_Reference" in html
     assert "Esri" in html  # attribution shown on the map
-    for url in (TILES_URL, LABELS_URL):
+    assert "France" in html  # local borders underneath, with country names, if tiles fail
+    for url in (TILES_URL, LABELS_URL, DARK_TILES_URL, DARK_LABELS_URL):
         assert "key" not in url.lower() and "token" not in url.lower()
+
+
+def test_night_overview_uses_the_dark_background():
+    html = (
+        build_world_map([], default_reference(), Translator("en"), today=TODAY, dark=True).get_root().render()
+    )
+    assert "World_Dark_Gray_Base" in html and "World_Light_Gray_Base" not in html
 
 
 def _get(url: str) -> tuple[str, bytes]:
@@ -46,7 +50,7 @@ def _get(url: str) -> tuple[str, bytes]:
         return r.headers.get("Content-Type", ""), r.read()
 
 
-@pytest.mark.parametrize("template", [TILES_URL, LABELS_URL])
+@pytest.mark.parametrize("template", [TILES_URL, LABELS_URL, DARK_TILES_URL, DARK_LABELS_URL])
 def test_tiles_load_and_are_not_a_placeholder(template):
     # Zoom 3: (x=4, y=2) covers Europe, (x=2, y=3) South America.
     tiles = []

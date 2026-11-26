@@ -15,11 +15,12 @@ Visual grammar (also explained in the legend under the map):
   orange = secondary source, yellow = news.
 * Travel advice (FCDO) is not drawn: it is context, not a report of cases.
 
-The default map is drawn offline from a local file of country borders (Natural
-Earth), with each country's English name on hover: it makes no outside request
-and never depends on a third-party service. A tiled background (Esri World Light
-Gray Canvas, labelled in English) can be switched on; tile servers only receive
-the map area being viewed, never patient details.
+The map always has a detailed background: Esri World Light Gray Canvas (Dark
+Gray on the night-time overview), labelled in English, with no API key. Tile
+servers only receive the map area being viewed, never patient details. Under
+the tiles, country borders from a local file (Natural Earth) are drawn as a
+fallback: if the tiles cannot load (offline, blocked network) the map still
+shows the countries, with each country's English name on hover.
 """
 
 from __future__ import annotations
@@ -47,7 +48,7 @@ AUTHORITY_COLOURS = {
     "news": "#d4ac0d",
 }
 STAY_COLOUR, TRANSIT_COLOUR = "#1f5fa8", "#7b3fa0"
-# Optional background: Esri "World Light Gray Canvas", a base layer plus a
+# Background: Esri "World Light Gray Canvas", a base layer plus a
 # separate reference layer with English labels. It needs no API key. (CARTO's
 # raster tiles have required a key since September 2026, and the standard
 # OpenStreetMap tiles show local scripts such as Arabic or Chinese.)
@@ -62,6 +63,8 @@ DARK_CSS = (
 )
 TILES_URL = ESRI.format("World_Light_Gray_Base")
 LABELS_URL = ESRI.format("World_Light_Gray_Reference")
+DARK_TILES_URL = ESRI.format("World_Dark_Gray_Base")
+DARK_LABELS_URL = ESRI.format("World_Dark_Gray_Reference")
 TILES_ATTR = (
     "Tiles &copy; <a href='https://www.esri.com'>Esri</a>: Esri, HERE, Garmin, "
     "&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors, "
@@ -136,7 +139,7 @@ def build_map(
     t,
     country_name=lambda c: c,
     show_all: bool = False,
-    tiles: bool = False,
+    tiles: bool = True,
     recent_days: int = 120,
     risk_layer: tuple[str, dict, Path] | None = None,
     dark: bool = False,
@@ -151,10 +154,14 @@ def build_map(
         fmap.get_root().header.add_child(folium.Element(DARK_CSS))
     if tiles:
         folium.TileLayer(
-            TILES_URL, attr=TILES_ATTR, name="Esri Light Gray", max_zoom=TILES_MAX_ZOOM, control=False
+            DARK_TILES_URL if dark else TILES_URL,
+            attr=TILES_ATTR,
+            name="Esri Gray",
+            max_zoom=TILES_MAX_ZOOM,
+            control=False,
         ).add_to(fmap)
         folium.TileLayer(
-            LABELS_URL,
+            DARK_LABELS_URL if dark else LABELS_URL,
             attr=TILES_ATTR,
             name="Esri labels",
             max_zoom=TILES_MAX_ZOOM,
@@ -162,22 +169,23 @@ def build_map(
             control=False,
         ).add_to(fmap)
     world = world_geojson()
-    # Draw order: background (offline borders) < risk layer < reports and route.
-    folium.map.CustomPane("tt-base", z_index=250, pointer_events=True).add_to(fmap)
+    # Draw order: offline borders (under the tiles: shown only if the tiles cannot load)
+    # < tiles < risk layer < reports and route. Tiles do not take the mouse, so the
+    # country names still show on hover.
+    folium.map.CustomPane("tt-base", z_index=150 if tiles else 250, pointer_events=True).add_to(fmap)
     folium.map.CustomPane("tt-risk", z_index=300, pointer_events=False).add_to(fmap)
-    if not tiles:
-        folium.GeoJson(
-            world,
-            name="borders",
-            style_function=lambda f: (
-                {"fillColor": "#16324C", "color": "#2D5577", "weight": 0.6, "fillOpacity": 1}
-                if dark
-                else {"fillColor": "#f3f1ec", "color": "#9a9a9a", "weight": 0.6, "fillOpacity": 1}
-            ),
-            tooltip=folium.GeoJsonTooltip(fields=["name"], labels=False, sticky=True),
-            control=False,
-            pane="tt-base",
-        ).add_to(fmap)
+    folium.GeoJson(
+        world,
+        name="borders",
+        style_function=lambda f: (
+            {"fillColor": "#16324C", "color": "#2D5577", "weight": 0.6, "fillOpacity": 1}
+            if dark
+            else {"fillColor": "#f3f1ec", "color": "#9a9a9a", "weight": 0.6, "fillOpacity": 1}
+        ),
+        tooltip=folium.GeoJsonTooltip(fields=["name"], labels=False, sticky=True),
+        control=False,
+        pane="tt-base",
+    ).add_to(fmap)
 
     if risk_layer is not None:
         name, meta, png = risk_layer
@@ -380,7 +388,7 @@ def build_world_map(
     ref: Reference,
     t,
     country_name=lambda c: c,
-    tiles: bool = False,
+    tiles: bool = True,
     today: date | None = None,
     risk_layer: tuple[str, dict, Path] | None = None,
     dark: bool = False,
