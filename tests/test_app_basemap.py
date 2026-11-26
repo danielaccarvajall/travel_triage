@@ -32,7 +32,9 @@ def test_map_always_has_the_detailed_background_and_an_offline_fallback():
     html = build_world_map([], default_reference(), Translator("en"), today=TODAY).get_root().render()
     assert "World_Light_Gray_Base" in html and "World_Light_Gray_Reference" in html
     assert "Esri" in html  # attribution shown on the map
-    assert "France" in html  # local borders underneath, with country names, if tiles fail
+    assert "France" in html  # local borders kept in the page, with country names, if tiles fail
+    # ...but only drawn when a tile fails, so panning and zooming stay fast
+    assert "removeLayer" in html and "tileerror" in html
     for url in (TILES_URL, LABELS_URL, DARK_TILES_URL, DARK_LABELS_URL):
         assert "key" not in url.lower() and "token" not in url.lower()
 

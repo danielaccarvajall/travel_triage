@@ -33,6 +33,8 @@ from functools import lru_cache
 from pathlib import Path
 
 import folium
+from branca.element import MacroElement
+from jinja2 import Template
 
 from .alerts import OutbreakAlert
 from .patient import Patient, StopKind
@@ -75,6 +77,32 @@ REGION_RADIUS_M = 90_000  # ring drawn around a region's centre: an area, not a 
 
 
 @lru_cache(maxsize=1)
+class _BordersFallback(MacroElement):
+    """Leaflet script: remove the offline borders layer, and add it back on the first tile error."""
+
+    _template = Template(
+        """
+        {% macro script(this, kwargs) %}
+        (function () {
+            var map = {{ this._parent.get_name() }};
+            var borders = {{ this.borders.get_name() }};
+            var shown = false;
+            map.removeLayer(borders);
+            {{ this.tiles.get_name() }}.on("tileerror", function () {
+                if (!shown) { shown = true; borders.addTo(map); borders.bringToBack(); }
+            });
+        })();
+        {% endmacro %}
+        """
+    )
+
+    def __init__(self, tiles, borders):
+        super().__init__()
+        self._name = "BordersFallback"
+        self.tiles = tiles
+        self.borders = borders
+
+
 def world_geojson() -> dict:
     return json.loads(WORLD_FILE.read_text(encoding="utf-8"))
 
@@ -152,8 +180,9 @@ def build_map(
     fmap = folium.Map(location=[20, 10], zoom_start=2, tiles=None, control_scale=True, world_copy_jump=True)
     if dark:
         fmap.get_root().header.add_child(folium.Element(DARK_CSS))
+    base_tiles = None
     if tiles:
-        folium.TileLayer(
+        base_tiles = folium.TileLayer(
             DARK_TILES_URL if dark else TILES_URL,
             attr=TILES_ATTR,
             name="Esri Gray",
@@ -168,13 +197,11 @@ def build_map(
             overlay=True,
             control=False,
         ).add_to(fmap)
-    world = world_geojson()
-    # Draw order: offline borders (under the tiles: shown only if the tiles cannot load)
-    # < tiles < risk layer < reports and route. Tiles do not take the mouse, so the
-    # country names still show on hover.
-    folium.map.CustomPane("tt-base", z_index=150 if tiles else 250, pointer_events=True).add_to(fmap)
+    # Draw order: offline borders < risk layer < reports and route.
+    folium.map.CustomPane("tt-base", z_index=250, pointer_events=True).add_to(fmap)
     folium.map.CustomPane("tt-risk", z_index=300, pointer_events=False).add_to(fmap)
-    folium.GeoJson(
+    world = world_geojson()
+    borders = folium.GeoJson(
         world,
         name="borders",
         style_function=lambda f: (
@@ -186,6 +213,11 @@ def build_map(
         control=False,
         pane="tt-base",
     ).add_to(fmap)
+    if base_tiles is not None:
+        # With the tiles on, the 250 country shapes are taken off the map at once (drawing
+        # them under the tiles made every pan, zoom and mouse move slower) and put back only
+        # if the tiles cannot load: offline, or a network that blocks the tile server.
+        _BordersFallback(base_tiles, borders).add_to(fmap)
 
     if risk_layer is not None:
         name, meta, png = risk_layer
