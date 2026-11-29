@@ -79,6 +79,34 @@ class DiseaseMatcher:
         ids = self._find(title) or self._find(body)
         return [self.diseases[i] for i in ids]
 
+        def match_report(self, title: str, body: str = "") -> list[Disease]:
+        """Find disease mentions outside explicit negation or hypothetical wording."""
+        # Keep the existing preference for disease mentions in the title.
+        text = title if self._find(title) else body
+        normalised = normalise(text)
+        found = []
+
+        for pattern, disease_id, case_sensitive in self._patterns:
+            if disease_id in found:
+                continue
+
+            haystack = text if case_sensitive else normalised
+            for mention in pattern.finditer(haystack):
+                before = normalise(haystack[:mention.start()])
+                after = normalise(haystack[mention.end():])
+
+                if re.search(r"\bno\s+$", before) and re.match(r"\s+cases?\b", after):
+                    continue
+                if re.search(r"\bhypothetical\s+$", before):
+                    continue
+                if re.search(r"\bruled out\s+(?:a\s+)?(?:suspected\s+)?case of\s+$", before):
+                    continue
+
+                found.append(disease_id)
+                break
+
+        return [self.diseases[disease_id] for disease_id in found]
+
     def mentions(self, text: str) -> bool:
         """True if the text names any disease (used to filter place names)."""
         return bool(self._find(text))
