@@ -1269,7 +1269,8 @@ def render_overview() -> None:
     today = date.today()
     reports = filter_alerts(alerts)  # outbreak reports with a place; travel advice left out
     recent = [a for a in reports if a.published and a.published > today - timedelta(days=90)]
-    active = [a for a in recent if a.status in ("active", "unknown")]
+    active = [a for a in recent if a.status == "active"]
+    map_reports = [a for a in recent if a.status in ("active", "unknown")]
     n30 = sum(1 for a in reports if a.published and a.published > today - timedelta(days=30))
     countries = {p.country_code for a in recent for p in a.places if p.country_code}
     fresh = sum(1 for s in statuses if s.freshness() == "fresh")
@@ -1327,7 +1328,7 @@ def render_overview() -> None:
         m, side = st.columns([2.1, 1], gap="medium")
         with m:
             st_folium(
-                build_world_map(active, ref, t, country_name=gaz.country_name, today=today, dark=True),
+                build_world_map(map_reports, ref, t, country_name=gaz.country_name, today=today, dark=True),
                 height=500,
                 use_container_width=True,
                 returned_objects=[],
