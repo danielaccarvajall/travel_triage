@@ -56,6 +56,7 @@ COUNTRY_ALIASES = {
     "drc": "CD",
     "dr congo": "CD",
     "drc congo": "CD",
+    "congo-kinshasa": "CD",
     "republic of the congo": "CG",
     "congo-brazzaville": "CG",
     "united states of america": "US",
@@ -64,6 +65,7 @@ COUNTRY_ALIASES = {
     "u.s.": "US",
     "united kingdom": "GB",
     "uk": "GB",
+    "u.k.": "GB",
     "great britain": "GB",
     "england": "GB",
     "turkiye": "TR",
@@ -99,6 +101,10 @@ COUNTRY_ALIASES = {
     "netherlands (kingdom of the)": "NL",
     "micronesia (federated states of)": "FM",
     "state of qatar": "QA",
+    "east timor": "TL",
+    "deutschland": "DE",
+    "allemagne": "DE",
+    "alemania": "DE"
 }
 
 # Suffixes that tell us a name is a region, not a city.
