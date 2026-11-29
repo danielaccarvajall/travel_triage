@@ -1,33 +1,16 @@
+from test_data_integrity import flat_alert_row
+from testing_input_length import test_named_entity_input_is_bounded as test_named_entity_input_is_bounded
 
-import pytest
-import time
-import tracemalloc
+from travel_triage.alerts import group_rows
 
 
-@pytest.mark.parametrize("n", [
-    100,
-    1000,
-    10000,
-    100000,
-    1000000
-])
-def test_performance(n):
-    tracemalloc.start()
-    start = time.perf_counter()
+def test_grouping_keeps_locations_with_their_report():
+    nigeria = flat_alert_row(alert_id=1, country=("NG", "Nigeria"))
+    kenya = flat_alert_row(alert_id=1, country=("KE", "Kenya"))
+    separate_report = flat_alert_row(alert_id=2, country=("NG", "Nigeria"))
 
-    try:
-        data = generate_outbreaks(n)
-        result = process_outbreaks(data)
+    first, second = group_rows([nigeria, separate_report, kenya])
 
-        duration = time.perf_counter() - start
-        current, peak = tracemalloc.get_traced_memory()
-    finally:
-        tracemalloc.stop()
-
-    print(f"\nRecords: {n:,}")
-    print(f"Time: {duration:.4f} seconds")
-    print(f"Current memory: {current / 1024**2:.2f} MB")
-    print(f"Peak memory: {peak / 1024**2:.2f} MB")
-    print(f"Records per second: {n / duration:,.2f}")
-
-    assert result is not None
+    assert (first.alert_id, second.alert_id) == (1, 2)
+    assert [place.country_code for place in first.places] == ["NG", "KE"]
+    assert [place.country_code for place in second.places] == ["NG"]
