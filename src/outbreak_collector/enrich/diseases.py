@@ -79,7 +79,7 @@ class DiseaseMatcher:
         ids = self._find(title) or self._find(body)
         return [self.diseases[i] for i in ids]
 
-        def match_report(self, title: str, body: str = "") -> list[Disease]:
+    def match_report(self, title: str, body: str = "") -> list[Disease]:
         """Find disease mentions outside explicit negation or hypothetical wording."""
         # Keep the existing preference for disease mentions in the title.
         text = title if self._find(title) else body
