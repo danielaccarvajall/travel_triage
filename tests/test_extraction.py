@@ -59,11 +59,12 @@ def test_unrecognised_disease_terms_keep_report(enricher, title, country_code):
 @pytest.mark.parametrize(
     ("title", "disease_ids"),
     [
-        ("No Ebola cases have been reported in Germany.", {"ebola"}),
-        ("A hypothetical cholera outbreak was simulated.", {"cholera"}),
+        ("No Ebola cases have been reported in Germany.", {None}),
+        ("A hypothetical cholera outbreak was simulated.", {None}),
         ("The 2014 Ebola outbreak has ended.", {"ebola"}),
         ("Researchers are developing a malaria vaccine.", {"malaria_pf", "malaria_pv"}),
-        ("Officials have ruled out a suspected case of Ebola.", {"ebola"}),
+        ("Officials have ruled out a suspected case of Ebola.", {None}),
+        ("No Ebola cases were reported, but cholera cases were confirmed in Germany.", {"cholera"}),
         ("The country is preparing for a possible pandemic.", {None}),
     ],
 )
