@@ -25,11 +25,6 @@ def alias_gazetteer():
     )
 
 
-unsupported_alias = pytest.mark.xfail(
-    strict=True, raises=AssertionError, reason="Alias is absent from the collector lookup"
-)
-
-
 @pytest.mark.parametrize(
     ("value", "expected"),
     [
