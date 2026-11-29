@@ -1,33 +1,20 @@
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
-import time
-import tracemalloc
+
+from outbreak_collector.enrich.geo import GeoResolver
 
 
-@pytest.mark.parametrize("n", [
-    100,
-    1000,
-    10000,
-    100000,
-    1000000
-])
-def test_performance(n):
-    tracemalloc.start()
-    start = time.perf_counter()
+@pytest.mark.parametrize("n", [0, 5_999, 6_000, 6_001, 100_000, 1_000_000])
+def test_named_entity_input_is_bounded(gazetteer, n):
+    text = ("0123456789" * (n // 10 + 1))[:n]
+    nlp = Mock(return_value=SimpleNamespace(ents=[]))
+    resolver = GeoResolver(gazetteer, nlp=nlp)
 
-    try:
-        data = generate_outbreaks(n)
-        result = process_outbreaks(data)
+    assert resolver.place_names(text) == []
 
-        duration = time.perf_counter() - start
-        current, peak = tracemalloc.get_traced_memory()
-    finally:
-        tracemalloc.stop()
-
-    print(f"\nRecords: {n:,}")
-    print(f"Time: {duration:.4f} seconds")
-    print(f"Current memory: {current / 1024**2:.2f} MB")
-    print(f"Peak memory: {peak / 1024**2:.2f} MB")
-    print(f"Records per second: {n / duration:,.2f}")
-
-    assert result is not None
+    if n == 0:
+        nlp.assert_not_called()
+    else:
+        nlp.assert_called_once_with(text[:6_000])
