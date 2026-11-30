@@ -1,4 +1,4 @@
-# Travel Triage
+# <img src="static/img/brand/logo-horizontal.png" alt="Travel Triage" height="72">
 
 **Travel-related infection prompts for clinicians: the patient's route, current outbreak reports and endemic risks in one place.**
 
@@ -245,6 +245,6 @@ See [docs/architecture.md](docs/architecture.md) for the full roadmap and [CONTR
 | `src/travel_triage/` | Part B: risk engine, follow-up questions, validation, maps, translations |
 | `config/` | disease reference, rules, endemic and local areas, collection schedule, demo patients |
 | `data/` | alert database (public data), gazetteer, country borders, local risk values |
-| `static/`, `assets/` | fonts, illustrations, icons and the stylesheet |
+| `static/`, `assets/` | fonts, logo, illustrations, icons and the stylesheet |
 | `docs/` | technical reference and screenshots |
 | `tests/` | offline tests for both parts |

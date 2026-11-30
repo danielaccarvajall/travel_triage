@@ -686,7 +686,21 @@ p, li, .stMarkdown { line-height: 1.6; }
 .tt-cta-ill { align-items: center; } .tt-cta-ill img { height: 10rem; width: auto; }
 
 
-/* ---------- top navigation: three large page tabs + a compact language picker ---------- */
+/* ---------- top navigation: logo, three large page tabs + a compact language picker ---------- */
+.st-key-topnav [data-testid="stColumn"]:has(.tt-navlogo) { flex: 0 0 auto !important; width: auto !important; min-width: 0; }
+.st-key-topnav [data-testid="stColumn"]:has([data-testid="stRadio"]) { flex: 1 1 0 !important; width: auto !important; min-width: 0; }
+.st-key-topnav [data-testid="stColumn"]:has([data-testid="stSelectbox"]) { flex: 0 0 8.5rem !important; width: 8.5rem !important; min-width: 0; }
+.tt-navlogo { display: flex; align-items: center; padding: 0 .5rem 0 .3rem; }
+.tt-navlogo img { display: block; height: 3rem; width: auto; }
+.tt-navlogo img.mark { display: none; }
+@media (max-width: 1500px) { .tt-navlogo img.full { display: none; } .tt-navlogo img.mark { display: block; } }
+/* phones: the columns stack, so the full logo gets its own centred row above the tabs */
+@media (max-width: 640px) {
+  .st-key-topnav [data-testid="stColumn"]:has(.tt-navlogo),
+  .st-key-topnav [data-testid="stColumn"]:has([data-testid="stSelectbox"]) { flex: 1 1 100% !important; width: 100% !important; }
+  .tt-navlogo { justify-content: center; padding: .2rem 0 .3rem; }
+  .tt-navlogo img.full { display: block; height: 2.6rem; } .tt-navlogo img.mark { display: none; }
+}
 .st-key-topnav { padding: .5rem .6rem !important; }
 .st-key-topnav [data-testid="stElementContainer"]:has([data-testid="stRadio"]), .st-key-topnav [data-testid="stRadio"] { width: 100% !important; }
 .st-key-topnav [role="radiogroup"] { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; width: 100%; }
@@ -703,7 +717,8 @@ p, li, .stMarkdown { line-height: 1.6; }
 .st-key-topnav [data-baseweb="select"] > div { min-height: 2.6rem; font-size: .95rem; }
 @media (max-width: 1200px) {
   .st-key-topnav [data-testid="stRadioOption"] { padding: .65rem .5rem !important; }
-  .st-key-topnav [data-testid="stRadioOption"] p { font-size: 1rem !important; }
+  .st-key-topnav [data-testid="stRadioOption"] { min-width: 0; }
+  .st-key-topnav [data-testid="stRadioOption"] p { font-size: 1rem !important; white-space: normal; line-height: 1.2; }
 }
 @media (max-width: 760px) {
   .st-key-topnav [role="radiogroup"] { grid-template-columns: 1fr; }

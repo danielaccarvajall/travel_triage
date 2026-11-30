@@ -55,7 +55,9 @@ from travel_triage.tour import tour_patient
 from travel_triage.validation import form_problems  # noqa: E402
 from travel_triage.version import code_version, refresh_if_changed  # noqa: E402
 
-st.set_page_config(page_title="Travel Triage", page_icon=":material/travel_explore:", layout="wide")
+# Brand images (logo by the team): full lockup, icon-only mark, nav lockup and favicon.
+BRAND = Path(__file__).parent / "static" / "img" / "brand"
+st.set_page_config(page_title="Travel Triage", page_icon=str(BRAND / "favicon.png"), layout="wide")
 
 ASSETS = Path(__file__).parent / "assets"
 # Illustrations: openly licensed files in static/img/art, credited in the footer once added.
@@ -882,8 +884,15 @@ NAV_ICONS = {
     "world": ":material/public:",
 }
 with st.container(key="topnav"):
-    # The app name is already in the page header, so the bar holds only the pages and the language.
-    nav_main, nav_lang = st.columns([7, 1], vertical_alignment="center", gap="small")
+    # Logo on the left, then the three pages, then the language.
+    # The logo column takes only the width it needs (CSS); on narrower screens only the icon shows.
+    nav_brand, nav_main, nav_lang = st.columns([1.5, 7, 1.1], vertical_alignment="center", gap="small")
+    nav_brand.markdown(
+        "<div class='tt-navlogo'>"
+        "<img class='full' src='app/static/img/brand/logo-horizontal.png' alt='Travel Triage'>"
+        "<img class='mark' src='app/static/img/brand/logo-mark.png' alt='Travel Triage'></div>",
+        unsafe_allow_html=True,
+    )
     with nav_lang:
         langs = available_languages()
         lang = st.selectbox(
