@@ -214,3 +214,76 @@ def test_new_diseases_have_exposures_and_symptoms(ref):
         assert ref.compatible_symptoms(did) - set(ref.generic_symptoms), did
     for did in set(new) & ref.exposure_required:
         assert ref.exposures_for(did), did
+
+
+# -- PAHO contextual surveillance evidence -----------------------------------
+
+
+def test_paho_context_only_configuration(ref):
+    assert "paho" in ref.settings["alerts"]["context_only_sources"]
+
+
+def test_paho_alone_does_not_escalate_risk(ref):
+    p = patient(
+        [stop("IT", 15, 6)],
+        symptoms=["fever", "arthralgia"],
+    )
+
+    a = alert("chikungunya", "IT", source="paho")
+    a.alert_kind = "outbreak_report"
+    a.source_authority = "official_agency"
+    a.status = "unknown"
+
+    baseline = assess(p, [], ref)
+    contextual = assess(p, [a], ref)
+
+    assert level_of(contextual, "chikungunya") == level_of(baseline, "chikungunya")
+
+    assert "link_outbreak" not in codes(contextual, "chikungunya")
+
+    assert "link_outbreak_far" not in codes(contextual, "chikungunya")
+
+
+def test_paho_does_not_suppress_official_outbreak(ref):
+    p = patient(
+        [stop("IT", 15, 6)],
+        symptoms=["fever", "arthralgia"],
+    )
+
+    who = alert("chikungunya", "IT", source="who_don")
+
+    paho = alert("chikungunya", "IT", source="paho")
+    paho.alert_id = who.alert_id + 1
+    paho.alert_kind = "outbreak_report"
+    paho.source_authority = "official_agency"
+    paho.status = "unknown"
+
+    official = assess(p, [who], ref)
+    combined = assess(p, [who, paho], ref)
+
+    assert level_of(official, "chikungunya") == Level.HIGH
+
+    assert level_of(combined, "chikungunya") == level_of(official, "chikungunya")
+
+    assert "link_outbreak" in codes(combined, "chikungunya")
+
+
+def test_paho_does_not_suppress_endemic_risk(ref):
+    p = patient(
+        [stop("CO", 20, 8)],
+        symptoms=["fever", "retro_orbital", "rash"],
+    )
+
+    a = alert("dengue", "CO", source="paho")
+    a.alert_kind = "outbreak_report"
+    a.source_authority = "official_agency"
+    a.status = "unknown"
+
+    baseline = assess(p, [], ref)
+    contextual = assess(p, [a], ref)
+
+    assert level_of(baseline, "dengue") == Level.HIGH
+
+    assert level_of(contextual, "dengue") == Level.HIGH
+
+    assert "link_outbreak" not in codes(contextual, "dengue")

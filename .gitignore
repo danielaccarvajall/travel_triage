@@ -11,3 +11,6 @@ data/patients/
 *.patient.*
 .streamlit/secrets.toml
 data/grids/
+
+# Public surveillance PDF cache
+.cache/outbreak_collector/
