@@ -186,6 +186,8 @@
   "basis.city_text": "city found in the text",
   "basis.none": "not placed",
   "assess.summary_title": "At a glance",
+  "hero.title_a": "Every trip,",
+  "hero.title_b": "checked against today's outbreaks.",
   "app.kicker": "Clinical decision support for returning travellers",
   "app.credits": "Typefaces: Plus Jakarta Sans, DM Sans and Barlow Condensed (SIL Open Font Licence). Icons: Tabler Icons (MIT). Header map drawn from Natural Earth (public domain). Country borders: Natural Earth (public domain). Map background © Esri, HERE, Garmin, © OpenStreetMap contributors and the GIS User Community.",
   "patient.pregnant_help": "Required for women aged 12 to 55. Leave as 'Not asked' otherwise.",

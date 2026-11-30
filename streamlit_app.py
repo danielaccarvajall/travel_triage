@@ -16,6 +16,7 @@ logged, or sent to another service.
 
 from __future__ import annotations
 
+import hashlib
 import html
 import re
 import sys
@@ -55,7 +56,18 @@ from travel_triage.tour import tour_patient
 from travel_triage.validation import form_problems  # noqa: E402
 from travel_triage.version import code_version, refresh_if_changed  # noqa: E402
 
-st.set_page_config(page_title="Travel Triage", page_icon=":material/travel_explore:", layout="wide")
+# Brand images (logo by the team): full logo, picture only, header lockup and favicon.
+BRAND = Path(__file__).parent / "static" / "img" / "brand"
+st.set_page_config(page_title="Travel Triage", page_icon=str(BRAND / "favicon.png"), layout="wide")
+
+
+def brand_url(name: str) -> str:
+    """URL of a brand image, with a short hash of its content so browsers fetch it again
+    whenever the image file changes (same file name, new picture)."""
+    path = BRAND / name
+    version = hashlib.sha1(path.read_bytes()).hexdigest()[:8] if path.exists() else "0"
+    return f"app/static/img/brand/{name}?v={version}"
+
 
 ASSETS = Path(__file__).parent / "assets"
 # Illustrations: openly licensed files in static/img/art, credited in the footer once added.
@@ -881,10 +893,14 @@ NAV_ICONS = {
     "assess": ":material/stethoscope:",
     "world": ":material/public:",
 }
-with st.container(key="topnav"):
-    # The app name is already in the page header, so the bar holds only the pages and the language.
-    nav_main, nav_lang = st.columns([7, 1], vertical_alignment="center", gap="small")
-    with nav_lang:
+# Header row: the logo, large, on the page background, with the language on the right.
+with st.container(key="sitehead"):
+    head_logo, head_lang = st.columns([5, 1], vertical_alignment="center", gap="small")
+    head_logo.markdown(
+        f"<div class='tt-sitelogo'><img src='{brand_url('logo-horizontal.png')}' alt='Travel Triage'></div>",
+        unsafe_allow_html=True,
+    )
+    with head_lang:
         langs = available_languages()
         lang = st.selectbox(
             "Language / Idioma",
@@ -893,20 +909,22 @@ with st.container(key="topnav"):
             key="lang",
             label_visibility="collapsed",
         )
-    t = make_translator(lang)
-    with nav_main:
-        # Re-assigning the value makes the browser redraw the chosen view after a language
-        # change (the option labels change, and the radio otherwise showed nothing selected).
-        st.session_state.view = st.session_state.view
-        st.radio(
-            t("view.title"),
-            ["overview", "assess", "world"],
-            key="view",
-            on_change=keep_route_table,
-            horizontal=True,
-            label_visibility="collapsed",
-            format_func=lambda v: f"{NAV_ICONS[v]} {t(f'view.{v}')}",
-        )
+t = make_translator(lang)
+
+# Navigation bar below it: the three pages.
+with st.container(key="topnav"):
+    # Re-assigning the value makes the browser redraw the chosen view after a language
+    # change (the option labels change, and the radio otherwise showed nothing selected).
+    st.session_state.view = st.session_state.view
+    st.radio(
+        t("view.title"),
+        ["overview", "assess", "world"],
+        key="view",
+        on_change=keep_route_table,
+        horizontal=True,
+        label_visibility="collapsed",
+        format_func=lambda v: f"{NAV_ICONS[v]} {t(f'view.{v}')}",
+    )
 
 # The sidebar holds the tools around the main pages: guided demo, demo patients,
 # settings and the freshness of each source.
@@ -999,7 +1017,8 @@ def hero_html() -> str:
         f"<div class='tt-banner{' has-ill' if pics else ''}'><div class='tt-banner-art'></div>{art}"
         "<div class='tt-banner-text'>"
         f"<div class='tt-kicker'>{esc(t('app.kicker'))}</div>"
-        "<h1><b class='tt-h1-a'>Travel</b> <b class='tt-h1-b'>Triage</b></h1>"
+        # The name and slogan are already in the logo above, so the big title says what the page does.
+        f"<h1><b class='tt-h1-a'>{esc(t('hero.title_a'))}</b> <b class='tt-h1-b'>{esc(t('hero.title_b'))}</b></h1>"
         f"<div class='tt-sub'>{esc(t('app.tagline'))}</div>"
         f"<div class='tt-hero-row'><span class='tt-hero-label'>{esc(t('hero.sources'))}</span>{badges}</div>"
         f"<div class='tt-chips'><span class='tt-chip'><span class='tt-chip-ico'>{ICONS['lock']}</span>{esc(t('chip.privacy'))}</span>"

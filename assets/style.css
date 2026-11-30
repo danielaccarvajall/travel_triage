@@ -655,7 +655,7 @@ p, li, .stMarkdown { line-height: 1.6; }
 .tt-banner h1, .tt-pagehead h1, .tt-kpi-value, .tt-dark-head h2, .tt-tile .n {
   font-family: "Barlow Condensed", "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif !important;
   text-transform: uppercase; letter-spacing: .01em !important; font-weight: 800; }
-.tt-banner h1 { font-size: 3.6rem; line-height: .95; }
+.tt-banner h1 { font-size: 3.2rem; line-height: 1; }
 .tt-pagehead h1 { font-size: 2.3rem; line-height: 1; }
 .tt-kpi-value { font-size: 2.9rem; }
 .tt-kpi-value small { font-family: inherit; font-size: 1.5rem; }
@@ -686,7 +686,22 @@ p, li, .stMarkdown { line-height: 1.6; }
 .tt-cta-ill { align-items: center; } .tt-cta-ill img { height: 10rem; width: auto; }
 
 
-/* ---------- top navigation: three large page tabs + a compact language picker ---------- */
+/* ---------- site header (logo + language) and the navigation bar with three large page tabs ---------- */
+/* header row above the tabs: large logo on the page background, language on the right */
+.st-key-sitehead { margin: -.4rem 0 .5rem; }
+.tt-sitelogo { display: flex; align-items: center; padding: .1rem 0; }
+.tt-sitelogo img { display: block; height: 6rem; width: auto; max-width: 100%; object-fit: contain; object-position: left center; }
+.st-key-sitehead [data-testid="stColumn"]:has([data-testid="stSelectbox"]) { flex: 0 0 9rem !important; width: 9rem !important; min-width: 0; margin-left: auto; }
+.st-key-sitehead [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; }
+.st-key-sitehead [data-testid="stColumn"]:has(.tt-sitelogo) { flex: 1 1 0 !important; width: auto !important; min-width: 0; }
+.st-key-sitehead [data-baseweb="select"] > div { border-radius: 999px !important; background: #fff; }
+@media (max-width: 900px) { .tt-sitelogo img { height: 4.2rem; } }
+/* phones: the logo gets the full width, the language picker goes below it on the right */
+@media (max-width: 640px) {
+  .st-key-sitehead [data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; }
+  .st-key-sitehead [data-testid="stColumn"]:has(.tt-sitelogo) { flex: 1 1 100% !important; width: 100% !important; }
+  .tt-sitelogo img { height: auto; width: 100%; }
+}
 .st-key-topnav { padding: .5rem .6rem !important; }
 .st-key-topnav [data-testid="stElementContainer"]:has([data-testid="stRadio"]), .st-key-topnav [data-testid="stRadio"] { width: 100% !important; }
 .st-key-topnav [role="radiogroup"] { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; width: 100%; }
@@ -703,7 +718,8 @@ p, li, .stMarkdown { line-height: 1.6; }
 .st-key-topnav [data-baseweb="select"] > div { min-height: 2.6rem; font-size: .95rem; }
 @media (max-width: 1200px) {
   .st-key-topnav [data-testid="stRadioOption"] { padding: .65rem .5rem !important; }
-  .st-key-topnav [data-testid="stRadioOption"] p { font-size: 1rem !important; }
+  .st-key-topnav [data-testid="stRadioOption"] { min-width: 0; }
+  .st-key-topnav [data-testid="stRadioOption"] p { font-size: 1rem !important; white-space: normal; line-height: 1.2; }
 }
 @media (max-width: 760px) {
   .st-key-topnav [role="radiogroup"] { grid-template-columns: 1fr; }

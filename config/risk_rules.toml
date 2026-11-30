@@ -22,7 +22,7 @@ validity_days = { cdc_notices = 365, fcdo = 180, who_don = 120, ecdc = 90 }
 # Sources whose items are travel advice rather than reports of cases in that
 # country (e.g. "Ebola screening on arrival in Ghana"). Shown as context; on
 # their own they never make an "outbreak at a visited place" link.
-context_only_sources = ["fcdo", "ukhsa", "nathnac"]
+context_only_sources = ["fcdo", "ukhsa", "nathnac", "paho"]
 # Multi-country summaries (e.g. ECDC "Ebola disease: Multi-country outbreak",
 # monthly world monitoring) name many countries: some with local cases, others
 # only for an imported case, a medical evacuation or a historical total. When a
