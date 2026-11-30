@@ -19,6 +19,7 @@ SOURCE_LABELS = {
     "fcdo": "UK FCDO travel advice",
     "ukhsa": "UKHSA outbreaks under monitoring",
     "nathnac": "NaTHNaC TravelHealthPro",
+    "paho": "PAHO Epidemiological Alerts",
 }
 
 
