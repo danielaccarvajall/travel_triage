@@ -16,6 +16,7 @@ logged, or sent to another service.
 
 from __future__ import annotations
 
+import hashlib
 import html
 import re
 import sys
@@ -58,6 +59,15 @@ from travel_triage.version import code_version, refresh_if_changed  # noqa: E402
 # Brand images (logo by the team): full logo, picture only, header lockup and favicon.
 BRAND = Path(__file__).parent / "static" / "img" / "brand"
 st.set_page_config(page_title="Travel Triage", page_icon=str(BRAND / "favicon.png"), layout="wide")
+
+
+def brand_url(name: str) -> str:
+    """URL of a brand image, with a short hash of its content so browsers fetch it again
+    whenever the image file changes (same file name, new picture)."""
+    path = BRAND / name
+    version = hashlib.sha1(path.read_bytes()).hexdigest()[:8] if path.exists() else "0"
+    return f"app/static/img/brand/{name}?v={version}"
+
 
 ASSETS = Path(__file__).parent / "assets"
 # Illustrations: openly licensed files in static/img/art, credited in the footer once added.
@@ -887,7 +897,7 @@ NAV_ICONS = {
 with st.container(key="sitehead"):
     head_logo, head_lang = st.columns([5, 1], vertical_alignment="center", gap="small")
     head_logo.markdown(
-        "<div class='tt-sitelogo'><img src='app/static/img/brand/logo-horizontal.png' alt='Travel Triage'></div>",
+        f"<div class='tt-sitelogo'><img src='{brand_url('logo-horizontal.png')}' alt='Travel Triage'></div>",
         unsafe_allow_html=True,
     )
     with head_lang:
