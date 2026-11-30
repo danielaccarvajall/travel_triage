@@ -1,4 +1,4 @@
-# <img src="static/img/brand/logo-horizontal.png" alt="Travel Triage" height="72">
+# <img src="static/img/brand/logo-horizontal.png" alt="Travel Triage: don't miss what they brought home" height="90">
 
 **Travel-related infection prompts for clinicians: the patient's route, current outbreak reports and endemic risks in one place.**
 
