@@ -655,7 +655,7 @@ p, li, .stMarkdown { line-height: 1.6; }
 .tt-banner h1, .tt-pagehead h1, .tt-kpi-value, .tt-dark-head h2, .tt-tile .n {
   font-family: "Barlow Condensed", "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif !important;
   text-transform: uppercase; letter-spacing: .01em !important; font-weight: 800; }
-.tt-banner h1 { font-size: 3.6rem; line-height: .95; }
+.tt-banner h1 { font-size: 3.2rem; line-height: 1; }
 .tt-pagehead h1 { font-size: 2.3rem; line-height: 1; }
 .tt-kpi-value { font-size: 2.9rem; }
 .tt-kpi-value small { font-family: inherit; font-size: 1.5rem; }
@@ -686,20 +686,21 @@ p, li, .stMarkdown { line-height: 1.6; }
 .tt-cta-ill { align-items: center; } .tt-cta-ill img { height: 10rem; width: auto; }
 
 
-/* ---------- top navigation: logo, three large page tabs + a compact language picker ---------- */
-.st-key-topnav [data-testid="stColumn"]:has(.tt-navlogo) { flex: 0 0 auto !important; width: auto !important; min-width: 0; }
-.st-key-topnav [data-testid="stColumn"]:has([data-testid="stRadio"]) { flex: 1 1 0 !important; width: auto !important; min-width: 0; }
-.st-key-topnav [data-testid="stColumn"]:has([data-testid="stSelectbox"]) { flex: 0 0 8.5rem !important; width: 8.5rem !important; min-width: 0; }
-.tt-navlogo { display: flex; align-items: center; padding: 0 .5rem 0 .3rem; }
-.tt-navlogo img { display: block; height: 3rem; width: auto; }
-.tt-navlogo img.mark { display: none; }
-@media (max-width: 1500px) { .tt-navlogo img.full { display: none; } .tt-navlogo img.mark { display: block; } }
-/* phones: the columns stack, so the full logo gets its own centred row above the tabs */
+/* ---------- site header (logo + language) and the navigation bar with three large page tabs ---------- */
+/* header row above the tabs: large logo on the page background, language on the right */
+.st-key-sitehead { margin: -.4rem 0 .5rem; }
+.tt-sitelogo { display: flex; align-items: center; padding: .1rem 0; }
+.tt-sitelogo img { display: block; height: 6rem; width: auto; max-width: 100%; object-fit: contain; object-position: left center; }
+.st-key-sitehead [data-testid="stColumn"]:has([data-testid="stSelectbox"]) { flex: 0 0 9rem !important; width: 9rem !important; min-width: 0; margin-left: auto; }
+.st-key-sitehead [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; }
+.st-key-sitehead [data-testid="stColumn"]:has(.tt-sitelogo) { flex: 1 1 0 !important; width: auto !important; min-width: 0; }
+.st-key-sitehead [data-baseweb="select"] > div { border-radius: 999px !important; background: #fff; }
+@media (max-width: 900px) { .tt-sitelogo img { height: 4.2rem; } }
+/* phones: the logo gets the full width, the language picker goes below it on the right */
 @media (max-width: 640px) {
-  .st-key-topnav [data-testid="stColumn"]:has(.tt-navlogo),
-  .st-key-topnav [data-testid="stColumn"]:has([data-testid="stSelectbox"]) { flex: 1 1 100% !important; width: 100% !important; }
-  .tt-navlogo { justify-content: center; padding: .2rem 0 .3rem; }
-  .tt-navlogo img.full { display: block; height: 2.6rem; } .tt-navlogo img.mark { display: none; }
+  .st-key-sitehead [data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; }
+  .st-key-sitehead [data-testid="stColumn"]:has(.tt-sitelogo) { flex: 1 1 100% !important; width: 100% !important; }
+  .tt-sitelogo img { height: auto; width: 100%; }
 }
 .st-key-topnav { padding: .5rem .6rem !important; }
 .st-key-topnav [data-testid="stElementContainer"]:has([data-testid="stRadio"]), .st-key-topnav [data-testid="stRadio"] { width: 100% !important; }
