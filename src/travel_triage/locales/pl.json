@@ -570,5 +570,13 @@
   "world.reported_end": "Zgłoszona data zakończenia",
   "world.download_reports": "Pobierz filtrowane zgłoszenia (CSV)",
   "world.download_help": "Plik CSV zawiera jeden wiersz na lokalizację pasującą do filtrów. Lokalizacje z tego samego zgłoszenia mają wspólny identyfikator.",
-  "world.report_counts": "Liczby dotyczą opublikowanych zgłoszeń nadzoru i wymienionych w nich miejsc. Kilka zgłoszeń może dotyczyć tego samego ogniska. Liczby te nie określają liczby zakażeń."
+  "world.report_counts": "Liczby dotyczą opublikowanych zgłoszeń nadzoru i wymienionych w nich miejsc. Kilka zgłoszeń może dotyczyć tego samego ogniska. Liczby te nie określają liczby zakażeń.",
+  "transit.inline_question": "Czy pacjent opuścił lotnisko w {stop}?",
+  "transit.inline_apply": "Zastosuj i oceń ponownie",
+  "transit.inline_review": "Sprawdź przesiadki na lotniskach",
+  "transit.inline_done": "Zastosowano odpowiedzi o przesiadkach. Zaktualizowano ocenę.",
+  "transit.inline_pending": "Zapisano odpowiedzi o przesiadkach. Uzupełnij pozostałe wymagane informacje, aby przeprowadzić ocenę.",
+  "transit.inline_no_change": "Nie zmieniono odpowiedzi o przesiadkach.",
+  "transit.inline_same_results": "Kategorie chorób i poziomy pilności pozostały bez zmian.",
+  "transit.inline_answer": "Opuszczenie lotniska w {stop}: {answer}"
 }

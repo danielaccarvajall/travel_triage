@@ -570,5 +570,13 @@
   "world.reported_end": "Fin notificado",
   "world.download_reports": "Descargar informes filtrados (CSV)",
   "world.download_help": "El CSV tiene una fila por ubicación coincidente. Las ubicaciones del mismo informe comparten su identificador.",
-  "world.report_counts": "Los recuentos corresponden a informes de vigilancia publicados y a los lugares que mencionan. Varios informes pueden referirse al mismo brote. Estos recuentos no miden infecciones."
+  "world.report_counts": "Los recuentos corresponden a informes de vigilancia publicados y a los lugares que mencionan. Varios informes pueden referirse al mismo brote. Estos recuentos no miden infecciones.",
+  "transit.inline_question": "¿Salió el paciente del aeropuerto en {stop}?",
+  "transit.inline_apply": "Aplicar y reevaluar",
+  "transit.inline_review": "Revisar las escalas aeroportuarias",
+  "transit.inline_done": "Respuestas sobre escalas aplicadas. Evaluación actualizada.",
+  "transit.inline_pending": "Se registraron las respuestas sobre escalas. Complete la información obligatoria restante para evaluar.",
+  "transit.inline_no_change": "No se modificaron las respuestas sobre escalas.",
+  "transit.inline_same_results": "Las categorías de enfermedad y los niveles de urgencia no cambiaron.",
+  "transit.inline_answer": "Salió del aeropuerto en {stop}: {answer}"
 }

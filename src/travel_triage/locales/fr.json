@@ -570,5 +570,13 @@
   "world.reported_end": "Fin signalée",
   "world.download_reports": "Télécharger les signalements filtrés (CSV)",
   "world.download_help": "Le CSV contient une ligne par lieu correspondant aux filtres. Les lieux d’un même signalement ont le même identifiant.",
-  "world.report_counts": "Les chiffres portent sur les signalements de surveillance publiés et les lieux qu’ils mentionnent. Plusieurs signalements peuvent concerner la même flambée. Ces chiffres ne mesurent pas les infections."
+  "world.report_counts": "Les chiffres portent sur les signalements de surveillance publiés et les lieux qu’ils mentionnent. Plusieurs signalements peuvent concerner la même flambée. Ces chiffres ne mesurent pas les infections.",
+  "transit.inline_question": "Le patient a-t-il quitté l’aéroport à {stop} ?",
+  "transit.inline_apply": "Appliquer et réévaluer",
+  "transit.inline_review": "Revoir les escales aéroportuaires",
+  "transit.inline_done": "Réponses sur les escales appliquées. Évaluation mise à jour.",
+  "transit.inline_pending": "Les réponses sur les escales sont enregistrées. Renseignez les informations requises restantes pour lancer l’évaluation.",
+  "transit.inline_no_change": "Aucune réponse sur les escales n’a changé.",
+  "transit.inline_same_results": "Les catégories et les niveaux d’urgence des maladies restent identiques.",
+  "transit.inline_answer": "A quitté l’aéroport à {stop} : {answer}"
 }

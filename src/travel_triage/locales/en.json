@@ -502,5 +502,13 @@
   "world.reported_end": "Reported end",
   "world.download_reports": "Download filtered reports (CSV)",
   "world.download_help": "The CSV has one row per matching location. Locations from the same report share a report ID.",
-  "world.report_counts": "Counts describe published surveillance reports and the places named in them. Several reports may cover the same outbreak. These counts do not measure infections."
+  "world.report_counts": "Counts describe published surveillance reports and the places named in them. Several reports may cover the same outbreak. These counts do not measure infections.",
+  "transit.inline_question": "Did the patient leave the airport at {stop}?",
+  "transit.inline_apply": "Apply and reassess",
+  "transit.inline_review": "Review airport stopovers",
+  "transit.inline_done": "Transit answers applied. Assessment updated.",
+  "transit.inline_pending": "Transit answers recorded. Complete the remaining required information to assess.",
+  "transit.inline_no_change": "No transit answers changed.",
+  "transit.inline_same_results": "The disease categories and urgency tiers stayed the same.",
+  "transit.inline_answer": "Left the airport at {stop}: {answer}"
 }

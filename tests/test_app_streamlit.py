@@ -370,3 +370,71 @@ def test_worldwide_country_filter_scopes_table_and_report_counts(monkeypatch):
         assert at.dataframe[-1].value.iloc[:, 2].tolist() == ["Vienna, Österreich"]
     finally:
         st.cache_data.clear()
+
+
+def test_inline_transit_answer_reassesses_and_persists_in_the_intake():
+    at = _app()
+    _load_demo(at, "nigeria_egypt")
+    at.button(key="assess").click().run()
+    assert not at.exception
+    assert at.session_state.submitted is None
+
+    question = next(r for r in at.radio if "Cairo" in r.label and "leave the airport" in r.label)
+    assert question.value == "unknown"
+    at.button(key="apply_inline_transits").click().run()
+    assert not at.exception
+    assert at.session_state.submitted is None
+
+    question = next(r for r in at.radio if "Cairo" in r.label and "leave the airport" in r.label)
+    question.set_value("no")
+    at.button(key="apply_inline_transits").click().run()
+    assert not at.exception
+    assert at.session_state.submitted.route[1].left_airport is False
+    assert at.session_state.route_df.loc[1, "left_airport"] == "no"
+    assert _cards(at)
+    assert any("Assessment updated" in item.value for item in at.success)
+
+    question = next(r for r in at.radio if "Cairo" in r.label and "leave the airport" in r.label)
+    assert question.value == "no"
+    question.set_value("yes")
+    at.button(key="apply_inline_transits").click().run()
+    assert not at.exception
+    assert at.session_state.submitted.route[1].left_airport is True
+    assert at.session_state.route_df.loc[1, "left_airport"] == "yes"
+    assert at.session_state.transit_feedback["changes"] is not None
+
+
+def test_inline_transit_review_explains_a_changed_disease_category(monkeypatch):
+    from datetime import date, timedelta
+
+    pytest.importorskip("streamlit_folium")
+    import streamlit as st
+    from app_helpers import alert
+
+    cairo_report = alert("dengue", "EG", precision="city", city="Cairo", lat=30.04, lon=31.24)
+    cairo_report.published = date.today() - timedelta(days=12)
+    monkeypatch.setattr("travel_triage.alerts.load_alerts", lambda _url: ([cairo_report], []))
+    st.cache_data.clear()
+    try:
+        at = _app()
+        _load_demo(at, "nigeria_egypt")
+        at.multiselect(key="symptoms").select("rash")
+        at.button(key="assess").click().run()
+        question = next(r for r in at.radio if "Cairo" in r.label and "leave the airport" in r.label)
+        question.set_value("yes")
+        at.button(key="apply_inline_transits").click().run()
+        assert not at.exception
+        assert any("Dengue" in card for card in _cards(at))
+
+        question = next(r for r in at.radio if "Cairo" in r.label and "leave the airport" in r.label)
+        question.set_value("no")
+        at.button(key="apply_inline_transits").click().run()
+        assert not at.exception
+        assert any(
+            "Dengue: Potential exposure identified" in m.value
+            and "→ Possible epidemiological match" in m.value
+            for m in at.markdown
+        )
+        assert any("Cairo was an airport transit only" in item.value for item in at.caption)
+    finally:
+        st.cache_data.clear()

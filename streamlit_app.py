@@ -241,6 +241,7 @@ def load_patient_into_form(p: Patient) -> None:
     st.session_state.route_version += 1  # forces the table widget to reload
     st.session_state.submitted = None
     st.session_state.problems = []
+    st.session_state.transit_feedback = None
 
 
 FORM_KEYS = [
@@ -1936,14 +1937,116 @@ def read_form(table: pd.DataFrame) -> tuple[Patient, list]:
     return patient, problems
 
 
-if pressed:
-    st.session_state.tour_step = None  # a manual "Assess risk" ends the guided demo
-    patient, problems = read_form(edited)
-    st.session_state.problems = problems
-    st.session_state.submitted = None if problems else patient
+def submit_intake(table: pd.DataFrame) -> bool:
+    patient, problems = read_form(table)
+    st.session_state.update(tour_step=None, problems=problems, submitted=None if problems else patient)
     if not problems:
-        # Draw the page again with the result widths (the panes were laid out before the press).
         st.session_state.update(editing=False, scroll_to="tt-results")
+    return not problems
+
+
+def transit_outcome_changes(before: Patient, after: Patient) -> list[tuple]:
+    def outcomes(patient):
+        assessment = assess(patient, alerts, ref, margin_days=margin)
+        return {d.disease.id: (d.category, d.tier) for d in assessment.diseases}
+
+    old, new = outcomes(before), outcomes(after)
+    default = ("no_match", None)
+    changes = []
+    for disease_id in dict.fromkeys([*new, *old]):
+        prior, current = old.get(disease_id, default), new.get(disease_id, default)
+        if prior != current:
+            changes.append((disease_id, prior, current))
+    return changes
+
+
+def inline_transit_form(table: pd.DataFrame, *, review: bool = False) -> None:
+    """Answer transit gaps or revise known transit answers using the same intake validation."""
+    edited_route = table.reset_index(drop=True)
+    stops = []
+    for position, row in edited_route.iterrows():
+        if row.get("kind") != "transit":
+            continue
+        code = gaz.country_code(row.get("country"), lang)
+        if not code:
+            continue
+        value = row.get("left_airport")
+        answer = value if isinstance(value, str) and value in ("yes", "no") else "unknown"
+        if review or answer == "unknown":
+            place = row.get("place")
+            label = place.strip() if isinstance(place, str) and place.strip() else localized_country(code)
+            stops.append((position, f"{position + 1}. {label}", answer))
+    if not stops:
+        return
+
+    with st.form("inline_transits", enter_to_submit=False):
+        answers = {
+            position: st.radio(
+                t("transit.inline_question", stop=label),
+                ["yes", "no", "unknown"],
+                index=["yes", "no", "unknown"].index(answer),
+                format_func=lambda v: t(f"yesno.{v}"),
+                horizontal=True,
+                key=f"inline_transit_{st.session_state.route_version}_{position}",
+            )
+            for position, label, answer in stops
+        }
+        apply = st.form_submit_button(t("transit.inline_apply"), key="apply_inline_transits")
+    if not apply:
+        return
+
+    previous = st.session_state.submitted
+    changed = [(label, answers[pos]) for pos, label, answer in stops if answers[pos] != answer]
+    if review and not changed:
+        st.caption(t("transit.inline_no_change"))
+        return
+    updated = edited_route.copy()
+    for position, answer in answers.items():
+        updated.at[position, "left_airport"] = "" if answer == "unknown" else answer
+    st.session_state.update(route_df=updated, route_last=updated)
+    st.session_state.route_version += 1
+    complete = submit_intake(updated)
+    changes = transit_outcome_changes(previous, st.session_state.submitted) if complete and previous else None
+    st.session_state.transit_feedback = {"answers": changed, "changes": changes}
+    if not complete:
+        st.session_state.scroll_to = "tt-errors-box"
+    st.rerun()
+
+
+def inline_transit_feedback() -> None:
+    feedback = st.session_state.get("transit_feedback")
+    if feedback is None:
+        return
+    st.success(t("transit.inline_done"))
+    for stop, answer in feedback["answers"]:
+        if answer == "no":
+            st.caption(t("reason.airside_transit_note", stop=stop))
+        else:
+            st.caption(t("transit.inline_answer", stop=stop, answer=t(f"yesno.{answer}")))
+    changes = feedback["changes"]
+    if changes is None:
+        return
+
+    def outcome_text(outcome: tuple[str, int | None]) -> str:
+        category, tier = outcome
+        label = t(f"category.{category}")
+        return f"{label} · {t(f'tier.{tier}').partition(' · ')[0]}" if tier is not None else label
+
+    if changes:
+        rows = "".join(
+            f"<li>{esc(t.disease(disease_id, ref.diseases[disease_id].name))}: "
+            f"{esc(outcome_text(old))} → {esc(outcome_text(new))}</li>"
+            for disease_id, old, new in changes
+        )
+        st.markdown(f"<ul>{rows}</ul>", unsafe_allow_html=True)
+    else:
+        st.caption(t("transit.inline_same_results"))
+
+
+if pressed:
+    st.session_state.transit_feedback = None
+    if submit_intake(edited):
+        # Draw again at the result widths.
         st.rerun()
 
 patient: Patient | None = st.session_state.submitted
@@ -1959,6 +2062,10 @@ if problems:
             + "</ul></div>",
             unsafe_allow_html=True,
         )
+        if st.session_state.get("transit_feedback") is not None:
+            st.info(t("transit.inline_pending"))
+        if any(code == "left_airport" for code, _ in problems):
+            inline_transit_form(edited)
 
 if patient is not None:
     # ---- run the engine (in memory only; nothing is stored or logged) --------------------------------
@@ -2015,6 +2122,7 @@ if patient is not None:
     with right, st.container(key="triage_card"):
         # ---- 5. the case as assessed, and the results at a glance ----------------------------------
         section("stethoscope", t("card.title"), "navy", "5", t("assess.header_hint"), anchor="tt-results")
+        inline_transit_feedback()
         st.markdown(
             "<div class='tt-tiles three'>"
             + "".join(tier_tile(n, len(tiers[n][0]) + len(tiers[n][1])) for n in (1, 2, 3))
@@ -2076,6 +2184,9 @@ if patient is not None:
             for f in fus
         )
         st.markdown(f"<div class='tt-ask'><ul>{items}</ul></div>", unsafe_allow_html=True)
+        if showing_card and any(stop.kind == StopKind.TRANSIT for stop in patient.route):
+            with st.expander(t("transit.inline_review")):
+                inline_transit_form(edited, review=True)
         missing = [s.place for s in patient.route if s.place and not s.place_found]
         if missing:
             st.caption(t("route.not_found", places=", ".join(missing)))

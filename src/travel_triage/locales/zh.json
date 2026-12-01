@@ -570,5 +570,13 @@
   "world.reported_end": "报告的结束日期",
   "world.download_reports": "下载筛选后的报告（CSV）",
   "world.download_help": "CSV 文件每行代表一个符合筛选条件的地点。同一报告的地点共用报告编号。",
-  "world.report_counts": "统计内容是已发布的监测报告及其中提到的地点。多份报告可能涉及同一次疫情。这些数字不代表感染人数。"
+  "world.report_counts": "统计内容是已发布的监测报告及其中提到的地点。多份报告可能涉及同一次疫情。这些数字不代表感染人数。",
+  "transit.inline_question": "患者在 {stop} 中转时离开机场了吗？",
+  "transit.inline_apply": "应用并重新评估",
+  "transit.inline_review": "查看机场中转",
+  "transit.inline_done": "已应用中转答案并更新评估。",
+  "transit.inline_pending": "已记录中转答案。请补齐其余必填信息后再评估。",
+  "transit.inline_no_change": "中转答案没有变化。",
+  "transit.inline_same_results": "疾病类别和紧急程度等级保持不变。",
+  "transit.inline_answer": "在 {stop} 离开机场：{answer}"
 }

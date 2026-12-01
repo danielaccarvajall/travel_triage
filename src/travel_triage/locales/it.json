@@ -570,5 +570,13 @@
   "world.reported_end": "Fine segnalata",
   "world.download_reports": "Scarica le segnalazioni filtrate (CSV)",
   "world.download_help": "Il CSV contiene una riga per località corrispondente. Le località dello stesso rapporto condividono l’identificativo della segnalazione.",
-  "world.report_counts": "I conteggi riguardano le segnalazioni di sorveglianza pubblicate e i luoghi citati. Più segnalazioni possono riferirsi allo stesso focolaio. Questi conteggi non misurano le infezioni."
+  "world.report_counts": "I conteggi riguardano le segnalazioni di sorveglianza pubblicate e i luoghi citati. Più segnalazioni possono riferirsi allo stesso focolaio. Questi conteggi non misurano le infezioni.",
+  "transit.inline_question": "Il paziente ha lasciato l’aeroporto a {stop}?",
+  "transit.inline_apply": "Applica e rivaluta",
+  "transit.inline_review": "Rivedi gli scali aeroportuali",
+  "transit.inline_done": "Risposte sugli scali applicate. Valutazione aggiornata.",
+  "transit.inline_pending": "Risposte sugli scali registrate. Completa le informazioni obbligatorie rimanenti per valutare.",
+  "transit.inline_no_change": "Nessuna risposta sugli scali è cambiata.",
+  "transit.inline_same_results": "Le categorie e i livelli di urgenza delle malattie sono rimasti invariati.",
+  "transit.inline_answer": "Ha lasciato l’aeroporto a {stop}: {answer}"
 }

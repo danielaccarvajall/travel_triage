@@ -570,5 +570,13 @@
   "world.reported_end": "Gemeldetes Ende",
   "world.download_reports": "Gefilterte Meldungen herunterladen (CSV)",
   "world.download_help": "Die CSV-Datei enthält eine Zeile je passendem Ort. Orte derselben Meldung haben dieselbe Meldungs-ID.",
-  "world.report_counts": "Die Zahlen beziehen sich auf veröffentlichte Überwachungsmeldungen und die darin genannten Orte. Mehrere Meldungen können denselben Ausbruch betreffen. Diese Zahlen geben keine Infektionszahlen an."
+  "world.report_counts": "Die Zahlen beziehen sich auf veröffentlichte Überwachungsmeldungen und die darin genannten Orte. Mehrere Meldungen können denselben Ausbruch betreffen. Diese Zahlen geben keine Infektionszahlen an.",
+  "transit.inline_question": "Hat die Person in {stop} den Flughafen verlassen?",
+  "transit.inline_apply": "Übernehmen und neu beurteilen",
+  "transit.inline_review": "Flughafentransits prüfen",
+  "transit.inline_done": "Transitantworten übernommen. Beurteilung aktualisiert.",
+  "transit.inline_pending": "Die Transitantworten wurden erfasst. Vervollständigen Sie die übrigen Pflichtangaben für die Beurteilung.",
+  "transit.inline_no_change": "Keine Transitantwort wurde geändert.",
+  "transit.inline_same_results": "Kategorien und Dringlichkeitsstufen der Erkrankungen sind gleich geblieben.",
+  "transit.inline_answer": "Flughafen in {stop} verlassen: {answer}"
 }
