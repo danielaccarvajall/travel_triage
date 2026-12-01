@@ -1150,10 +1150,17 @@ def map_note(*, patient_route: bool = False) -> None:
     )
 
 
+# Legal notice, kept in English in every language (see LICENSE).
+COPYRIGHT = (
+    "© 2026 The Travel Triage team. All rights reserved. Public for evaluation and demonstration only."
+)
+
+
 def footer() -> None:
     st.markdown(
         f"<div class='tt-footer'><div>{icon('lock')}<span>{md_inline(t('app.privacy'))}</span></div>"
-        f"<div class='tt-footer-credits'>{esc(t('app.credits'))}</div></div>",
+        f"<div class='tt-footer-credits'>{esc(t('app.credits'))}</div>"
+        f"<div class='tt-footer-copyright'>{esc(COPYRIGHT)}</div></div>",
         unsafe_allow_html=True,
     )
 

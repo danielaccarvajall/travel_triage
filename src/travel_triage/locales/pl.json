@@ -1,7 +1,7 @@
 {
   "_language_name": "Polski",
   "act_today.help": "Poważna choroba, w przypadku której wytyczne wskazują działanie tego samego dnia. Ostrzeżenie nie określa prawdopodobieństwa.",
-  "app.credits": "Typowe kształty: Plus Jakarta Sans, DM Sans i Barlow Condensed (SIL Open Font License). Ikony: Icony tablerów (MIT). Mapa nagłówków wykonana z Natural Earth (publiczna domena). Granice krajów: Natural Earth (publiczna domena). Temat mapy © Esri, HERE, Garmin, © OpenStreetMap uczestnicy i społeczność użytkowników GIS.",
+  "app.credits": "Typowe kształty: Plus Jakarta Sans, DM Sans i Barlow Condensed (SIL Open Font License). Ikony: Icony tablerów (MIT). Mapa nagłówków wykonana z Natural Earth (publiczna domena). Granice krajów: Natural Earth (publiczna domena). Temat mapy © Esri, HERE, Garmin, © OpenStreetMap uczestnicy i społeczność użytkowników GIS. Nazwy miejsc: GeoNames (CC BY 4.0). Mapy ryzyka malarii: Malaria Atlas Project (CC BY 4.0). Raporty o ogniskach © ich wydawców (WHO, PAHO, ECDC, CDC, UKHSA, FCDO, NaTHNaC), z linkiem przy każdym alercie.",
   "app.disclaimer": "**Wyłącznie wsparcie decyzji.** Narzędzie podsuwa wskazówki klinicystom. Nie stawia rozpoznań ani nie podejmuje decyzji. Reguły są uproszczone, a dane mogą być niepełne lub nieaktualne. Objawy mogą nie mieć związku z podróżą. Zawsze kieruj się oceną kliniczną i lokalnymi zaleceniami, np. UKHSA lub specjalistów chorób zakaźnych.",
   "app.kicker": "Wsparcie kliniczne w podejmowaniu decyzji dla powracających podróżnych",
   "app.language": "Język",

@@ -1,7 +1,7 @@
 {
   "_language_name": "Deutsch",
   "act_today.help": "Schwere Erkrankung, bei der die Leitlinien noch am selben Tag Maßnahmen vorsehen. Dieser Hinweis gibt keine Wahrscheinlichkeit an.",
-  "app.credits": "Schriftzeichen: Plus Jakarta Sans, DM Sans und Barlow Condensed (SIL Open Font License). Ikonen: Tabler Icons (MIT). Header Karte aus Natural Earth (öffentlicher Domain). Landesgrenzen: Natural Earth (öffentlicher Domain). Karten Hintergrund © Esri, HERE, Garmin, © OpenStreetMap Mitwirkenden und der GIS-Benutzergemeinschaft.",
+  "app.credits": "Schriftzeichen: Plus Jakarta Sans, DM Sans und Barlow Condensed (SIL Open Font License). Ikonen: Tabler Icons (MIT). Header Karte aus Natural Earth (öffentlicher Domain). Landesgrenzen: Natural Earth (öffentlicher Domain). Karten Hintergrund © Esri, HERE, Garmin, © OpenStreetMap Mitwirkenden und der GIS-Benutzergemeinschaft. Ortsnamen: GeoNames (CC BY 4.0). Malaria-Risikokarten: Malaria Atlas Project (CC BY 4.0). Ausbruchsberichte © der jeweiligen Herausgeber (WHO, PAHO, ECDC, CDC, UKHSA, FCDO, NaTHNaC), bei jeder Warnung verlinkt.",
   "app.disclaimer": "**Nur zur Entscheidungsunterstützung.** Das Werkzeug gibt klinische Hinweise. Es stellt keine Diagnosen und trifft keine Entscheidungen. Die Regeln sind vereinfacht, und die Daten können unvollständig oder veraltet sein. Symptome können ohne Bezug zur Reise auftreten. Ziehen Sie stets Ihre klinische Beurteilung und örtliche Empfehlungen heran, etwa von der UKHSA oder der Infektiologie.",
   "app.kicker": "Klinische Entscheidungshilfe für zurückkehrende Reisende",
   "app.language": "Sprache",

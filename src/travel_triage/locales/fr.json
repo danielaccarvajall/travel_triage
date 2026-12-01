@@ -1,7 +1,7 @@
 {
   "_language_name": "Français",
   "act_today.help": "Une maladie grave pour laquelle les recommandations demandent une intervention le jour même. Cette alerte ne donne pas de probabilité.",
-  "app.credits": "Typographies: Plus Jakarta Sans, DM Sans et Barlow Condensed (SIL Open Font License). Icônes: Icônes de tableau (MIT). Carte d'en-tête tirée de la Terre naturelle (domaine public). Frontières pays: Terre naturelle (domaine public). Fond de carte © Esri, HERE, Garmin, © contributeurs d'OpenStreetMap et de la communauté utilisateur de SIG.",
+  "app.credits": "Typographies: Plus Jakarta Sans, DM Sans et Barlow Condensed (SIL Open Font License). Icônes: Icônes de tableau (MIT). Carte d'en-tête tirée de la Terre naturelle (domaine public). Frontières pays: Terre naturelle (domaine public). Fond de carte © Esri, HERE, Garmin, © contributeurs d'OpenStreetMap et de la communauté utilisateur de SIG. Noms de lieux : GeoNames (CC BY 4.0). Cartes du risque de paludisme : Malaria Atlas Project (CC BY 4.0). Rapports d'épidémie © leurs éditeurs (WHO, PAHO, ECDC, CDC, UKHSA, FCDO, NaTHNaC), liés à chaque alerte.",
   "app.disclaimer": "**Aide à la décision uniquement.** Cet outil fournit des indications aux cliniciens. Il n’établit aucun diagnostic et ne prend aucune décision. Les règles sont simplifiées et les données peuvent être incomplètes ou obsolètes. Les symptômes peuvent être sans lien avec le voyage. Fiez-vous toujours à votre jugement clinique et aux recommandations locales (par exemple l’UKHSA ou vos spécialistes en infectiologie).",
   "app.kicker": "Aide à la décision clinique pour les voyageurs de retour",
   "app.language": "La langue",

@@ -256,7 +256,7 @@
   "hero.title_a": "Cada viaje,",
   "hero.title_b": "contrastado con los brotes de hoy.",
   "app.kicker": "Apoyo a la decisión clínica para viajeros que regresan",
-  "app.credits": "Tipografías: Plus Jakarta Sans, DM Sans y Barlow Condensed (SIL Open Font Licence). Iconos: Tabler Icons (MIT). Mapa de la cabecera dibujado con Natural Earth (dominio público). Fronteras: Natural Earth (dominio público). Mapa de fondo © Esri, HERE, Garmin, © colaboradores de OpenStreetMap y la comunidad de usuarios de SIG.",
+  "app.credits": "Tipografías: Plus Jakarta Sans, DM Sans y Barlow Condensed (SIL Open Font Licence). Iconos: Tabler Icons (MIT). Mapa de la cabecera dibujado con Natural Earth (dominio público). Fronteras: Natural Earth (dominio público). Mapa de fondo © Esri, HERE, Garmin, © colaboradores de OpenStreetMap y la comunidad de usuarios de SIG. Nombres de lugares: GeoNames (CC BY 4.0). Mapas de riesgo de malaria: Malaria Atlas Project (CC BY 4.0). Informes de brotes © de sus editores (WHO, PAHO, ECDC, CDC, UKHSA, FCDO, NaTHNaC), enlazados en cada alerta.",
   "patient.pregnant_help": "Obligatorio en mujeres de 12 a 55 años. Si no, deje 'No preguntado'.",
   "form.choose": "Elija…",
   "form.choose_none_ok": "Elija… (vacío si ninguna)",

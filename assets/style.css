@@ -419,6 +419,7 @@ iframe[title*="st_folium"], [data-testid="stCustomComponentV1"] { border-radius:
 .tt-footer .tt-i { color: var(--tt-teal); margin-top: .1rem; }
 .tt-footer b { color: var(--tt-navy); }
 .tt-footer-credits { margin-top: .4rem; font-size: .78rem; }
+.tt-footer-copyright { margin-top: .4rem; font-size: .78rem; font-weight: 600; color: var(--tt-navy); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
