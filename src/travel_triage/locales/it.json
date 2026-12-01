@@ -532,7 +532,7 @@
   "world.risk_layer": "Mappa del rischio locale (circa 5 km di dettaglio)",
   "world.risk_low": "Basso",
   "world.risk_none": "Niente",
-  "world.risk_res": "Zona senza colore: nessuna trasmissione misurabile o nessun dato",
+  "world.risk_res": "Nelle aree senza colore i dati sono mancanti o le stime sono inferiori alla soglia di visualizzazione.",
   "world.status": "Statuto",
   "world.tile_countries": "Paesi",
   "world.tile_diseases": "malattie",
@@ -540,5 +540,14 @@
   "world.tile_reports": "segnalazioni mostrate",
   "yesno.no": "- No, no, no.",
   "yesno.unknown": "Non è stato chiesto",
-  "yesno.yes": "- Si ' ."
+  "yesno.yes": "- Si ' .",
+  "world.countries": "Paesi",
+  "map.precision": "Precisione della localizzazione",
+  "map.precision_city": "Città",
+  "map.precision_region": "Regione approssimativa",
+  "map.precision_country": "Solo Paese",
+  "map.publisher_colours": "Il colore indica il tipo di fonte",
+  "map.route_symbols": "I segnaposto numerati indicano l’ordine delle tappe. Le linee tratteggiate indicano i tratti con transito. Un contorno più spesso indica un rapporto usato nella valutazione.",
+  "map.layer_fraction": "Un colore più scuro indica una maggiore prevalenza stimata del parassita nella fascia di età di riferimento. La stima riguarda la popolazione e non misura il rischio individuale.",
+  "map.layer_probability": "Un colore più scuro indica una maggiore probabilità stimata di presenza del vettore."
 }

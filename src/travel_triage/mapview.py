@@ -28,6 +28,7 @@ from __future__ import annotations
 import html
 import itertools
 import json
+from dataclasses import replace
 from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
@@ -412,9 +413,15 @@ def build_map(
 
 
 def filter_alerts(
-    alerts: list[OutbreakAlert], *, diseases=None, authorities=None, statuses=None, since: date | None = None
+    alerts: list[OutbreakAlert],
+    *,
+    diseases=None,
+    authorities=None,
+    statuses=None,
+    since: date | None = None,
+    countries: set[str] | None = None,
 ) -> list[OutbreakAlert]:
-    """Reports for the worldwide map. Travel advice is context, so it is left out."""
+    """Filter reports and limit displayed locations to the selected ISO country codes."""
     out = []
     for a in alerts:
         if a.is_advice or not a.disease_id or not a.places:
@@ -427,6 +434,11 @@ def filter_alerts(
             continue
         if since and (a.published is None or a.published < since):
             continue
+        if countries:
+            places = [p for p in a.places if p.country_code in countries]
+            if not places:
+                continue
+            a = replace(a, places=places)
         out.append(a)
     return out
 

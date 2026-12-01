@@ -532,7 +532,7 @@
   "world.risk_layer": "局部风险地图 (约 5 公里详细)",
   "world.risk_low": "低水平",
   "world.risk_none": "没有",
-  "world.risk_res": "没有颜色的区域:没有可测量传输或没有数据",
+  "world.risk_res": "无底色区域表示数据缺失，或估计值低于显示阈值。",
   "world.status": "状态",
   "world.tile_countries": "各国",
   "world.tile_diseases": "疾病",
@@ -540,5 +540,14 @@
   "world.tile_reports": "报告显示",
   "yesno.no": "没有.",
   "yesno.unknown": "没有问",
-  "yesno.yes": "是的."
+  "yesno.yes": "是的.",
+  "world.countries": "国家或地区",
+  "map.precision": "报告地点精度",
+  "map.precision_city": "城市",
+  "map.precision_region": "大致地区",
+  "map.precision_country": "仅定位到国家",
+  "map.publisher_colours": "报告颜色表示发布方类型",
+  "map.route_symbols": "编号标记表示停留顺序。虚线表示中转航段。较粗的轮廓表示该报告用于评估。",
+  "map.layer_fraction": "颜色越深，表示参考年龄组的估算寄生虫感染率越高。该估计针对人群，不代表个人风险。",
+  "map.layer_probability": "颜色越深，表示估算的媒介存在概率越高。"
 }

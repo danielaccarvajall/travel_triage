@@ -322,6 +322,12 @@ iframe[title*="st_folium"], [data-testid="stCustomComponentV1"] { border-radius:
   padding: .7rem .95rem; font-size: .85rem; color: #475569; line-height: 1.55; margin: .2rem 0 .6rem; }
 .tt-map-note .tt-i { color: var(--tt-teal); margin-top: .15rem; }
 .tt-map-note b { color: var(--tt-navy); }
+.tt-map-key { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .85rem; margin-bottom: .2rem; }
+.tt-map-key span { display: inline-flex; align-items: center; gap: .3rem; }
+.tt-map-symbol { display: inline-block; width: .75rem; height: .75rem; flex: none; border: 1px solid currentColor; }
+.tt-map-symbol.city { width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
+.tt-map-symbol.region { border-radius: 50%; border-style: dashed; }
+.tt-map-symbol.country { background: var(--tt-line); }
 
 /* ---------- sidebar: dark application navigation panel ---------- */
 /* colours of the panel itself come from [theme.sidebar] in .streamlit/config.toml */

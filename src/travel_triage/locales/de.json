@@ -532,7 +532,7 @@
   "world.risk_layer": "Lokale Risikokarte (etwa 5 km Detail)",
   "world.risk_low": "Niedrig",
   "world.risk_none": "Keine .",
-  "world.risk_res": "Flächen ohne Farbe: keine messbare Übertragung oder keine Daten",
+  "world.risk_res": "Für ungefärbte Gebiete fehlen Daten oder die Schätzwerte liegen unter der Anzeigeschwelle.",
   "world.status": "Status",
   "world.tile_countries": "Länder",
   "world.tile_diseases": "Krankheiten",
@@ -540,5 +540,14 @@
   "world.tile_reports": "gezeigte Berichte",
   "yesno.no": "- Nein .",
   "yesno.unknown": "Nicht gefragt",
-  "yesno.yes": "- Ja ."
+  "yesno.yes": "- Ja .",
+  "world.countries": "Länder",
+  "map.precision": "Genauigkeit der Ortsangabe",
+  "map.precision_city": "Stadt",
+  "map.precision_region": "Ungefähre Region",
+  "map.precision_country": "Nur Land",
+  "map.publisher_colours": "Die Farbe zeigt die Art der Quelle",
+  "map.route_symbols": "Nummerierte Markierungen zeigen die Reihenfolge der Stopps. Gestrichelte Linien kennzeichnen Transitabschnitte. Eine dickere Umrandung kennzeichnet Meldungen, die in die Beurteilung eingeflossen sind.",
+  "map.layer_fraction": "Dunklere Flächen zeigen eine höhere geschätzte Parasitenprävalenz in der Referenzaltersgruppe. Der Wert beschreibt die Bevölkerung und gibt kein individuelles Risiko an.",
+  "map.layer_probability": "Dunklere Flächen zeigen eine höhere geschätzte Wahrscheinlichkeit für das Vorkommen des Vektors."
 }

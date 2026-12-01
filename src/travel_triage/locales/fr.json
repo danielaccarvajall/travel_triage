@@ -532,7 +532,7 @@
   "world.risk_layer": "Carte locale des risques (environ 5 km de détails)",
   "world.risk_low": "Faible",
   "world.risk_none": "Aucune",
-  "world.risk_res": "Zones sans couleur: aucune transmission mesurable ou aucune donnée",
+  "world.risk_res": "Les zones non colorées correspondent à des données manquantes ou à des estimations inférieures au seuil d’affichage.",
   "world.status": "Le statut",
   "world.tile_countries": "pays",
   "world.tile_diseases": "Les maladies",
@@ -540,5 +540,14 @@
   "world.tile_reports": "rapports présentés",
   "yesno.no": "Je ne veux pas.",
   "yesno.unknown": "Pas demandé",
-  "yesno.yes": "Oui , c' est vrai ."
+  "yesno.yes": "Oui , c' est vrai .",
+  "world.countries": "Pays",
+  "map.precision": "Précision de la localisation",
+  "map.precision_city": "Ville",
+  "map.precision_region": "Région approximative",
+  "map.precision_country": "Pays uniquement",
+  "map.publisher_colours": "La couleur indique le type de source",
+  "map.route_symbols": "Les repères numérotés indiquent l’ordre des étapes. Les lignes en pointillés indiquent les trajets avec escale. Un contour plus épais signale un rapport utilisé dans l’évaluation.",
+  "map.layer_fraction": "Une teinte plus foncée indique une prévalence parasitaire estimée plus élevée dans la tranche d’âge de référence. Cette estimation concerne la population et ne mesure pas le risque individuel.",
+  "map.layer_probability": "Une teinte plus foncée indique une probabilité estimée plus élevée de présence du vecteur."
 }

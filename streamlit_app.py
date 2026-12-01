@@ -37,7 +37,14 @@ from travel_triage.fhir import load_record  # noqa: E402
 from travel_triage.followup import follow_ups  # noqa: E402
 from travel_triage.grids import LAYERS_FILE  # noqa: E402
 from travel_triage.i18n import Translator, available_languages  # noqa: E402
-from travel_triage.mapview import AUTHORITY_COLOURS, build_map, build_world_map, filter_alerts  # noqa: E402
+from travel_triage.mapview import (  # noqa: E402
+    AUTHORITY_COLOURS,
+    STAY_COLOUR,
+    TRANSIT_COLOUR,
+    build_map,
+    build_world_map,
+    filter_alerts,
+)
 from travel_triage.patient import Patient, Stop, StopKind  # noqa: E402
 from travel_triage.places import default_gazetteer, key  # noqa: E402
 from travel_triage.reference import CONFIG_DIR, default_reference  # noqa: E402
@@ -1112,10 +1119,30 @@ def risk_layer_picker(key: str, default: str | None):
     return (t(f"layer.{choice}"), layers[choice], LAYER_DIR / f"{choice}.png") if choice in layers else None
 
 
-def map_note() -> None:
-    """How to read the map: what each symbol means and how precisely each report is placed."""
+def map_note(*, patient_route: bool = False) -> None:
+    """Show separate keys for report precision, publisher colour, and the patient route."""
+    precision = "".join(
+        f"<span><i class='tt-map-symbol {shape}'></i>{esc(t('map.precision_' + shape))}</span>"
+        for shape in ("city", "region", "country")
+    )
+    publishers = "".join(
+        f"<span><i class='tt-dot' style='background:{colour}'></i>{esc(t('authority.' + publisher))}</span>"
+        for publisher, colour in AUTHORITY_COLOURS.items()
+        if publisher != "government_advisory"
+    )
+    route = ""
+    if patient_route:
+        route = (
+            f"<div class='tt-map-key'><b>{esc(t('map.layer_route'))}</b>"
+            f"<span><i class='tt-dot' style='background:{STAY_COLOUR}'></i>{esc(t('route.stay'))}</span>"
+            f"<span><i class='tt-dot' style='background:{TRANSIT_COLOUR}'></i>{esc(t('route.transit'))}</span>"
+            f"<span>{esc(t('map.route_symbols'))}</span></div>"
+        )
     st.markdown(
-        f"<div class='tt-map-note'>{icon('info-circle')}<div>{md_inline(t('map.legend'))}</div></div>",
+        f"<div class='tt-map-note'>{icon('info-circle')}<div>"
+        f"<div class='tt-map-key'><b>{esc(t('map.precision'))}</b>{precision}</div>"
+        f"<div class='tt-map-key'><b>{esc(t('map.publisher_colours'))}</b>{publishers}</div>"
+        f"{route}</div></div>",
         unsafe_allow_html=True,
     )
 
@@ -1134,11 +1161,17 @@ def risk_legend(risk_layer) -> None:
     meta = risk_layer[1]
     version = meta.get("version", "")
     year = version.split("_")[2][:4] if version.count("_") >= 2 else meta.get("downloaded", "")[:4]
+    meaning = {
+        "fraction": "map.layer_fraction",
+        "probability": "map.layer_probability",
+    }.get(meta.get("unit"))
     st.markdown(
         f"<div class='tt-legend'><span>{esc(t('world.risk_low'))}</span>"
         f"<span class='tt-legend-bar' style='--c:{attr(meta['colour'])}'></span><span>{esc(t('world.risk_high'))}</span>"
         f"<span class='tt-legend-src'>{esc(meta['title'])} · {esc(meta['source'])} "
-        f"({esc(year)}, {esc(meta['licence'])}) · {esc(t('world.risk_res'))}</span></div>",
+        f"({esc(year)}, {esc(meta['licence'])})</span>"
+        + (f"<span class='tt-legend-src'>{esc(t(meaning))}</span>" if meaning else "")
+        + f"<span class='tt-legend-src'>{esc(t('world.risk_res'))}</span></div>",
         unsafe_allow_html=True,
     )
 
@@ -1150,6 +1183,7 @@ def render_world() -> None:
         {a.disease_id for a in alerts if a.disease_id and not a.is_advice},
         key=lambda d: ref.diseases[d].name if d in ref.diseases else d,
     )
+    report_countries = {p.country_code for a in filter_alerts(alerts) for p in a.places if p.country_code}
     with st.container(border=True, key="card_world_filters"):
         c1, c2, c3, c4 = st.columns([2, 1.3, 1.3, 1.2])
         chosen = c1.multiselect(
@@ -1180,7 +1214,15 @@ def render_world() -> None:
             key="world_days",
             format_func=lambda d: t("world.days", n=d),
         )
-        query = st.text_input(t("world.disease_search"), key="world_disease_query").strip()
+        search, geography = st.columns(2)
+        query = search.text_input(t("world.disease_search"), key="world_disease_query").strip()
+        selected_countries = geography.multiselect(
+            t("world.countries"),
+            sorted(report_countries, key=lambda code: localized_country(code).casefold()),
+            key="world_countries",
+            placeholder=t("world.all"),
+            format_func=localized_country,
+        )
     disease_ids = set(chosen)
     if query:
         matched = {d.id for d in disease_matcher().match(query, lang=lang)}
@@ -1191,6 +1233,7 @@ def render_world() -> None:
         authorities=set(auths),
         statuses=set(stats),
         since=today - timedelta(days=days),
+        countries=set(selected_countries),
     )
     countries = {p.country_code for a in shown for p in a.places if p.country_code}
     precise = sum(1 for a in shown if any(p.precision in ("city", "admin1") for p in a.places))
@@ -2028,7 +2071,7 @@ if patient is not None:
         risk_layer=risk_layer,
     )
     st_folium(fmap, height=580, use_container_width=True, returned_objects=[], key="map")
-    map_note()
+    map_note(patient_route=True)
 
     # ---- 8. clinical note: text to paste into the record, or a PDF (built in memory) -------------------
     section("clipboard-check", t("note.header"), "navy", "9", t("note.hint"), anchor="tt-note")

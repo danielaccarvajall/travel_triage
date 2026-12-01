@@ -532,7 +532,7 @@
   "world.risk_layer": "Mapa lokalnego ryzyka (około 5 km szczegółów)",
   "world.risk_low": "Niedobrze",
   "world.risk_none": "Żaden.",
-  "world.risk_res": "Obszary bez koloru: brak mierzalnego przekazu lub brak danych",
+  "world.risk_res": "Dla obszarów bez koloru brakuje danych lub szacunki są poniżej progu wyświetlania.",
   "world.status": "Status",
   "world.tile_countries": "krajów",
   "world.tile_diseases": "choroby",
@@ -540,5 +540,14 @@
   "world.tile_reports": "przedstawione sprawozdania",
   "yesno.no": "Nie , nie .",
   "yesno.unknown": "Nie zapytana",
-  "yesno.yes": "- Tak ."
+  "yesno.yes": "- Tak .",
+  "world.countries": "Kraje",
+  "map.precision": "Dokładność lokalizacji",
+  "map.precision_city": "Miasto",
+  "map.precision_region": "Przybliżony obszar",
+  "map.precision_country": "Tylko kraj",
+  "map.publisher_colours": "Kolor oznacza rodzaj źródła",
+  "map.route_symbols": "Ponumerowane znaczniki pokazują kolejność przystanków. Linie przerywane oznaczają odcinki z przesiadką. Grubszy obrys oznacza raport uwzględniony w ocenie.",
+  "map.layer_fraction": "Ciemniejszy kolor oznacza większą szacowaną częstość występowania pasożyta w referencyjnej grupie wiekowej. Jest to szacunek populacyjny, który nie określa ryzyka indywidualnego.",
+  "map.layer_probability": "Ciemniejszy kolor oznacza większe szacowane prawdopodobieństwo występowania wektora."
 }
