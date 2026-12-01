@@ -264,12 +264,17 @@ def _risk_code(params: dict) -> str:
     return "grid_risk" if "layer" in params else "local_risk"
 
 
+def timing_date_bounds(stop: Stop) -> tuple[date | None, date | None]:
+    """Arrival and departure used for timing, using the known date if only one is available."""
+    return stop.arrived or stop.left, stop.left or stop.arrived
+
+
 def check_timing(stop: Stop, onset: date | None, disease: Disease, margin_days: int) -> tuple[Timing, Reason]:
     """Is onset compatible with exposure on any day of the stay?"""
     label = {"stop": stop.place or stop.country_code}
     if onset is None:
         return Timing.UNKNOWN, Reason("timing_unknown_onset", "info", label)
-    first, last = stop.arrived or stop.left, stop.left or stop.arrived
+    first, last = timing_date_bounds(stop)
     if first is None:
         return Timing.UNKNOWN, Reason("timing_unknown_dates", "info", label)
     since_first = (onset - first).days  # longest possible incubation

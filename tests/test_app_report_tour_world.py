@@ -153,3 +153,27 @@ def test_country_filter_keeps_only_matching_locations_without_mutating_reports()
     assert [place.country_code for place in filtered[0].places] == ["TH"]
     assert [place.country_code for place in report.places] == ["BR", "TH"]
     assert filter_alerts([report, other], countries={"TH"}, diseases={"cholera"}) == []
+
+
+def test_worldwide_region_publisher_and_date_filters_combine_on_the_same_location():
+    picked = alert("dengue", "BR", precision="admin1", admin1="Central", source="ecdc", alert_id=1)
+    picked.places.extend(alert("dengue", "TH", precision="admin1", admin1="Central").places)
+    country_only = alert("dengue", "BR", admin1="Central", source="ecdc", alert_id=2)
+    earlier = alert(
+        "dengue", "BR", published_days_ago=11, precision="admin1", admin1="Central", source="ecdc", alert_id=3
+    )
+    other_source = alert("dengue", "BR", precision="admin1", admin1="Central", alert_id=4)
+    reports = [picked, country_only, earlier, other_source]
+
+    result = filter_alerts(
+        reports,
+        countries={"BR"},
+        regions={("BR", "Central")},
+        sources={"ecdc"},
+        since=ago(10),
+        until=ago(10),
+    )
+    assert [r.alert_id for r in result] == [1]
+    assert [p.country_code for p in result[0].places] == ["BR"]
+    assert len(picked.places) == 2
+    assert filter_alerts(reports, countries={"TH"}, regions={("BR", "Central")}) == []

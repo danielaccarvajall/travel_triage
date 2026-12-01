@@ -99,8 +99,10 @@ Dates are stored as "days before today", so the demos keep matching the live ale
 
 ### Worldwide outbreak map
 
-- Every report in the database, without a patient.
-- Filters by disease, publisher, status and period.
+- Browse public reports with a mapped location and a recognised disease independently of patient assessment.
+- Filter by disease, country, reported region, reporting organisation, publisher type, status and publication dates. Search disease aliases and original report titles.
+- See the publication date, publisher update, collector observation and reported end where available. Download filtered report metadata as CSV, with one row per matching location.
+- Counts describe surveillance reports and their locations. Multiple reports can describe the same outbreak.
 - Optional malaria risk layers at about 5 km detail (Malaria Atlas Project).
 
 ![Worldwide outbreak map with the P. falciparum layer](docs/images/world.jpg)

@@ -420,8 +420,11 @@ def filter_alerts(
     statuses=None,
     since: date | None = None,
     countries: set[str] | None = None,
+    regions: set[tuple[str, str]] | None = None,
+    sources: set[str] | None = None,
+    until: date | None = None,
 ) -> list[OutbreakAlert]:
-    """Filter reports and limit displayed locations to the selected ISO country codes."""
+    """Filter reports and keep only locations that match all selected geography filters."""
     out = []
     for a in alerts:
         if a.is_advice or not a.disease_id or not a.places:
@@ -434,8 +437,16 @@ def filter_alerts(
             continue
         if since and (a.published is None or a.published < since):
             continue
-        if countries:
-            places = [p for p in a.places if p.country_code in countries]
+        if until and (a.published is None or a.published > until):
+            continue
+        if sources and a.source not in sources:
+            continue
+        if countries or regions:
+            places = [
+                p
+                for p in a.places
+                if (not countries or p.country_code in countries) and (not regions or p.region_key in regions)
+            ]
             if not places:
                 continue
             a = replace(a, places=places)
