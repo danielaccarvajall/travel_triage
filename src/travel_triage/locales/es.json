@@ -536,5 +536,9 @@
   "card.title": "Tarjeta de Travel Triage",
   "assess.tiers_title": "Riesgos encontrados por tier",
   "assess.tiers_hint": "Se muestran todas las tarjetas. Primero Tier 1; cada tarjeta conserva su categoría como etiqueta.",
-  "case.edit": "Editar datos del paciente"
+  "case.edit": "Editar datos del paciente",
+  "note.date_range": "del {start} al {end}",
+  "note.pdf_fonts_missing": "Las fuentes necesarias para exportar el PDF no están disponibles. Aún puede descargar el texto.",
+  "translation.review": "Traducción clínica provisional. Verifique las advertencias y recomendaciones en la versión en inglés.",
+  "world.disease_search": "Buscar por nombre o sinónimo de enfermedad"
 }

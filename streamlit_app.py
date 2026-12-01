@@ -29,6 +29,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 
 from outbreak_collector.config import load_settings  # noqa: E402
+from outbreak_collector.enrich.diseases import DiseaseMatcher  # noqa: E402
 from outbreak_collector.health import check_health  # noqa: E402
 from travel_triage.alerts import load_alerts  # noqa: E402
 from travel_triage.demo import load_brief_scenarios, load_demo_cases, to_patient  # noqa: E402
@@ -39,7 +40,7 @@ from travel_triage.i18n import Translator, available_languages  # noqa: E402
 from travel_triage.mapview import AUTHORITY_COLOURS, build_map, build_world_map, filter_alerts  # noqa: E402
 from travel_triage.patient import Patient, Stop, StopKind  # noqa: E402
 from travel_triage.places import default_gazetteer, key  # noqa: E402
-from travel_triage.reference import default_reference  # noqa: E402
+from travel_triage.reference import CONFIG_DIR, default_reference  # noqa: E402
 from travel_triage.report import audit_text, build_note, to_pdf, to_text  # noqa: E402
 from travel_triage.rules import (  # noqa: E402
     AUTHORITY_RANK,
@@ -103,6 +104,13 @@ def gazetteer():
     return default_gazetteer()
 
 
+@st.cache_resource
+def disease_matcher():
+    return DiseaseMatcher.from_files(
+        CONFIG_DIR / "disease_reference.csv", CONFIG_DIR / "disease_aliases.toml"
+    )
+
+
 @st.cache_data(ttl=900, show_spinner=False)
 def alerts_and_status():
     """Outbreak alerts and source status, and whether the database could be read.
@@ -135,26 +143,13 @@ def cache_state() -> dict:
 # A redeploy can keep the server process, and with it the cached objects built by
 # the previous code. Rebuild them whenever the code or data changed
 # (see src/travel_triage/version.py).
-refresh_if_changed(cache_state(), code_version(), [reference, gazetteer, alerts_and_status, data_health])
+refresh_if_changed(
+    cache_state(), code_version(), [reference, gazetteer, disease_matcher, alerts_and_status, data_health]
+)
 ref, gaz = reference(), gazetteer()
 alerts, statuses, alerts_ok = alerts_and_status()
 health = data_health()
-COUNTRIES = gaz.country_options()  # [(code, name)]
-NAME_TO_CODE = {name: code for code, name in COUNTRIES}
-CODE_TO_NAME = {code: name for code, name in COUNTRIES}
 SHORT_SOURCE = {"who_don": "WHO", "cdc_notices": "CDC", "ecdc": "ECDC", "fcdo": "UK FCDO", "ukhsa": "UKHSA"}
-
-
-def make_translator(lang: str) -> Translator:
-    """Translator that also turns symptom/exposure ids into (translated) labels."""
-    base = Translator(lang)
-    options = {"symptom": ref.symptoms, "exposure": ref.exposures}
-
-    def lookup(kind, value):
-        opt = options.get(kind, {}).get(value)
-        return base.label(kind, value, opt.label if opt else value)
-
-    return Translator(lang, label_lookup=lookup)
 
 
 # --------------------------------------------------------------------------
@@ -224,7 +219,7 @@ def load_patient_into_form(p: Patient) -> None:
     )
     rows = [
         {
-            "country": CODE_TO_NAME.get(s.country_code, s.country_code),
+            "country": s.country_code,
             "place": s.place,
             "kind": s.kind.value,
             "arrived": s.arrived,
@@ -275,7 +270,7 @@ def apply_tour_step(n: int) -> None:
             p,
             sex_chosen=True,
             prophylaxis_chosen=True,
-            stop_name=lambda s: s.place or CODE_TO_NAME.get(s.country_code, s.country_code),
+            stop_name=lambda s: s.place or localized_country(s.country_code),
         )
     st.session_state.submitted = p if step.submitted else None
     st.session_state.update(
@@ -330,7 +325,7 @@ def _as_date(v) -> date | None:
 def route_from_table(df: pd.DataFrame) -> list[Stop]:
     stops = []
     for _, r in df.iterrows():
-        code = NAME_TO_CODE.get(r.get("country") or "")
+        code = gaz.country_code(r.get("country"), lang)
         if not code:
             continue
         place = r.get("place")
@@ -456,7 +451,7 @@ def evidence_rows(d: DiseaseAssessment, t, advice: bool) -> pd.DataFrame | None:
                 t("evidence.status"): t(f"status.{a.status}"),
                 t("evidence.published"): a.published,
                 t("evidence.until"): until,
-                t("evidence.place"): e.place.label,
+                t("evidence.place"): e.place.display_label(localized_country),
                 t("evidence.basis"): t(f"basis.{e.place.basis}"),
                 t("evidence.distance"): f"{e.distance_km} km" if e.distance_km is not None else "—",
                 t("evidence.link"): a.url,
@@ -546,7 +541,7 @@ def render_disease(d: DiseaseAssessment, t, compact: bool = False) -> None:
         else ""
     )
     flag = (
-        f"<div class='tt-flag'>{icon('alert-triangle')}<span>{esc(dis.red_flag)}</span></div>"
+        f"<div class='tt-flag'>{icon('alert-triangle')}<span>{esc(t.disease_field(dis, 'red_flag'))}</span></div>"
         if dis.red_flag and d.level != Level.NOT_FLAGGED
         else ""
     )
@@ -556,13 +551,13 @@ def render_disease(d: DiseaseAssessment, t, compact: bool = False) -> None:
     )
     tests = (
         f"<div class='tt-tests'>{icon('flask')}<div><b>{esc(t('assess.tests'))}</b>"
-        f"<span>{esc(dis.suggested_tests)}</span></div></div>"
+        f"<span>{esc(t.disease_field(dis, 'suggested_tests'))}</span></div></div>"
         if d.level != Level.NOT_FLAGGED and dis.suggested_tests
         else ""
     )
     st.markdown(
         f"<div class='tt-card {lvl}{' compact' if compact else ''}'><div class='tt-card-head'>"
-        f"<div class='tt-card-title'><span class='tt-name'>{esc(dis.name)}</span></div>"
+        f"<div class='tt-card-title'><span class='tt-name'>{esc(t.disease_field(dis, 'name'))}</span></div>"
         f"<div class='tt-card-tags'>{act}"
         + "".join(f"<span class='tt-tag'>{esc(x)}</span>" for x in tags)
         + f"</div></div><div class='tt-card-body'>{card_blocks(d, t)}{flag}{safety}{tests}{card_sources(d, t)}</div></div>",
@@ -673,7 +668,7 @@ def not_flagged_html(items: list[DiseaseAssessment], t) -> str:
             if url
         )
         rows.append(
-            f"<div class='tt-nf-row'><div class='tt-nf-name'><span>{esc(d.disease.name)}</span>"
+            f"<div class='tt-nf-row'><div class='tt-nf-name'><span>{esc(t.disease_field(d.disease, 'name'))}</span>"
             f"<span class='tt-nf-links'>{links}</span></div><ul class='tt-why tt-nf-why'>{reasons}</ul></div>"
         )
     return f"<div class='tt-nf'>{''.join(rows)}</div>"
@@ -763,7 +758,7 @@ def gp_record_html(rec, t, cited: dict[str, int] | None = None) -> str:
         for i in rec.immunizations
     )
     travel = "".join(
-        f"<div class='tt-gp-row'><span class='tt-gp-main'><b>{esc(x.country_name)}</b></span>"
+        f"<div class='tt-gp-row'><span class='tt-gp-main'><b>{esc(localized_country(x.country_code))}</b></span>"
         f"<span class='tt-gp-date'>{esc(x.start.isoformat() if x.start else '?')} – "
         f"{esc(x.end.isoformat() if x.end else '?')}</span></div>"
         + (f"<div class='tt-gp-note'>{esc(x.note)}</div>" if x.note else "")
@@ -823,18 +818,23 @@ def host_alerts_html(alerts, t) -> str:
 def details_panel(d: DiseaseAssessment, t) -> str:
     """Reference facts and the questions to ask, side by side, with sources underneath."""
     dis = d.disease
-    typical = re.sub(r"\s*\(.*\)\s*$", "", dis.incubation_typical or "").strip()
+    typical = re.sub(r"\s*\(.*\)\s*$", "", t.disease_field(dis, "incubation_typical")).strip()
     incubation = t("facts.incubation_value", min=_n(dis.incubation_min_days), max=_n(dis.incubation_max_days))
     if typical:
         incubation += " · " + t("facts.typical", typical=typical)
     facts = [
         (t("facts.incubation"), incubation),
-        (t("facts.transmission"), dis.transmission),
-        (t("facts.regions"), dis.endemic_regions),
-        (t("facts.season"), _clean_ref_text(dis.seasonality)),
+        (t("facts.transmission"), t.disease_field(dis, "transmission")),
+        (t("patient.symptoms"), t.disease_field(dis, "key_symptoms")),
+        (t("facts.regions"), t.disease_field(dis, "endemic_regions")),
+        (t("facts.season"), _clean_ref_text(t.disease_field(dis, "seasonality"))),
     ]
     rows = "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in facts if v)
-    qs = dis.followup_list()
+    qs = [
+        q.strip()
+        for q in re.findall(r"[^?？؟]+(?:[?？؟]|$)", t.disease_field(dis, "followup_questions"))
+        if q.strip()
+    ]
     questions = (
         f"<div><div class='tt-panel-h'>{esc(t('assess.questions'))}</div><ul class='tt-checks'>"
         + "".join(f"<li>{esc(q)}</li>" for q in qs)
@@ -848,7 +848,7 @@ def details_panel(d: DiseaseAssessment, t) -> str:
         if url
     )
     prov = (
-        f"<span class='tt-prov' title='{attr(dis.verification_notes)}'>{esc(t('assess.provisional_short'))}</span>"
+        f"<span class='tt-prov' title='{attr(t.disease_field(dis, 'verification_notes'))}'>{esc(t('assess.provisional_short'))}</span>"
         if dis.provisional
         else ""
     )
@@ -905,11 +905,29 @@ with st.container(key="sitehead"):
         lang = st.selectbox(
             "Language / Idioma",
             list(langs),
+            index=list(langs).index("en"),
             format_func=lambda c: langs[c],
             key="lang",
+            on_change=keep_route_table,
             label_visibility="collapsed",
         )
-t = make_translator(lang)
+t = Translator(lang, reference=ref)
+
+
+def localized_country(code: str) -> str:
+    return gaz.country_name(code, lang)
+
+
+if t.direction == "rtl":
+    st.markdown(
+        """<style>
+        [data-testid="stAppViewContainer"], [data-testid="stSidebar"] { direction: rtl; }
+        [data-testid="stAppViewContainer"] iframe, .tt-tl-axis, .tt-tl-track { direction: ltr; }
+        .tt-why, .tt-errors ul, .tt-redflags ul { padding-left: 0; padding-inline-start: 1.2rem; }
+        a[href^="http"], code { unicode-bidi: isolate; }
+        </style>""",
+        unsafe_allow_html=True,
+    )
 
 # Navigation bar below it: the three pages.
 with st.container(key="topnav"):
@@ -942,23 +960,28 @@ with st.sidebar:
         label_visibility="collapsed",
         width="stretch",
     )
-    st.selectbox(
+    demo_ids = [c["id"] for c in demo_groups[st.session_state.demo_group or "brief"]]
+    if st.session_state.get("demo_choice") not in demo_ids:
+        st.session_state.demo_choice = None
+    demo_id = st.selectbox(
         t("sidebar.demo"),
-        [None, *(c["id"] for c in demo_groups[st.session_state.demo_group or "brief"])],
+        demo_ids,
+        index=None,
         key="demo_choice",
         label_visibility="collapsed",
         placeholder=t("sidebar.demo_none"),
-        format_func=lambda k: t("sidebar.demo_none") if k is None else demo_cases[k]["title"],
+        format_func=lambda k: demo_cases[k]["title"] if k in demo_cases else t("sidebar.demo_none"),
     )
-    if st.session_state.demo_choice:
-        st.caption(italic_md(demo_cases[st.session_state.demo_choice]["summary"]))
+    selected_demo = demo_cases.get(demo_id)
+    if selected_demo:
+        st.caption(italic_md(selected_demo["summary"]))
     b1, b2 = st.columns(2)
     b1.button(
         t("sidebar.demo_load"),
         on_click=on_load_demo,
         args=(demo_cases,),
         type="primary",
-        disabled=not st.session_state.demo_choice,
+        disabled=selected_demo is None,
         width="stretch",
     )
     b2.button(t("sidebar.clear"), on_click=on_clear, width="stretch")
@@ -1134,7 +1157,7 @@ def render_world() -> None:
             present,
             key="world_diseases",
             placeholder=t("world.all"),
-            format_func=lambda d: ref.diseases[d].name if d in ref.diseases else d,
+            format_func=lambda d: t.disease(d, ref.diseases[d].name if d in ref.diseases else d),
         )
         auths = c2.multiselect(
             t("world.publisher"),
@@ -1157,9 +1180,14 @@ def render_world() -> None:
             key="world_days",
             format_func=lambda d: t("world.days", n=d),
         )
+        query = st.text_input(t("world.disease_search"), key="world_disease_query").strip()
+    disease_ids = set(chosen)
+    if query:
+        matched = {d.id for d in disease_matcher().match(query, lang=lang)}
+        disease_ids = disease_ids & matched if chosen else matched
     shown = filter_alerts(
-        alerts,
-        diseases=set(chosen),
+        alerts if not query or disease_ids else [],
+        diseases=disease_ids,
         authorities=set(auths),
         statuses=set(stats),
         since=today - timedelta(days=days),
@@ -1181,7 +1209,7 @@ def render_world() -> None:
         risk_layer = risk_layer_picker("world_layer", default="pf")
         risk_legend(risk_layer)
     st_folium(
-        build_world_map(shown, ref, t, country_name=gaz.country_name, today=today, risk_layer=risk_layer),
+        build_world_map(shown, ref, t, country_name=localized_country, today=today, risk_layer=risk_layer),
         height=620,
         use_container_width=True,
         returned_objects=[],
@@ -1190,20 +1218,11 @@ def render_world() -> None:
     map_note()
     rows = []
     for a in sorted(shown, key=lambda a: a.published or date.min, reverse=True):
-        # One place in full, then "+N": long lists of places made the column unreadable.
-        first = a.places[0] if a.places else None
-        place = "—"
-        if first:
-            name = first.label.split(",")[0].strip()
-            country = gaz.country_name(first.country_code) if first.country_code else ""
-            place = name if not country or name == country else f"{name} ({country})"
-        if len(a.places) > 1:
-            place += f" +{len(a.places) - 1}"
         rows.append(
             {
                 t("evidence.published"): a.published,
-                t("world.col_disease"): a.disease_name,
-                t("evidence.place"): place,
+                t("world.col_disease"): t.disease(a.disease_id, a.disease_name or ""),
+                t("evidence.place"): place_text(a),
                 t("evidence.link"): a.url,
                 t("evidence.status"): t(f"status.{a.status}"),
                 t("evidence.source"): SHORT_SOURCE.get(a.source, a.source_label),
@@ -1276,9 +1295,7 @@ def place_text(a) -> str:
     first = a.places[0] if a.places else None
     if not first:
         return "—"
-    name = first.label.split(",")[0].strip()
-    country = gaz.country_name(first.country_code) if first.country_code else ""
-    text = name if not country or name == country else f"{name}, {country}"
+    text = first.display_label(localized_country, unknown="—", compact=True)
     return text + (f" +{len(a.places) - 1}" if len(a.places) > 1 else "")
 
 
@@ -1347,7 +1364,7 @@ def render_overview() -> None:
         m, side = st.columns([2.1, 1], gap="medium")
         with m:
             st_folium(
-                build_world_map(map_reports, ref, t, country_name=gaz.country_name, today=today, dark=True),
+                build_world_map(map_reports, ref, t, country_name=localized_country, today=today, dark=True),
                 height=500,
                 use_container_width=True,
                 returned_objects=[],
@@ -1365,7 +1382,7 @@ def render_overview() -> None:
             top = sorted(counts.items(), key=lambda kv: -kv[1])[:7]
             most = top[0][1] if top else 1
             bars = "".join(
-                f"<div class='tt-bar'><div class='tt-bar-l'><span>{esc(ref.diseases[d].name if d in ref.diseases else d)}</span>"
+                f"<div class='tt-bar'><div class='tt-bar-l'><span>{esc(t.disease(d, ref.diseases[d].name if d in ref.diseases else d))}</span>"
                 f"<b>{n}</b></div><div class='tt-bar-t'><div style='width:{100 * n / most:.0f}%'></div></div></div>"
                 for d, n in top
             )
@@ -1400,7 +1417,7 @@ def render_overview() -> None:
             f"<a class='tt-feed-row' href='{attr(a.url)}' target='_blank' rel='noopener'>"
             f"<span class='tt-feed-date'>{a.published.strftime('%d %b') if a.published else '—'}</span>"
             f"<span class='tt-feed-dot' style='background:{AUTHORITY_COLOURS.get(a.source_authority, '#888')}'></span>"
-            f"<span class='tt-feed-main'><b>{esc(a.disease_name or a.title)}</b><span>{esc(place_text(a))}</span></span>"
+            f"<span class='tt-feed-main'><b>{esc(t.disease(a.disease_id, a.disease_name or a.title))}</b><span>{esc(place_text(a))}</span></span>"
             f"<span class='tt-feed-src'>{esc(SHORT_SOURCE.get(a.source, a.source_label))}</span>"
             f"<span class='tt-feed-status {a.status}'>{esc(t('status.' + a.status))}</span></a>"
             for a in sorted(recent, key=lambda a: a.published or date.min, reverse=True)[:8]
@@ -1582,8 +1599,8 @@ def case_summary_html(p: Patient) -> str:
     stops = []
     for i, s in enumerate(p.route, start=1):
         kind = "transit" if s.kind == StopKind.TRANSIT else "stay"
-        place = s.place or CODE_TO_NAME.get(s.country_code, s.country_code)
-        country = CODE_TO_NAME.get(s.country_code, s.country_code)
+        place = s.place or localized_country(s.country_code)
+        country = localized_country(s.country_code)
         where = place if place == country else f"{place}, {country}"
         dates = f"{s.arrived.strftime('%d %b') if s.arrived else '?'} – {s.left.strftime('%d %b %Y') if s.left else '?'}"
         stops.append(
@@ -1689,15 +1706,20 @@ with intake_wrap:
         # ---- 2. travel ------------------------------------------------------------------------
         section("plane", t("route.header"), "teal", "2", t("route.help"), anchor="tt-travel")
         with st.container(border=True, key="card_travel"):
+            route_df = st.session_state.route_df.copy()
+            route_df["country"] = route_df["country"].map(lambda value: gaz.country_code(value, lang))
             edited = st.data_editor(
-                st.session_state.route_df,
+                route_df,
                 num_rows="dynamic",
                 hide_index=True,
                 width="stretch",
                 key=f"route_editor_{st.session_state.route_version}",
                 column_config={
                     "country": st.column_config.SelectboxColumn(
-                        req(t("route.country")), options=[n for _, n in COUNTRIES], width="medium"
+                        req(t("route.country")),
+                        options=[code for code, _ in gaz.country_options(lang)],
+                        format_func=localized_country,
+                        width="medium",
                     ),
                     "place": st.column_config.TextColumn(t("route.place"), width="medium", max_chars=100),
                     "kind": st.column_config.SelectboxColumn(
@@ -1776,7 +1798,7 @@ def read_form(table: pd.DataFrame) -> tuple[Patient, list]:
     no_country = sum(
         1
         for _, r in table.iterrows()
-        if not NAME_TO_CODE.get(r.get("country") or "")
+        if not gaz.country_code(r.get("country"), lang)
         and any(not pd.isna(r.get(c)) and r.get(c) not in ("", None) for c in ("place", "arrived", "left"))
     )
     sex = st.session_state.sex
@@ -1803,7 +1825,7 @@ def read_form(table: pd.DataFrame) -> tuple[Patient, list]:
         sex_chosen=sex is not None,
         prophylaxis_chosen=st.session_state.prophylaxis is not None,
         rows_without_country=no_country,
-        stop_name=lambda s: s.place or CODE_TO_NAME.get(s.country_code, s.country_code),
+        stop_name=lambda s: s.place or localized_country(s.country_code),
     )
     return patient, problems
 
@@ -1834,8 +1856,10 @@ if problems:
 
 if patient is not None:
     # ---- run the engine (in memory only; nothing is stored or logged) --------------------------------
-    assessment = assess(patient, alerts, ref, margin_days=margin, country_name=gaz.country_name)
-    fus = follow_ups(patient, assessment, ref, country_name=gaz.country_name)
+    if lang not in ("en", "es"):
+        st.warning(t("translation.review"))
+    assessment = assess(patient, alerts, ref, margin_days=margin, country_name=localized_country)
+    fus = follow_ups(patient, assessment, ref, country_name=localized_country)
     high, low, nf = (assessment.by_level(lv) for lv in (Level.HIGH, Level.LOW, Level.NOT_FLAGGED))
     # The brief's tiers: (record / medication checks, disease cards) for each.
     # 1 = immediate action, 2 = consider in the differential, 3 = routine / low likelihood.
@@ -1906,7 +1930,7 @@ if patient is not None:
                 # Short form; the full text and its audit trail are in Tier 1 below.
                 actions.append(f"<li><b>{esc(t('host.short.' + h.rule, **h.params))}</b></li>")
         for code in dict.fromkeys(c for d in high for c in d.safety):
-            names = ", ".join(d.disease.name for d in high if code in d.safety)
+            names = ", ".join(t.disease_field(d.disease, "name") for d in high if code in d.safety)
             actions.append(f"<li><b>{esc(names)}</b>: {esc(t('safety.' + code))}</li>")
         if flags or actions:
             st.markdown(
@@ -1914,7 +1938,7 @@ if patient is not None:
                 f"{esc(t('assess.red_flags'))}</div><div class='tt-act-help'>{esc(t('act_today.help'))}</div><ul>"
                 + "".join(actions)
                 + "".join(
-                    f"<li><b>{esc(d.disease.name)}</b>: {esc(d.disease.red_flag or t('assess.tests') + ': ' + d.disease.suggested_tests)}</li>"
+                    f"<li><b>{esc(t.disease_field(d.disease, 'name'))}</b>: {esc(t.disease_field(d.disease, 'red_flag') or t('assess.tests') + ': ' + t.disease_field(d.disease, 'suggested_tests'))}</li>"
                     for d in flags
                 )
                 + "</ul></div>",
@@ -1942,11 +1966,13 @@ if patient is not None:
         missing = [s.place for s in patient.route if s.place and not s.place_found]
         if missing:
             st.caption(t("route.not_found", places=", ".join(missing)))
-        read_as = [
-            f"{s.place} → {s.place_matched}"
-            for s in patient.route
-            if s.place_found and s.place_matched and key(s.place_matched) not in key(s.place)
-        ]
+        read_as = []
+        for stop in patient.route:
+            if stop.place_found and stop.place_matched and key(stop.place_matched) not in key(stop.place):
+                match = gaz.find(stop.country_code, stop.place)
+                localized = gaz.display_name(match, lang) if match else stop.place_matched
+                canonical = f" ({stop.place_matched})" if localized != stop.place_matched else ""
+                read_as.append(f"{stop.place} → {localized}{canonical}")
         if read_as:
             st.caption(t("route.read_as", places="; ".join(read_as)))
 
@@ -1997,7 +2023,7 @@ if patient is not None:
         alerts,
         ref,
         t,
-        country_name=gaz.country_name,
+        country_name=localized_country,
         show_all=show_all,
         risk_layer=risk_layer,
     )
@@ -2010,7 +2036,7 @@ if patient is not None:
     checked = (
         t("note.data_checked", when=max(s.last_success for s in ok).strftime("%Y-%m-%d %H:%M")) if ok else ""
     )
-    note = build_note(patient, assessment, fus, t, ref, country_name=gaz.country_name, data_checked=checked)
+    note = build_note(patient, assessment, fus, t, ref, country_name=localized_country, data_checked=checked)
     note_text = to_text(note)
     c1, c2 = st.columns([3, 1], gap="medium")
     with c1:
@@ -2029,6 +2055,8 @@ if patient is not None:
             )
         except ImportError:
             st.caption(t("note.pdf_missing"))
+        except FileNotFoundError:
+            st.caption(t("note.pdf_fonts_missing"))
         st.download_button(
             t("note.txt"),
             note_text,

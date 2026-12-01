@@ -57,7 +57,22 @@ class AlertPlace:
 
     @property
     def label(self) -> str:
-        return ", ".join(p for p in (self.city, self.admin1, self.country_name) if p) or "unknown place"
+        return self.display_label()
+
+    def display_label(
+        self, country_name=None, unknown: str = "unknown place", *, compact: bool = False
+    ) -> str:
+        country = self.country_name
+        if self.country_code and country_name:
+            localized = country_name(self.country_code)
+            if localized != self.country_code:
+                country = localized
+        if compact:
+            detail = None if self.precision == "country" else self.city or self.admin1
+            if detail == country:
+                return country or unknown
+            return ", ".join(p for p in (detail, country) if p) or unknown
+        return ", ".join(p for p in (self.city, self.admin1, country) if p) or unknown
 
 
 # Who publishes, and what kind of item it is. Two different questions:

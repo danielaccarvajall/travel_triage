@@ -468,5 +468,9 @@
   "card.title": "Travel Triage Card",
   "assess.tiers_title": "Matched risks by tier",
   "assess.tiers_hint": "Every card is shown. Tier 1 first; each card keeps its category as a label.",
-  "case.edit": "Edit patient details"
+  "case.edit": "Edit patient details",
+  "note.date_range": "{start} to {end}",
+  "note.pdf_fonts_missing": "The fonts needed for PDF export are unavailable. The text download is still available.",
+  "translation.review": "Draft clinical translation. Verify warnings and recommendations against the English version.",
+  "world.disease_search": "Search by disease name or alias"
 }

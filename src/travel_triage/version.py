@@ -20,7 +20,7 @@ ROOT = PACKAGE_DIR.parents[1]
 WATCHED = [
     (PACKAGE_DIR, "*.py"),
     (ROOT / "src" / "outbreak_collector", "**/*.py"),
-    (PACKAGE_DIR / "locales", "*.json"),
+    (PACKAGE_DIR / "locales", "**/*.json"),
     (ROOT / "config", "*"),
     (ROOT / "data", "*.gz"),
     (ROOT / "data", "*.geojson"),

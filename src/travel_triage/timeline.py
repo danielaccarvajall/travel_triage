@@ -126,7 +126,7 @@ def timeline_html(rows: list[TimelineRow], t, esc) -> str:
         )
         body.append(
             f"<div class='tt-tl-row'><div class='tt-tl-label'><span class='tt-tl-tier'>T{r.tier}</span>"
-            f"<span class='tt-tl-name'>{esc(r.name)}</span>"
+            f"<span class='tt-tl-name'>{esc(t.disease(r.disease_id, r.name))}</span>"
             f"<span class='tt-tl-sub'>{esc(r.stop)} · {esc(when)} · {esc(inc)} · "
             f"{esc(t('timing.' + r.timing))}</span></div>"
             f"<div class='tt-tl-track'><span class='tt-tl-screen' style='left:{screen}%'></span>{track}</div></div>"

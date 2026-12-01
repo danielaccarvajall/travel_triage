@@ -296,3 +296,18 @@ def test_after_assess_the_left_pane_shows_the_case_and_edit_brings_the_form_back
     assert not at.exception
     assert not any(".st-key-intake_wrap { display: none; }" in m.value for m in at.markdown)
     assert at.session_state["age"] == 61  # answers kept
+
+
+def test_demo_placeholder_from_old_session_recovers_on_language_change():
+    pytest.importorskip("streamlit_folium")
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(APP), default_timeout=120)
+    at.session_state["demo_choice"] = "— enter a new patient —"
+    at.session_state["lang"] = "de"
+    at.run()
+    assert not at.exception
+    assert at.sidebar.selectbox(key="demo_choice").value is None
+    at.selectbox(key="lang").set_value("en").run()
+    assert not at.exception
+    assert at.sidebar.selectbox(key="demo_choice").value is None
