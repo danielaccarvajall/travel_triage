@@ -10,7 +10,7 @@ A clinician in Accident and Emergency (A&E) or general practice sees an unwell r
 
 ![Overview page](docs/images/overview.jpg)
 
-**Contents:** [The problem](#the-problem) · [The app](#the-app) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Privacy](#privacy) · [Data sources and licences](#data-sources-and-licences) · [Limitations](#limitations) · [Reliability and roadmap to production](#reliability-and-roadmap-to-production) · [Repository layout](#repository-layout)
+**Contents:** [The problem](#the-problem) · [The app](#the-app) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Privacy](#privacy) · [Data sources and attribution](#data-sources-and-attribution) · [Limitations](#limitations) · [Reliability and roadmap to production](#reliability-and-roadmap-to-production) · [Repository layout](#repository-layout) · [Copyright](#copyright)
 
 ## The problem
 
@@ -223,7 +223,9 @@ The app reads `data/alerts.db` from the repository, so it picks up each new coll
 - **Public data only in the collector.** It handles only public information, and its job commits nothing but the alert database files.
 - **Clinical use:** run the app inside the hospital network rather than on a public cloud.
 
-## Data sources and licences
+## Data sources and attribution
+
+Third-party data, maps, fonts and icons are **not** covered by this project's copyright notice. Each stays under its own licence, listed below, and is credited wherever it is shown in the app (alert cards, map corners and the page footer).
 
 | Source | Used for | Licence |
 |---|---|---|
@@ -234,15 +236,18 @@ The app reads `data/alerts.db` from the repository, so it picks up each new coll
 | UKHSA outbreaks under monitoring (GOV.UK) | weekly global outbreak surveillance | Open Government Licence v3 |
 | NaTHNaC TravelHealthPro outbreak surveillance | outbreak reports for UK travel health professionals | © NaTHNaC, cited |
 | UK FCDO foreign travel advice (GOV.UK) | context only, never counted as an outbreak | Open Government Licence v3 |
-| Malaria Atlas Project | *P. falciparum* and *P. vivax* risk maps (~5 km) | CC BY 4.0 |
-| GeoNames | place names, coordinates and elevation | CC BY 4.0 |
+| Malaria Atlas Project | *P. falciparum* and *P. vivax* risk maps (~5 km) | CC BY 4.0, attribution required |
+| GeoNames ([geonames.org](https://www.geonames.org)) | place names, coordinates and elevation | CC BY 4.0, attribution required |
 | Natural Earth | country borders, header map | public domain |
-| Esri World Light Gray and Dark Gray Canvas | map background | Esri terms of use, with attribution |
+| Esri World Light Gray and Dark Gray Canvas | map background | Esri terms of use; © Esri, HERE, Garmin, © OpenStreetMap contributors and the GIS User Community |
 | Plus Jakarta Sans, DM Sans, Barlow Condensed | interface fonts | SIL Open Font Licence 1.1 |
+| Noto Sans (Latin, Arabic, Devanagari, Simplified Chinese) | PDF clinical note | SIL Open Font Licence 1.1 |
 | Tabler Icons | interface icons | MIT |
 | Logo and illustrations in `static/img/` | header, navigation bar and shortcut card | original artwork for this project |
 
 Incubation periods, symptoms, tests and red flags come from `config/disease_reference.csv`, checked against CDC and WHO. Endemic areas (`config/endemic_areas.toml`) are a provisional, country-level simplification of CDC Yellow Book and WHO information. `config/local_areas.toml` adds about 40 hand-checked city-level exceptions. The record checks in `config/host_rules.toml` link their source (WHO or UK government guidance) on each alert.
+
+WHO and PAHO content is © the World Health Organization and the Pan American Health Organization. Every alert in the app names its publisher and links to the original report, and no agency logos are used. CDC content is a US government work. UK government content (UKHSA, FCDO) is © Crown copyright under the Open Government Licence v3.0. NaTHNaC content is © NaTHNaC, linked and cited.
 
 ## Limitations
 
@@ -305,3 +310,7 @@ See [docs/architecture.md](docs/architecture.md) for the full roadmap and [CONTR
 | `static/`, `assets/` | fonts, logo, illustrations, icons and the stylesheet |
 | `docs/` | technical reference and screenshots |
 | `tests/` | offline tests for both parts |
+
+## Copyright
+
+Copyright © 2026 The Travel Triage team. All rights reserved. This repository is public for evaluation and demonstration only; see [LICENSE](LICENSE). Third-party data keeps its own licence (see [Data sources and attribution](#data-sources-and-attribution)).
