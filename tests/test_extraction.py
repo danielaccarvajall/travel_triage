@@ -46,7 +46,7 @@ def test_extraction(enricher, title, disease_ids, country_code):
     ("title", "country_code"),
     [
         ("Les autorités françaises ont confirmé une épidémie de rougeole en France.", "FR"),
-        ("In Deutschland wurde ein Masernausbruch bestätigt.", None),
+        ("In Deutschland wurde ein Masernausbruch bestätigt.", "DE"),
     ],
 )
 def test_unrecognised_disease_terms_keep_report(enricher, title, country_code):
