@@ -578,5 +578,15 @@
   "transit.inline_pending": "Zapisano odpowiedzi o przesiadkach. Uzupełnij pozostałe wymagane informacje, aby przeprowadzić ocenę.",
   "transit.inline_no_change": "Nie zmieniono odpowiedzi o przesiadkach.",
   "transit.inline_same_results": "Kategorie chorób i poziomy pilności pozostały bez zmian.",
-  "transit.inline_answer": "Opuszczenie lotniska w {stop}: {answer}"
+  "transit.inline_answer": "Opuszczenie lotniska w {stop}: {answer}",
+  "signals.title": "Sygnały do weryfikacji",
+  "signals.help": "Te publiczne doniesienia są monitorowane niezależnie od liczby ognisk, map i ocen pacjentów.",
+  "signals.empty": "Nie dodano jeszcze żadnych sygnałów.",
+  "signals.unavailable": "Rejestr sygnałów jest obecnie niedostępny.",
+  "signals.pending": "Oczekuje na weryfikację",
+  "signals.corroborated": "Znalazł potwierdzenie w toku weryfikacji",
+  "signals.dismissed": "Odrzucony po weryfikacji",
+  "signals.open_source": "Otwórz oryginalne doniesienie",
+  "signals.open_evidence": "Otwórz źródło potwierdzające",
+  "signals.reviewed": "Osoba weryfikująca: {reviewer}, data: {date}"
 }

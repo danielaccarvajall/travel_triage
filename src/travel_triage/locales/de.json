@@ -578,5 +578,15 @@
   "transit.inline_pending": "Die Transitantworten wurden erfasst. Vervollständigen Sie die übrigen Pflichtangaben für die Beurteilung.",
   "transit.inline_no_change": "Keine Transitantwort wurde geändert.",
   "transit.inline_same_results": "Kategorien und Dringlichkeitsstufen der Erkrankungen sind gleich geblieben.",
-  "transit.inline_answer": "Flughafen in {stop} verlassen: {answer}"
+  "transit.inline_answer": "Flughafen in {stop} verlassen: {answer}",
+  "signals.title": "Zu prüfende Hinweise",
+  "signals.help": "Diese öffentlichen Berichte werden getrennt von Ausbruchszahlen, Karten und Patientenbeurteilungen erfasst.",
+  "signals.empty": "Es wurden noch keine Hinweise hinzugefügt.",
+  "signals.unavailable": "Das Hinweisregister ist derzeit nicht verfügbar.",
+  "signals.pending": "Bestätigung ausstehend",
+  "signals.corroborated": "Durch Prüfung gestützt",
+  "signals.dismissed": "Nach Prüfung verworfen",
+  "signals.open_source": "Originalbericht öffnen",
+  "signals.open_evidence": "Belege öffnen",
+  "signals.reviewed": "Geprüft von {reviewer} am {date}"
 }

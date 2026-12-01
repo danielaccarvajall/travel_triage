@@ -510,5 +510,15 @@
   "transit.inline_pending": "Transit answers recorded. Complete the remaining required information to assess.",
   "transit.inline_no_change": "No transit answers changed.",
   "transit.inline_same_results": "The disease categories and urgency tiers stayed the same.",
-  "transit.inline_answer": "Left the airport at {stop}: {answer}"
+  "transit.inline_answer": "Left the airport at {stop}: {answer}",
+  "signals.title": "Signals to verify",
+  "signals.help": "These public reports are tracked separately from outbreak counts, maps and patient assessments.",
+  "signals.empty": "No signals have been added yet.",
+  "signals.unavailable": "The signal register is currently unavailable.",
+  "signals.pending": "Awaiting verification",
+  "signals.corroborated": "Corroborated by a reviewer",
+  "signals.dismissed": "Dismissed by a reviewer",
+  "signals.open_source": "Open original report",
+  "signals.open_evidence": "Open supporting evidence",
+  "signals.reviewed": "Reviewed by {reviewer} on {date}"
 }

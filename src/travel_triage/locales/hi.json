@@ -578,5 +578,15 @@
   "transit.inline_pending": "पारगमन के जवाब दर्ज हैं। आकलन के लिए बाकी ज़रूरी जानकारी भरें।",
   "transit.inline_no_change": "पारगमन के जवाब नहीं बदले।",
   "transit.inline_same_results": "रोग की श्रेणियाँ और तात्कालिकता के स्तर समान रहे।",
-  "transit.inline_answer": "{stop} में हवाई अड्डा छोड़ा: {answer}"
+  "transit.inline_answer": "{stop} में हवाई अड्डा छोड़ा: {answer}",
+  "signals.title": "सत्यापन के लिए संकेत",
+  "signals.help": "इन सार्वजनिक रिपोर्टों का रिकॉर्ड प्रकोप की गिनती, नक्शों और मरीज़ों के आकलन से अलग रखा जाता है।",
+  "signals.empty": "अभी तक कोई संकेत नहीं जोड़ा गया है।",
+  "signals.unavailable": "संकेतों का रजिस्टर फ़िलहाल उपलब्ध नहीं है।",
+  "signals.pending": "सत्यापन बाकी है",
+  "signals.corroborated": "समीक्षा के बाद समर्थन मिला",
+  "signals.dismissed": "समीक्षा के बाद खारिज",
+  "signals.open_source": "मूल रिपोर्ट खोलें",
+  "signals.open_evidence": "सहायक साक्ष्य खोलें",
+  "signals.reviewed": "{reviewer} ने {date} को समीक्षा की"
 }

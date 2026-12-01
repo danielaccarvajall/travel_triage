@@ -578,5 +578,15 @@
   "transit.inline_pending": "Les réponses sur les escales sont enregistrées. Renseignez les informations requises restantes pour lancer l’évaluation.",
   "transit.inline_no_change": "Aucune réponse sur les escales n’a changé.",
   "transit.inline_same_results": "Les catégories et les niveaux d’urgence des maladies restent identiques.",
-  "transit.inline_answer": "A quitté l’aéroport à {stop} : {answer}"
+  "transit.inline_answer": "A quitté l’aéroport à {stop} : {answer}",
+  "signals.title": "Signaux à vérifier",
+  "signals.help": "Ces rapports publics sont suivis séparément des décomptes de foyers épidémiques, des cartes et des évaluations des patients.",
+  "signals.empty": "Aucun signal n’a encore été ajouté.",
+  "signals.unavailable": "Le registre des signaux est actuellement indisponible.",
+  "signals.pending": "En attente de vérification",
+  "signals.corroborated": "Corroboré après vérification",
+  "signals.dismissed": "Écarté après vérification",
+  "signals.open_source": "Ouvrir le rapport d’origine",
+  "signals.open_evidence": "Ouvrir les éléments à l’appui",
+  "signals.reviewed": "Vérifié par {reviewer} le {date}"
 }

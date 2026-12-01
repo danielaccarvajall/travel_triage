@@ -578,5 +578,15 @@
   "transit.inline_pending": "سُجّلت إجابات العبور. أكمل المعلومات الإلزامية المتبقية لإجراء التقييم.",
   "transit.inline_no_change": "لم تتغيّر إجابات العبور.",
   "transit.inline_same_results": "بقيت فئات الأمراض ومستويات الاستعجال كما هي.",
-  "transit.inline_answer": "مغادرة المطار في {stop}: {answer}"
+  "transit.inline_answer": "مغادرة المطار في {stop}: {answer}",
+  "signals.title": "إشارات تحتاج إلى التحقق",
+  "signals.help": "تُتابَع هذه التقارير العامة بشكل منفصل عن إحصاءات التفشيات والخرائط وتقييمات المرضى.",
+  "signals.empty": "لم تُضَف أي إشارات بعد.",
+  "signals.unavailable": "سجل الإشارات غير متاح حاليًا.",
+  "signals.pending": "بانتظار التحقق",
+  "signals.corroborated": "مدعومة بأدلة بعد المراجعة",
+  "signals.dismissed": "مستبعدة بعد المراجعة",
+  "signals.open_source": "فتح التقرير الأصلي",
+  "signals.open_evidence": "فتح الأدلة الداعمة",
+  "signals.reviewed": "راجعها {reviewer} بتاريخ {date}"
 }

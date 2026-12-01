@@ -53,6 +53,35 @@ The first run takes about 10 minutes because it reads the detail page of every n
 
 Adding a source (ReliefWeb, BEACON, news) means writing one `Connector` class and adding one line to `connectors/__init__.py`, declaring its `source_authority` (`secondary`, `news`...) and `alert_kind`.
 
+## Reviewing early signals
+
+The **Signals to verify** section on Overview reads the public, manually curated [signal register](../config/outbreak_signals.json). Use it for leads from local news or other sources that warrant a closer look. The collector, outbreak counts, maps, exports and patient assessments use their existing data sources.
+
+1. Add a lead to the register through a pull request. Record the publisher, publication date, reported location and original public link. Use one entry per lead and a short, neutral summary as the title. Keep patient details out of entries and review notes.
+2. A maintainer or designated reviewer opens the source and checks the disease or syndrome, event date, affected area and whether the source reports suspected or confirmed cases. Look for the original health agency statement or independent reporting with attributable evidence. Several articles quoting one statement count as one source.
+3. Record the reviewer's public handle, review date and a brief public rationale. Use `pending` when the evidence is inconclusive, `corroborated` when a separate source supports the reported event, or `dismissed` for a duplicate, correction or unsupported claim that should be closed. Include the supporting link for corroboration and a correction link for dismissal when available. Without a review record, a new entry defaults to pending.
+4. Review the change in GitHub before merging through the project's normal process. The register shows the latest decision, and Git history records previous decisions. A corroborated lead stays in this section. To use an official report for surveillance or assessment, ingest that original report through the normal collector process.
+
+Example record with placeholder content:
+
+```json
+{
+  "title": "Reported cluster under investigation",
+  "publisher": "Example local outlet",
+  "source_url": "https://example.org/original-report",
+  "published": "2026-11-29",
+  "country_code": "GB",
+  "place": "Example district",
+  "review": {
+    "status": "corroborated",
+    "reviewer": "reviewer-handle",
+    "reviewed_on": "2026-11-30",
+    "rationale": "A public health bulletin describes the same cluster and location.",
+    "evidence_url": "https://example.com/public-bulletin"
+  }
+}
+```
+
 ## Who says it vs how serious it is
 
 Two things that are easy to mix up are stored separately:
