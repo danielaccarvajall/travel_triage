@@ -104,7 +104,7 @@ COUNTRY_ALIASES = {
     "east timor": "TL",
     "deutschland": "DE",
     "allemagne": "DE",
-    "alemania": "DE"
+    "alemania": "DE",
 }
 
 # Suffixes that tell us a name is a region, not a city.

@@ -63,4 +63,3 @@ def test_multi_country_report_keeps_both_locations(memory_repo):
     assert memory_repo.upsert_alerts([report, report]).unchanged == 1
     assert memory_repo.count_alerts() == 1
     assert {row["country_code"] for row in memory_repo.flat_rows()} == {"NG", "KE"}
-
