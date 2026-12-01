@@ -205,8 +205,8 @@ class SourceStatus:
 
         "fresh" (updated within LATE_HOURS), "late" (within STALE_HOURS),
         "stale" (older), "never" (no successful update) or "error" (the last
-        run failed). The collector runs about every 6 hours, so 12 hours means
-        at least one run was missed and 24 hours means several were.
+        run failed). Each source is collected every 2 to 6 hours, so 12 hours
+        means at least one run was missed and 24 hours means several were.
         """
         age = self.age_hours(now)
         if age is None:

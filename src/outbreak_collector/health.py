@@ -20,8 +20,8 @@ from datetime import UTC, datetime
 
 from .storage import AlertRepository
 
-#: Data older than this is "stale". Collection runs about every 6 hours, so
-#: 24 hours means about four runs in a row were missed or failed.
+#: Data older than this is "stale". Each source is collected every 2 to 6
+#: hours, so 24 hours means several runs in a row were missed or failed.
 DEFAULT_MAX_AGE_HOURS = 24
 
 

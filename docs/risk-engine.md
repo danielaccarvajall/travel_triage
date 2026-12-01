@@ -89,5 +89,5 @@ Each outbreak report shows the following separately, so that none of them is mis
 * **Status and dates**: active / closed / historical / not stated, the publication date, and *used as evidence until*. That date is the source's end date when it gives one; otherwise it is this app's rule (publication + 90–365 days, depending on the source).
 * **Location basis**: country stated by the source, or country / region / city found automatically in the text, which can be wrong. A region is drawn as a dashed ring around its approximate centre, an area rather than the place of cases.
 
-The collector refreshes about every 6 hours. GitHub's scheduled runs can be delayed, so the app shows the real time of each source's last successful check.
+The collector wakes up about every hour and refreshes each source when its interval has passed (2 to 6 hours). Runs can still be delayed, so the app shows the real time of each source's last successful check.
 

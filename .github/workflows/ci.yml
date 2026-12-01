@@ -9,7 +9,7 @@ on:
   push:
     branches: [main]
     # The collector's data commits change only these files; re-running the
-    # whole suite on them would use private-repository minutes for nothing.
+    # whole suite on them would only add noise to the Actions tab.
     paths-ignore:
       - "data/alerts.db"
       - "data/alerts.geojson"
