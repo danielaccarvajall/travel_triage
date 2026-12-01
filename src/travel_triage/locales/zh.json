@@ -578,5 +578,15 @@
   "transit.inline_pending": "已记录中转答案。请补齐其余必填信息后再评估。",
   "transit.inline_no_change": "中转答案没有变化。",
   "transit.inline_same_results": "疾病类别和紧急程度等级保持不变。",
-  "transit.inline_answer": "在 {stop} 离开机场：{answer}"
+  "transit.inline_answer": "在 {stop} 离开机场：{answer}",
+  "signals.title": "待核查线索",
+  "signals.help": "这些公开报道单独记录，不纳入疫情统计、地图或患者评估。",
+  "signals.empty": "尚未添加任何线索。",
+  "signals.unavailable": "线索登记册暂不可用。",
+  "signals.pending": "待核实",
+  "signals.corroborated": "人工审核后获佐证",
+  "signals.dismissed": "人工审核后已排除",
+  "signals.open_source": "打开原始报道",
+  "signals.open_evidence": "打开佐证材料",
+  "signals.reviewed": "由 {reviewer} 于 {date} 审核"
 }

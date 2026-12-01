@@ -26,6 +26,7 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+from babel.dates import format_date
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 
@@ -59,6 +60,7 @@ from travel_triage.rules import (  # noqa: E402
     evidence_block,
 )
 from travel_triage.sciname import italic_html, italic_md  # noqa: E402
+from travel_triage.signals import load_signals  # noqa: E402
 from travel_triage.surveillance import reports_csv  # noqa: E402
 from travel_triage.timeline import calendar_html, timeline_html, timeline_rows  # noqa: E402
 from travel_triage.tour import STEPS as TOUR_STEPS  # noqa: E402
@@ -1419,6 +1421,39 @@ def place_text(a) -> str:
     return text + (f" +{len(a.places) - 1}" if len(a.places) > 1 else "")
 
 
+def render_signals() -> None:
+    with st.expander(t("signals.title"), icon=":material/fact_check:"):
+        st.caption(t("signals.help"))
+        try:
+            signals = load_signals()
+        except (OSError, ValueError):
+            st.warning(t("signals.unavailable"))
+            return
+        if not signals:
+            st.info(t("signals.empty"))
+            return
+        for signal in signals:
+            with st.container(border=True):
+                st.markdown(f"<strong>{esc(signal.title)}</strong>", unsafe_allow_html=True)
+                st.text(
+                    f"{signal.publisher} · {format_date(signal.published, locale=lang)} · "
+                    f"{signal.place}, {localized_country(signal.country_code)}"
+                )
+                st.caption(t(f"signals.{signal.status}"))
+                st.link_button(t("signals.open_source"), signal.source_url)
+                if review := signal.review:
+                    st.text(
+                        t(
+                            "signals.reviewed",
+                            reviewer=review.reviewer,
+                            date=format_date(review.reviewed_on, locale=lang),
+                        )
+                    )
+                    st.text(review.rationale)
+                    if review.evidence_url:
+                        st.link_button(t("signals.open_evidence"), review.evidence_url)
+
+
 def render_overview() -> None:
     from streamlit_folium import st_folium
 
@@ -1639,6 +1674,7 @@ with tour_box:
 
 if st.session_state.view == "overview":
     render_overview()
+    render_signals()
     with st.expander(t("map.sources"), icon=":material/satellite_alt:"):
         st.caption(t("sidebar.schedule"))
         st.markdown(source_table(statuses, t), unsafe_allow_html=True)

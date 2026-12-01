@@ -272,6 +272,44 @@ def test_overview_is_the_home_page():
     assert at.button(key="assess")
 
 
+def test_reviewed_signal_appears_only_in_the_overview_register(monkeypatch):
+    from datetime import date
+
+    from travel_triage.signals import OutbreakSignal, SignalReview
+
+    review = SignalReview(
+        "corroborated",
+        "team-reviewer",
+        date(2026, 11, 30),
+        "Separate public bulletin",
+        "https://example.com/bulletin",
+    )
+    signal = OutbreakSignal(
+        "Example signal title",
+        "Example outlet",
+        "https://example.org/report",
+        date(2026, 11, 29),
+        "GB",
+        "Example district",
+        review,
+    )
+    monkeypatch.setattr("travel_triage.signals.load_signals", lambda: [signal])
+    at = _app()
+    assert not any(e.label == "Signals to verify" for e in at.expander)
+
+    at.radio(key="view").set_value("overview").run()
+    assert not at.exception
+    register = next(e for e in at.expander if e.label == "Signals to verify")
+    assert any(signal.title in item.value for item in register.markdown)
+    assert any("Corroborated by a reviewer" == item.value for item in register.caption)
+    assert any("team-reviewer" in item.value for item in register.text)
+    assert not any(signal.title in item.value for item in at.markdown if "tt-feed" in item.value)
+
+    at.radio(key="view").set_value("world").run()
+    assert not at.exception
+    assert not any(e.label == "Signals to verify" for e in at.expander)
+
+
 def test_two_panes_show_the_card_and_the_timeline():
     at = _app()
     _load_demo(at, "brief_4_strongyloides")
