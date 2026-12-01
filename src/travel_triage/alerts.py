@@ -36,6 +36,12 @@ class AlertPlace:
     location_basis: str = ""  # collector's own label: stated_by_source / found_in_text / none
 
     @property
+    def region_key(self) -> tuple[str, str] | None:
+        if self.precision in {"city", "admin1"} and self.country_code and self.admin1:
+            return self.country_code, self.admin1
+        return None
+
+    @property
     def coords_approximate(self) -> bool:
         """Region and country points are centres, not where cases were."""
         return self.precision != "city"
@@ -111,6 +117,7 @@ class OutbreakAlert:
     source_updated: date | None = None  # last modified by the source
     last_seen: date | None = None  # last time the collector saw it listed
     ends: date | None = None  # end of the event, if the source states it
+    first_seen: date | None = None  # first collector observation
 
     @property
     def source_label(self) -> str:
@@ -164,6 +171,7 @@ def group_rows(rows: list[dict]) -> list[OutbreakAlert]:
                 source_updated=_to_date(r.get("source_updated_at")),
                 last_seen=_to_date(r.get("last_seen_at")),
                 ends=_to_date(r.get("ends_at")),
+                first_seen=_to_date(r.get("first_seen_at")),
             )
         if r.get("country_code") or r.get("lat") is not None:
             a.places.append(

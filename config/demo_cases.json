@@ -38,7 +38,7 @@
         "transits_asked": true,
         "vaccines": ["yellow_fever"], "vaccines_asked": true,
         "malaria_prophylaxis": "no",
-        "exposures": ["vfr"], "exposures_asked": false
+        "exposures": ["vfr"], "exposures_asked": true
       }
     },
     {

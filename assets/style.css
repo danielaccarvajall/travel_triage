@@ -238,9 +238,9 @@ button:focus-visible { box-shadow: var(--tt-ring) !important; outline: none !imp
 .tt-tiles:not(.four) .tt-tile { display: flex; align-items: center; gap: .9rem; padding: .65rem 1rem .65rem 1.15rem; }
 .tt-tiles:not(.four) .tt-tile .n { min-width: 2.4rem; font-size: 1.8rem; }
 .tt-tiles:not(.four) .tt-tile .l { margin-top: 0; font-size: .92rem; color: var(--tt-text); }
-.tt-tiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (max-width: 900px) { .tt-tiles.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 700px) { .tt-tiles { grid-template-columns: 1fr; } .tt-tiles.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tt-tiles.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 900px) { .tt-tiles.five { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .tt-tiles { grid-template-columns: 1fr; } .tt-tiles.five { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- result groups and disease cards ---------- */
 .tt-group { display: flex; align-items: center; gap: .55rem; font-size: 1.05rem; font-weight: 700; color: var(--tt-navy);
@@ -487,7 +487,6 @@ iframe[title*="st_folium"], [data-testid="stCustomComponentV1"] { border-radius:
 .tt-bar-l b { color: #fff; font-variant-numeric: tabular-nums; }
 .tt-bar-t { height: 6px; border-radius: 4px; background: rgba(255,255,255,.07); margin-top: .25rem; overflow: hidden; }
 .tt-bar-t div { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--tt-teal), var(--tt-aqua)); }
-.tt-split { display: flex; height: 10px; border-radius: 6px; overflow: hidden; margin-bottom: .6rem; background: rgba(255,255,255,.07); }
 .tt-split-row { display: flex; align-items: center; gap: .5rem; font-size: .84rem; color: #DCE6F0; margin: .25rem 0; }
 .tt-split-row b { margin-left: auto; color: #fff; }
 .tt-dark-note { font-size: .76rem; color: #8FA6BC; margin-top: .5rem; line-height: 1.45; }
@@ -885,6 +884,16 @@ table.tt-gp-labs { width: 100%; border-collapse: collapse; font-size: .93rem; li
 /* Travel and incubation timeline (right pane). Colours show the kind of data, not risk:
    slate = reference incubation period, navy = the patient's dates, teal line = 21-day screen. */
 .tt-tl { background: #fff; border: 1px solid var(--tt-line); border-radius: var(--tt-radius); padding: .7rem .9rem .6rem; margin: 0 0 1rem; }
+.tt-tl-calendar { background: #fff; border: 1px solid var(--tt-line); border-radius: var(--tt-radius);
+  padding: .65rem .9rem; margin-bottom: .55rem; font-size: .88rem; }
+.tt-tl-calendar-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem .75rem; }
+.tt-tl-calendar-head span { color: var(--tt-navy); font-weight: 600; }
+.tt-tl-calendar ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .4rem; padding: 0; margin: .4rem 0 0; list-style-position: inside; }
+.tt-tl-calendar li { background: var(--tt-bg); padding: .35rem .55rem; border-radius: var(--tt-radius-s);
+  line-height: 1.4; overflow-wrap: anywhere; }
+.tt-tl-calendar li > span { display: block; color: var(--tt-muted); }
+.tt-tl-inferred { display: inline-block; color: var(--tt-muted); font-size: .8rem; }
 .tt-tl-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: .15rem; padding: .45rem 0 .4rem; border-top: 1px solid #EEF1F5; }
 .tt-tl-axis .tt-tl-label { display: none; }
 .tt-tl-row.tt-tl-axis { border-top: 0; padding: 0 0 .2rem; }
@@ -892,6 +901,12 @@ table.tt-gp-labs { width: 100%; border-collapse: collapse; font-size: .93rem; li
 .tt-tl-tier { font-size: .74rem; font-weight: 700; color: var(--tt-navy); background: #E6ECF3; border-radius: 4px; padding: 0 .3rem; }
 .tt-tl-name { font-weight: 700; color: var(--tt-text); font-size: .95rem; }
 .tt-tl-sub { font-size: .82rem; color: #4B5B70; line-height: 1.35; }
+.tt-tl-ref { display: flex; flex-wrap: wrap; gap: .2rem .75rem; color: var(--tt-muted); font-size: .82rem; }
+.tt-tl-ref a { margin-inline-start: .2rem; }
+.tt-tl-other { margin-top: .15rem; color: var(--tt-muted); font-size: .85rem; }
+.tt-tl-other summary { cursor: pointer; color: var(--tt-navy); font-weight: 600; }
+.tt-tl-other ul { margin: .25rem 0 0; padding: 0; list-style: none; }
+.tt-tl-other li { padding-top: .25rem; border-top: 1px solid var(--tt-line); }
 .tt-tl-track, .tt-tl-scale { position: relative; height: 1.5rem; }
 .tt-tl-track { background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), #EEF1F5 calc(25% - 1px) 25%); border-radius: 4px; }
 .tt-tl-tick { position: absolute; top: .2rem; transform: translateX(-50%); font-size: .74rem; color: #4B5B70; white-space: nowrap; }
