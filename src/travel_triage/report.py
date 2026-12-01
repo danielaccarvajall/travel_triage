@@ -10,8 +10,11 @@ render the same content, so the two downloads always agree.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
+from functools import cache
+from pathlib import Path
 
 from .patient import Patient, StopKind
 from .rules import AUTHORITY_RANK, Assessment, DiseaseAssessment, Level
@@ -32,6 +35,7 @@ class ClinicalNote:
     generated: str
     sections: list[Section]
     footer: str
+    language: str = "en"
 
 
 def _best_reasons(d: DiseaseAssessment, t) -> list[str]:
@@ -61,7 +65,7 @@ def audit_text(line, t) -> str:
     return t("host.audit." + line.code, **params)
 
 
-def _sources(d: DiseaseAssessment, t) -> list[str]:
+def _sources(d: DiseaseAssessment, t, country_name) -> list[str]:
     seen, out = set(), []
     items = [e for e in d.evidence if e.counts_as_case_report]
     for e in sorted(
@@ -82,7 +86,7 @@ def _sources(d: DiseaseAssessment, t) -> list[str]:
                 authority=a.source_authority,
                 published=a.published or "?",
                 status=t(f"status.{a.status}"),
-                place=e.place.label,
+                place=e.place.display_label(country_name),
                 url=a.url,
             )
         )
@@ -133,7 +137,8 @@ def build_note(
         extra = ""
         if s.kind == StopKind.TRANSIT and s.left_airport is not None:
             extra = f"; {t('note.left_airport')}: {t('yesno.yes') if s.left_airport else t('yesno.no')}"
-        route.lines.append(f"{i}. {place} ({kind}) {s.arrived or '?'} to {s.left or '?'}{extra}")
+        dates = t("note.date_range", start=s.arrived or "?", end=s.left or "?")
+        route.lines.append(f"{i}. {place} ({kind}) {dates}{extra}")
     sections.append(route)
 
     sections.append(
@@ -153,7 +158,11 @@ def build_note(
         if not items:
             sec.lines.append(t("note.none"))
         for d in items:
-            head = f"[Tier {d.tier}] {d.disease.name}"
+            tier = t(f"tier.{d.tier}").partition(" · ")[0]
+            name = t.disease_field(d.disease, "name")
+            if t.lang == "es" and name != d.disease.name:
+                name += f" / {d.disease.name}"
+            head = f"[{tier}] {name}"
             if d.category == "insufficient":
                 head += f" ({t('level.insufficient')})"
             if d.act_today:
@@ -161,11 +170,11 @@ def build_note(
             sec.lines.append(f"## {head}")
             sec.lines += [f"- {r}" for r in _best_reasons(d, t)]
             if d.disease.red_flag:
-                sec.lines.append(f"{t('note.red_flag')}: {d.disease.red_flag}")
+                sec.lines.append(f"{t('note.red_flag')}: {t.disease_field(d.disease, 'red_flag')}")
             sec.lines += [t("safety." + code) for code in d.safety]
             if d.disease.suggested_tests:
-                sec.lines.append(f"{t('assess.tests')}: {d.disease.suggested_tests}")
-            srcs = _sources(d, t)
+                sec.lines.append(f"{t('assess.tests')}: {t.disease_field(d.disease, 'suggested_tests')}")
+            srcs = _sources(d, t, country_name)
             if srcs:
                 sec.lines.append(f"{t('note.sources')}:")
                 sec.lines += [f"  {s}" for s in srcs]
@@ -174,15 +183,20 @@ def build_note(
     if a.host_alerts:
         host = Section(t("note.host", n=len(a.host_alerts)))
         for h in a.host_alerts:
+            tier = t(f"tier.{h.tier}").partition(" · ")[0]
             host.lines.append(
-                f"## [Tier {h.tier} · {t('host.priority.' + h.priority)}] {t('host.' + h.rule, **h.params)}"
+                f"## [{tier} · {t('host.priority.' + h.priority)}] {t('host.' + h.rule, **h.params)}"
             )
             host.lines += [f"- {t('host.kind.' + x.kind)}: {audit_text(x, t)}" for x in h.audit]
         sections.append(host)
 
     nf = a.by_level(Level.NOT_FLAGGED)
     if nf:
-        sections.append(Section(t("note.not_flagged", n=len(nf)), [", ".join(d.disease.name for d in nf)]))
+        sections.append(
+            Section(
+                t("note.not_flagged", n=len(nf)), [", ".join(t.disease_field(d.disease, "name") for d in nf)]
+            )
+        )
     if fus:
         sections.append(
             Section(t("export.followups"), [f"[{t('priority.' + f.priority)}] {t.followup(f)}" for f in fus])
@@ -191,7 +205,20 @@ def build_note(
     generated = f"{t('export.generated')}: {now:%Y-%m-%d %H:%M} UTC"
     if data_checked:
         generated += f" · {data_checked}"
-    return ClinicalNote(t("note.title"), generated, sections, t("export.footer"))
+    footer = t("export.footer")
+    if t.lang not in ("en", "es"):
+        footer = f"{footer} {t('translation.review')}"
+    return ClinicalNote(t("note.title"), generated, sections, footer, t.lang)
+
+
+_LTR_RUNS = re.compile(
+    r"https?://[^\s)]+|\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2} UTC)?|"
+    r"\d+(?:[.,]\d+)?(?: *[–-] *\d+(?:[.,]\d+)?| +x10\^\d+/L)"
+)
+
+
+def _isolate_ltr(text: str) -> str:
+    return _LTR_RUNS.sub(lambda match: "\u2066" + match[0] + "\u2069", text)
 
 
 def to_text(note: ClinicalNote) -> str:
@@ -201,41 +228,25 @@ def to_text(note: ClinicalNote) -> str:
         out += [ln[3:] if ln.startswith("## ") else ln for ln in s.lines]
         out.append("")
     out.append(note.footer)
-    return "\n".join(out)
+    text = "\n".join(out)
+    return _isolate_ltr(text) if note.language == "ar" else text
 
 
 # ---------------------------------------------------------------- PDF --------
 
-# The PDF uses the built-in Helvetica font (no font file, no network), which
-# covers Latin-1: English and Spanish text are fine. Other characters are
-# replaced by close equivalents so the PDF never fails.
-_REPLACE = {
-    "–": "-",
-    "—": "-",
-    "‘": "'",
-    "’": "'",
-    "“": '"',
-    "”": '"',
-    "…": "...",
-    "→": "->",
-    "≥": ">=",
-    "≤": "<=",
-    "·": "-",
-    "•": "-",
-    "×": "x",
-    "−": "-",
-    " ": " ",
-}
+FONT_DIR = Path(__file__).with_name("fonts")
 
 
-def _latin1(text: str) -> str:
-    text = "".join(_REPLACE.get(c, c) for c in str(text))
-    return text.encode("latin-1", "replace").decode("latin-1")
+@cache
+def _font_glyphs(path: Path) -> frozenset[int]:
+    from fontTools.ttLib import TTFont
+
+    with TTFont(path, lazy=True) as font:
+        return frozenset(font.getBestCmap())
 
 
 def _pdf_md(text: str) -> str:
     """fpdf2 markdown with scientific names in italics; other markers are escaped."""
-    text = _latin1(text)
     for mark in ("**", "__", "--", "~~"):
         text = text.replace(mark, "\\" + mark)
     return _SCI.sub(lambda m: f"__{m.group(0)}__", text)
@@ -248,41 +259,107 @@ def to_pdf(note: ClinicalNote) -> bytes:
     pdf.set_auto_page_break(auto=True, margin=15)
     pdf.set_margins(18, 16, 18)
     pdf.add_page()
+    pdf.set_lang("zh-CN" if note.language == "zh" else note.language)
+    supported = set(_font_glyphs(FONT_DIR / "NotoSans.ttf"))
+    for style, basename in (
+        ("", "NotoSans"),
+        ("B", "NotoSansBold"),
+        ("I", "NotoSansItalic"),
+        ("BI", "NotoSansBoldItalic"),
+    ):
+        pdf.add_font("Noto", style=style, fname=FONT_DIR / f"{basename}.ttf")
+
+    text = to_text(note)
+    fallbacks = []
+    for family, start, end in (
+        ("NotoSansArabic", 0x0600, 0x08FF),
+        ("NotoSansDevanagari", 0x0900, 0x097F),
+        ("NotoSansSC", 0x2E80, 0xFFFF),
+    ):
+        if any(start <= ord(c) <= end for c in text):
+            path = FONT_DIR / f"{family}.ttf"
+            pdf.add_font(family, fname=path)
+            supported.update(_font_glyphs(path))
+            fallbacks.append(family)
+    pdf.set_fallback_fonts(fallbacks, exact_match=False)
+    rtl = note.language == "ar"
+    pdf.set_text_shaping(direction="rtl" if rtl else None)
+    align = "R" if rtl else "L"
+    wrapmode = "CHAR" if note.language == "zh" else "WORD"
+
+    def printable(value: str) -> str:
+        if rtl:
+            value = _isolate_ltr(value)
+        # Avoid renderer warnings that would include unsupported patient-entered glyphs.
+        return "".join(
+            c if ord(c) in supported or c in "\n\u200c\u200d\u2066\u2069" else "\ufffd" for c in value
+        )
+
     navy, muted, red = (13, 43, 82), (90, 100, 112), (160, 40, 40)
     width = pdf.w - pdf.l_margin - pdf.r_margin
 
-    pdf.set_font("Helvetica", "B", 16)
+    pdf.set_font("Noto", "B", 16)
     pdf.set_text_color(*navy)
-    pdf.multi_cell(width, 8, _latin1(note.title), new_x="LMARGIN", new_y="NEXT")
-    pdf.set_font("Helvetica", "", 9)
+    pdf.multi_cell(
+        width, 8, printable(note.title), align=align, wrapmode=wrapmode, new_x="LMARGIN", new_y="NEXT"
+    )
+    pdf.set_font("Noto", "", 9)
     pdf.set_text_color(*muted)
-    pdf.multi_cell(width, 5, _latin1(note.generated), new_x="LMARGIN", new_y="NEXT")
+    pdf.multi_cell(
+        width, 5, printable(note.generated), align=align, wrapmode=wrapmode, new_x="LMARGIN", new_y="NEXT"
+    )
     pdf.ln(2)
 
     for s in note.sections:
+        if pdf.will_page_break(15):
+            pdf.add_page()
         pdf.set_draw_color(200, 208, 218)
         pdf.line(pdf.l_margin, pdf.get_y(), pdf.w - pdf.r_margin, pdf.get_y())
         pdf.ln(2)
-        pdf.set_font("Helvetica", "B", 11.5)
+        pdf.set_font("Noto", "B", 11.5)
         pdf.set_text_color(*navy)
-        pdf.multi_cell(width, 6, _latin1(s.title), new_x="LMARGIN", new_y="NEXT")
+        pdf.multi_cell(
+            width, 6, printable(s.title), align=align, wrapmode=wrapmode, new_x="LMARGIN", new_y="NEXT"
+        )
         for ln in s.lines:
             if ln.startswith("## "):
+                if pdf.will_page_break(13):
+                    pdf.add_page()
                 pdf.ln(1)
-                pdf.set_font("Helvetica", "B", 10.5)
+                pdf.set_font("Noto", "B", 10.5)
                 pdf.set_text_color(*red)
-                pdf.multi_cell(width, 5.5, _pdf_md(ln[3:]), new_x="LMARGIN", new_y="NEXT", markdown=True)
+                pdf.multi_cell(
+                    width,
+                    5.5,
+                    _pdf_md(printable(ln[3:])),
+                    align=align,
+                    wrapmode=wrapmode,
+                    new_x="LMARGIN",
+                    new_y="NEXT",
+                    markdown=True,
+                )
                 continue
-            pdf.set_font("Helvetica", "", 9.5)
+            pdf.set_font("Noto", "", 9.5)
             pdf.set_text_color(30, 39, 51)
             indent = 4 if ln.startswith(("- ", "  ")) else 0
-            pdf.set_x(pdf.l_margin + indent)
+            if ln.startswith("- "):
+                ln = "• " + ln[2:]
+            pdf.set_x(pdf.l_margin + (0 if rtl else indent))
             pdf.multi_cell(
-                width - indent, 4.8, _pdf_md(ln.strip()), new_x="LMARGIN", new_y="NEXT", markdown=True
+                width - indent,
+                4.8,
+                _pdf_md(printable(ln.strip())),
+                align=align,
+                wrapmode=wrapmode,
+                new_x="LMARGIN",
+                new_y="NEXT",
+                markdown=True,
             )
         pdf.ln(2)
 
-    pdf.set_font("Helvetica", "I", 8.5)
+    pdf.set_font("Noto", "I", 8.5)
     pdf.set_text_color(*muted)
-    pdf.multi_cell(width, 4.5, _latin1(note.footer), new_x="LMARGIN", new_y="NEXT")
+    pdf.multi_cell(
+        width, 4.5, printable(note.footer), align=align, wrapmode=wrapmode, new_x="LMARGIN", new_y="NEXT"
+    )
     return bytes(pdf.output())

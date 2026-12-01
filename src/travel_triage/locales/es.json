@@ -393,7 +393,7 @@
   "layer.albopictus": "Aedes albopictus",
   "world.risk_low": "Bajo",
   "world.risk_high": "Alto",
-  "world.risk_res": "Zonas sin color: sin transmisión medible, o sin datos",
+  "world.risk_res": "Las zonas sin sombreado carecen de datos o tienen estimaciones inferiores al umbral de visualización.",
   "map.age": "Antigüedad",
   "fresh.fresh": "Al día",
   "fresh.late": "Con retraso: más de 12 h",
@@ -536,5 +536,18 @@
   "card.title": "Tarjeta de Travel Triage",
   "assess.tiers_title": "Riesgos encontrados por tier",
   "assess.tiers_hint": "Se muestran todas las tarjetas. Primero Tier 1; cada tarjeta conserva su categoría como etiqueta.",
-  "case.edit": "Editar datos del paciente"
+  "case.edit": "Editar datos del paciente",
+  "note.date_range": "del {start} al {end}",
+  "note.pdf_fonts_missing": "Las fuentes necesarias para exportar el PDF no están disponibles. Aún puede descargar el texto.",
+  "translation.review": "Traducción clínica provisional. Verifique las advertencias y recomendaciones en la versión en inglés.",
+  "world.disease_search": "Buscar por nombre o sinónimo de enfermedad",
+  "world.countries": "Países",
+  "map.precision": "Precisión de la ubicación notificada",
+  "map.precision_city": "Ciudad",
+  "map.precision_region": "Región aproximada",
+  "map.precision_country": "Solo país",
+  "map.publisher_colours": "El color indica el tipo de fuente",
+  "map.route_symbols": "Los marcadores numerados indican el orden de las paradas. Las líneas discontinuas indican los tramos con escala. Un borde más grueso indica que el informe se usó en la evaluación.",
+  "map.layer_fraction": "El sombreado más oscuro indica una mayor prevalencia estimada del parásito en el grupo de edad de referencia. Es una estimación poblacional, no un riesgo individual.",
+  "map.layer_probability": "El sombreado más oscuro indica una mayor probabilidad estimada de presencia del vector."
 }

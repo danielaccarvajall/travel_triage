@@ -141,3 +141,15 @@ def test_world_map_renders(ref):
     ]
     html = build_world_map(reports, ref, Translator("en"), today=TODAY).get_root().render()
     assert "Goma" in html
+
+
+def test_country_filter_keeps_only_matching_locations_without_mutating_reports():
+    report = alert("dengue", "BR", alert_id=1)
+    report.places.extend(alert("dengue", "TH").places)
+    other = alert("cholera", "HT", alert_id=2)
+    filtered = filter_alerts([report, other], countries={"TH"}, diseases={"dengue"})
+
+    assert [item.alert_id for item in filtered] == [1]
+    assert [place.country_code for place in filtered[0].places] == ["TH"]
+    assert [place.country_code for place in report.places] == ["BR", "TH"]
+    assert filter_alerts([report, other], countries={"TH"}, diseases={"cholera"}) == []

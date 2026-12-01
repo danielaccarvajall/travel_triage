@@ -10,15 +10,18 @@ from __future__ import annotations
 import csv
 import difflib
 import gzip
+import json
 import re
 import tomllib
 import unicodedata
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache, lru_cache
+from hashlib import sha256
 from pathlib import Path
 
 from .patient import Stop
 from .reference import PROJECT_ROOT
+from .textmatch import name_key as key
 
 PLACES_FILE = PROJECT_ROOT / "data" / "places.csv.gz"
 ALIASES_FILE = PROJECT_ROOT / "config" / "place_aliases.toml"
@@ -29,10 +32,11 @@ WORLD_FILE = PROJECT_ROOT / "data" / "world_countries.geojson"
 _ADMIN_SUFFIX = re.compile(r" (region|province|state|governorate|department|district|county|prefecture)$")
 
 
-def key(text: str) -> str:
-    text = unicodedata.normalize("NFKD", text)
-    text = "".join(ch for ch in text if not unicodedata.combining(ch)).lower()
-    return re.sub(r"\s+", " ", re.sub(r"[^\w ]+", " ", text)).strip()
+@cache
+def _territories(lang: str):
+    from babel import Locale
+
+    return Locale.parse("zh_Hans" if lang == "zh" else lang).territories
 
 
 def _one_edit(a: str, b: str) -> bool:
@@ -68,17 +72,18 @@ class Place:
 
 
 class Gazetteer:
-    def __init__(self, places: list[Place]):
+    def __init__(self, places: list[Place], names=None):
         self.countries: dict[str, Place] = {}
+        self._country_index: dict[str, dict[str, str]] = {}
         self._by_name: dict[tuple[str, str], list[Place]] = {}
         for p in places:
             if p.kind == "country":
                 self.countries[p.country_code] = p
             else:
-                names = {key(p.name)}
+                canonical_names = {key(p.name)}
                 if p.kind == "admin1":  # "Mecca Region" is also found as "Mecca"
-                    names.add(_ADMIN_SUFFIX.sub("", key(p.name)))
-                for n in names:
+                    canonical_names.add(_ADMIN_SUFFIX.sub("", key(p.name)))
+                for n in canonical_names:
                     self._by_name.setdefault((p.country_code, n), []).append(p)
         for lst in self._by_name.values():
             # cities before regions with the same name, then larger first
@@ -86,6 +91,18 @@ class Gazetteer:
         self._names_by_country: dict[str, list[str]] = {}
         for cc, n in self._by_name:
             self._names_by_country.setdefault(cc, []).append(n)
+        self._alternatives: dict[tuple[str, str], list[Place]] = {}
+        self._display: dict[tuple[Place, str], str] = {}
+        self._admin_keys: dict[tuple[str, str], set[str]] = {}
+        for place, alternatives in (names or {}).items():
+            for lang, name, preferred in alternatives:
+                self._alternatives.setdefault((place.country_code, key(name)), []).append(place)
+                if preferred:
+                    self._display.setdefault((place, lang), name)
+                if place.kind == "admin1":
+                    self._admin_keys.setdefault((place.country_code, place.name), set()).add(key(name))
+        for hits in self._alternatives.values():
+            hits.sort(key=lambda p: (p.kind != "city", -p.population))
         self.aliases: dict[tuple[str, str], dict] = {}
         if ALIASES_FILE.exists():
             with open(ALIASES_FILE, "rb") as fh:
@@ -96,8 +113,16 @@ class Gazetteer:
     @classmethod
     def from_file(cls, path: Path = PLACES_FILE) -> Gazetteer:
         places = []
+        translated = {}
+        sidecar = path.with_name("place_names.json.gz")
+        names = {}
+        if sidecar.exists():
+            with gzip.open(sidecar, "rt", encoding="utf-8") as fh:
+                payload = json.load(fh)
+            if payload["snapshot"] == sha256(path.read_bytes()).hexdigest():
+                names = payload["names"]
         with gzip.open(path, "rt", encoding="utf-8", newline="") as fh:
-            for r in csv.DictReader(fh):
+            for index, r in enumerate(csv.DictReader(fh)):
                 elevation = r.get("elevation_m") or ""
                 args = (
                     r["admin1"],
@@ -106,18 +131,46 @@ class Gazetteer:
                     int(r["population"]),
                     int(elevation) if elevation else None,
                 )
-                places.append(Place(r["kind"], r["country_code"], r["name"], *args))
+                place = Place(r["kind"], r["country_code"], r["name"], *args)
+                places.append(place)
+                if str(index) in names:
+                    translated[place] = names[str(index)]
                 if r["ascii_name"] != r["name"]:
                     places.append(Place(r["kind"], r["country_code"], r["ascii_name"], *args))
-        return cls(places)
+        return cls(places, translated)
 
-    def country_name(self, code: str) -> str:
+    def country_name(self, code: str, lang: str = "en") -> str:
         p = self.countries.get(code)
+        if p and lang != "en":
+            return _territories(lang).get(code, p.name)
         return p.name if p else code
 
-    def country_options(self) -> list[tuple[str, str]]:
-        """[(code, name)] sorted by name, for a drop-down."""
-        return sorted(((c, p.name) for c, p in self.countries.items()), key=lambda x: x[1])
+    def _country_codes(self, lang: str) -> dict[str, str]:
+        if lang in self._country_index:
+            return self._country_index[lang]
+        codes = {}
+        for code, place in self.countries.items():
+            for name in (place.name, _territories("en").get(code, ""), self.country_name(code, lang)):
+                if name:
+                    k = key(name)
+                    codes[k] = code if codes.get(k, code) == code else ""
+        self._country_index[lang] = codes
+        return codes
+
+    def country_code(self, name: str, lang: str = "en") -> str | None:
+        """Resolve ISO codes or exact country names in the selected locale."""
+        if not isinstance(name, str):
+            return None
+        if name.strip().upper() in self.countries:
+            return name.strip().upper()
+        return self._country_codes(lang).get(key(name)) or None
+
+    def country_options(self, lang: str = "en") -> list[tuple[str, str]]:
+        """Stable ISO values with human-readable labels."""
+        return sorted(((c, self.country_name(c, lang)) for c in self.countries), key=lambda x: key(x[1]))
+
+    def display_name(self, place: Place, lang: str) -> str:
+        return self._display.get((place, lang), place.name)
 
     def find(self, country_code: str, place: str) -> Place | None:
         """Best match for a typed place inside a country, or None.
@@ -131,7 +184,7 @@ class Gazetteer:
         hit = self._find_exact(country_code, place)
         if hit:
             return hit
-        parts = [place, *[x for x in place.split(",") if x.strip()]]
+        parts = [place, *[x for x in re.split(r"[,，、،]", place) if x.strip()]]
         for part in parts:
             spec = self.aliases.get((country_code, key(part)))
             if spec and "same_as" in spec:
@@ -152,7 +205,7 @@ class Gazetteer:
         names = self._names_by_country.get(country_code, [])
         for part in parts:
             k = key(part)
-            if len(k) < 4:
+            if len(k) < 4 or any(c.isalpha() and not unicodedata.name(c, "").startswith("LATIN ") for c in k):
                 continue
             # One slip of the keyboard (a swapped, missing, extra or wrong letter): the
             # most populous such place. Then a looser spelling match.
@@ -166,16 +219,21 @@ class Gazetteer:
 
     def _find_exact(self, country_code: str, place: str) -> Place | None:
         # "Ubud, Bali" -> try "Ubud" first, then "Bali"
-        parts = [part.strip() for part in place.split(",") if part.strip()]
+        parts = [part.strip() for part in re.split(r"[,，、،]", place) if part.strip()]
         for part in [place, *parts]:
-            hits = self._by_name.get((country_code, key(part)))
-            if hits:
-                # "Buenaventura, Valle del Cauca": prefer the town in the region typed.
-                others = {key(x) for x in parts if key(x) != key(part)}
-                for h in hits:
-                    if others and (key(h.admin1) in others or _ADMIN_SUFFIX.sub("", key(h.admin1)) in others):
-                        return h
-                return hits[0]
+            name = key(part)
+            canonical = self._by_name.get((country_code, name), [])
+            alternatives = self._alternatives.get((country_code, name), [])
+            others = {key(x) for x in parts if key(x) != name}
+            for hit in (*canonical, *alternatives):
+                admin = key(hit.admin1)
+                region_names = self._admin_keys.get((country_code, hit.admin1), set())
+                if others & ({admin, _ADMIN_SUFFIX.sub("", admin)} | region_names):
+                    return hit
+            if canonical:
+                return canonical[0]
+            if alternatives:
+                return alternatives[0]
         return None
 
     def locate(self, stop: Stop) -> Stop:

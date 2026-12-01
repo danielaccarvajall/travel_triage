@@ -326,7 +326,7 @@
   "layer.albopictus": "Aedes albopictus",
   "world.risk_low": "Low",
   "world.risk_high": "High",
-  "world.risk_res": "Areas with no colour: no measurable transmission, or no data",
+  "world.risk_res": "Unshaded areas have missing data or estimates below the display threshold.",
   "map.age": "Age",
   "fresh.fresh": "Up to date",
   "fresh.late": "Late: over 12 h",
@@ -468,5 +468,18 @@
   "card.title": "Travel Triage Card",
   "assess.tiers_title": "Matched risks by tier",
   "assess.tiers_hint": "Every card is shown. Tier 1 first; each card keeps its category as a label.",
-  "case.edit": "Edit patient details"
+  "case.edit": "Edit patient details",
+  "note.date_range": "{start} to {end}",
+  "note.pdf_fonts_missing": "The fonts needed for PDF export are unavailable. The text download is still available.",
+  "translation.review": "Draft clinical translation. Verify warnings and recommendations against the English version.",
+  "world.disease_search": "Search by disease name or alias",
+  "world.countries": "Countries",
+  "map.precision": "Reported location precision",
+  "map.precision_city": "City",
+  "map.precision_region": "Approximate region",
+  "map.precision_country": "Country only",
+  "map.publisher_colours": "Report colours show publisher type",
+  "map.route_symbols": "Numbered pins show stop order. Dashed lines show legs involving a transit. A thicker report outline marks evidence used in the assessment.",
+  "map.layer_fraction": "Darker shading shows higher estimated parasite prevalence in the reference age group. This is a population estimate, not an individual risk.",
+  "map.layer_probability": "Darker shading shows a higher estimated probability that the vector is present."
 }

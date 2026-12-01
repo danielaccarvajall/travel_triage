@@ -86,6 +86,7 @@ The medication classes, laboratory thresholds and rules are plain data in `confi
 
 **3. Map and clinical note.** Below the card, at full width:
 - a **map** of the route and nearby reports. City, region and country precision are drawn differently, so a rough location never looks exact;
+- **multilingual assessment** with nine interface languages, offline travel-name lookups and Unicode clinical notes. See [multilingual support and clinical review](docs/multilingual.md).
 - a **note for the patient record** listing the route, each result with its tier and reasons, suggested tests and dated sources. It can be copied as text or downloaded as a PDF, and is built in memory, never saved.
 
 ### Demo patients (all synthetic)

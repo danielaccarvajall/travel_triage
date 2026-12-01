@@ -296,3 +296,56 @@ def test_after_assess_the_left_pane_shows_the_case_and_edit_brings_the_form_back
     assert not at.exception
     assert not any(".st-key-intake_wrap { display: none; }" in m.value for m in at.markdown)
     assert at.session_state["age"] == 61  # answers kept
+
+
+def test_demo_placeholder_from_old_session_recovers_on_language_change():
+    pytest.importorskip("streamlit_folium")
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(APP), default_timeout=120)
+    at.session_state["demo_choice"] = "— enter a new patient —"
+    at.session_state["lang"] = "de"
+    at.run()
+    assert not at.exception
+    assert at.sidebar.selectbox(key="demo_choice").value is None
+    at.selectbox(key="lang").set_value("en").run()
+    assert not at.exception
+    assert at.sidebar.selectbox(key="demo_choice").value is None
+
+
+def test_worldwide_country_filter_scopes_table_and_report_counts(monkeypatch):
+    from datetime import date
+
+    from app_helpers import alert
+
+    report = alert("dengue", "BR", alert_id=1)
+    report.published = date.today()
+    report.places.extend(alert("dengue", "AT").places)
+    other = alert("cholera", "HT", alert_id=2)
+    other.published = date.today()
+    monkeypatch.setattr("travel_triage.alerts.load_alerts", lambda _url: ([report, other], []))
+
+    pytest.importorskip("streamlit_folium")
+    import streamlit as st
+    from streamlit.testing.v1 import AppTest
+
+    st.cache_data.clear()
+    try:
+        at = AppTest.from_file(str(APP), default_timeout=120).run()
+        at.radio(key="view").set_value("world").run()
+        assert len(at.dataframe[-1].value) == 2
+
+        at.multiselect(key="world_countries").select("AT").run()
+        assert not at.exception
+        assert at.dataframe[-1].value["Place"].tolist() == ["Austria"]
+        tiles = next(m.value for m in at.markdown if "tt-tiles four" in m.value)
+        assert "<div class='n'>1</div><div class='l'>countries</div>" in tiles
+        assert any("Report colours show publisher type" in m.value for m in at.markdown)
+        assert any("estimated parasite prevalence" in m.value for m in at.markdown)
+
+        at.selectbox(key="lang").set_value("de").run()
+        assert not at.exception
+        assert at.multiselect(key="world_countries").value == ["AT"]
+        assert at.dataframe[-1].value.iloc[:, 2].tolist() == ["Österreich"]
+    finally:
+        st.cache_data.clear()

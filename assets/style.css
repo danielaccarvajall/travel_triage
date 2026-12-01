@@ -322,6 +322,12 @@ iframe[title*="st_folium"], [data-testid="stCustomComponentV1"] { border-radius:
   padding: .7rem .95rem; font-size: .85rem; color: #475569; line-height: 1.55; margin: .2rem 0 .6rem; }
 .tt-map-note .tt-i { color: var(--tt-teal); margin-top: .15rem; }
 .tt-map-note b { color: var(--tt-navy); }
+.tt-map-key { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .85rem; margin-bottom: .2rem; }
+.tt-map-key span { display: inline-flex; align-items: center; gap: .3rem; }
+.tt-map-symbol { display: inline-block; width: .75rem; height: .75rem; flex: none; border: 1px solid currentColor; }
+.tt-map-symbol.city { width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
+.tt-map-symbol.region { border-radius: 50%; border-style: dashed; }
+.tt-map-symbol.country { background: var(--tt-line); }
 
 /* ---------- sidebar: dark application navigation panel ---------- */
 /* colours of the panel itself come from [theme.sidebar] in .streamlit/config.toml */
@@ -579,7 +585,7 @@ iframe[title*="st_folium"], [data-testid="stCustomComponentV1"] { border-radius:
 .st-key-topnav [data-testid="stRadioOption"] { position: relative; margin: 0 !important; padding: .55rem 1.05rem; border-radius: 11px;
   cursor: pointer; transition: background var(--tt-ease), color var(--tt-ease), transform var(--tt-ease); }
 .st-key-topnav [data-testid="stRadioOption"] > div > div:first-child:not([data-testid]) { display: none; }
-.st-key-topnav [data-testid="stRadioOption"] p { font-weight: 600; color: #475569; font-size: .97rem; white-space: nowrap; }
+.st-key-topnav [data-testid="stRadioOption"] p { font-weight: 600; color: #475569; font-size: .97rem; }
 .st-key-topnav [data-testid="stRadioOption"] p span[data-testid="stIconMaterial"], .st-key-topnav [data-testid="stRadioOption"] p span { vertical-align: -0.2em; }
 .st-key-topnav [data-testid="stRadioOption"]::after { content: ""; position: absolute; left: 1rem; right: 1rem; bottom: .25rem; height: 2px;
   border-radius: 2px; background: var(--tt-teal); transform: scaleX(0); transition: transform 200ms ease; }
@@ -705,9 +711,10 @@ p, li, .stMarkdown { line-height: 1.6; }
 .st-key-topnav { padding: .5rem .6rem !important; }
 .st-key-topnav [data-testid="stElementContainer"]:has([data-testid="stRadio"]), .st-key-topnav [data-testid="stRadio"] { width: 100% !important; }
 .st-key-topnav [role="radiogroup"] { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; width: 100%; }
-.st-key-topnav [data-testid="stRadioOption"] { justify-content: center; padding: .8rem 1rem !important; border-radius: 12px;
+.st-key-topnav [data-testid="stRadioOption"] { justify-content: center; align-items: center; min-width: 0; padding: .8rem 1rem !important; border-radius: 12px;
   background: #FBF8F2; border: 1px solid var(--tt-line); min-height: 3.3rem; }
-.st-key-topnav [data-testid="stRadioOption"] p { font-size: 1.12rem !important; font-weight: 700; color: var(--tt-navy) !important; }
+.st-key-topnav [data-testid="stRadioOption"] p { font-size: 1.12rem !important; font-weight: 700; color: var(--tt-navy) !important;
+  min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
 .st-key-topnav [data-testid="stRadioOption"] p span[data-testid="stIconMaterial"] { font-size: 1.35rem !important; margin-right: .2rem; color: var(--tt-teal); }
 .st-key-topnav [data-testid="stRadioOption"]::after { left: 1.5rem; right: 1.5rem; bottom: .35rem; height: 3px; background: var(--tt-teal); }
 .st-key-topnav [data-testid="stRadioOption"]:hover { background: #fff; border-color: #CFE3DF; }
@@ -718,14 +725,13 @@ p, li, .stMarkdown { line-height: 1.6; }
 .st-key-topnav [data-baseweb="select"] > div { min-height: 2.6rem; font-size: .95rem; }
 @media (max-width: 1200px) {
   .st-key-topnav [data-testid="stRadioOption"] { padding: .65rem .5rem !important; }
-  .st-key-topnav [data-testid="stRadioOption"] { min-width: 0; }
-  .st-key-topnav [data-testid="stRadioOption"] p { font-size: 1rem !important; white-space: normal; line-height: 1.2; }
+  .st-key-topnav [data-testid="stRadioOption"] p { font-size: 1rem !important; }
 }
 @media (max-width: 760px) {
   .st-key-topnav [role="radiogroup"] { grid-template-columns: 1fr; }
 }
 .st-key-topnav [data-testid="stRadioOption"] > div, .st-key-topnav [data-testid="stRadioOption"] [data-testid="stMarkdownContainer"] {
-  width: 100%; display: flex; justify-content: center; text-align: center; }
+  width: 100%; min-width: 0; display: flex; justify-content: center; text-align: center; }
 
 /* ---- GP record (synthetic FHIR) and record / medication checks ---- */
 .tt-gp { background: #fff; border: 1px solid var(--tt-line); border-top: 3px solid var(--tt-teal); border-radius: var(--tt-radius);
@@ -931,3 +937,10 @@ table.tt-gp-labs { width: 100%; border-collapse: collapse; font-size: .93rem; li
 .tt-gp-val { white-space: normal; }
 .tt-gp-flag { display: inline-block; }
 table.tt-gp-labs { table-layout: auto; overflow-wrap: break-word; }
+
+/* OS fonts keep multilingual text local. Leave the map and chart scales LTR. */
+.stApp, [data-testid="stSidebar"] {
+  font-family: "DM Sans", "Segoe UI", Arial, "Noto Sans SC", "Noto Sans Arabic",
+    "Noto Sans Devanagari", "PingFang SC", "Microsoft YaHei", "Geeza Pro",
+    "Kohinoor Devanagari", Mangal, sans-serif;
+}

@@ -1,0 +1,57 @@
+import pytest
+
+from outbreak_collector.enrich.geo import Gazetteer
+
+
+@pytest.fixture(scope="module")
+def alias_gazetteer():
+    return Gazetteer(
+        {
+            "GB": "United Kingdom",
+            "US": "United States",
+            "CD": "Democratic Republic of the Congo",
+            "CG": "Republic of the Congo",
+            "CI": "Côte d'Ivoire",
+            "TR": "Türkiye",
+            "MM": "Myanmar",
+            "SZ": "Eswatini",
+            "CZ": "Czechia",
+            "CV": "Cabo Verde",
+            "TL": "Timor-Leste",
+            "DE": "Germany",
+        },
+        [],
+        [],
+    )
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("UK", "GB"),
+        ("U.K.", "GB"),
+        ("USA", "US"),
+        ("United States of America", "US"),
+        ("DRC", "CD"),
+        ("Congo-Kinshasa", "CD"),
+        ("Congo-Brazzaville", "CG"),
+        ("Ivory Coast", "CI"),
+        ("Cote d’Ivoire", "CI"),
+        ("Turkey", "TR"),
+        ("Burma", "MM"),
+        ("Swaziland", "SZ"),
+        ("Czech Republic", "CZ"),
+        ("Cape Verde", "CV"),
+        pytest.param("East Timor", "TL"),
+        ("germany", "DE"),
+        ("GERMANY", "DE"),
+        (" Germany ", "DE"),
+        ("Deutschland", "DE"),
+        ("Allemagne", "DE"),
+        ("Alemania", "DE"),
+        ("Atlantis", None),
+        ("", None),
+    ],
+)
+def test_country_normalisation(alias_gazetteer, value, expected):
+    assert alias_gazetteer.country_code(value) == expected

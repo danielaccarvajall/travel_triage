@@ -70,7 +70,7 @@ class Enricher:
         now = now or datetime.now(UTC)
         body = item.full_text
         disease_title, disease_body = connector.disease_match_inputs(item)
-        matched = self.diseases.match(disease_title, disease_body)
+        matched = self.diseases.match_report(disease_title, disease_body)
         if not connector.accept(item, [d.id for d in matched]):
             return []
         geo_title, geo_body, geo_hints = connector.geo_match_inputs(item)
