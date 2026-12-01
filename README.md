@@ -148,7 +148,7 @@ flowchart LR
 
 ### Part A: outbreak alert collector (`src/outbreak_collector/`)
 
-A GitHub Actions job runs about every 6 hours and collects the sources that are due; the **Run workflow** button refreshes every source on demand, for example just before a demo (see [docs/collector.md](docs/collector.md#schedule)).
+A GitHub Actions job wakes up about every hour and collects only the sources that are due. Each run starts the next one itself, because GitHub often delays or skips scheduled runs; the **Run workflow** button refreshes every source on demand, for example just before a demo (see [docs/collector.md](docs/collector.md#schedule)).
 - **Sources:** seven connectors, one file each in `src/outbreak_collector/connectors/`. PAHO publishes its alerts as PDF documents; their text is extracted and cached on disk, so the same document is not processed again on every run.
 - **Schedule** (set in `config/collection_schedule.toml`): each source has its own interval, and a run collects only the sources that are due.
 - **Extraction:** for each report it works out **which disease** (from a reference table of 39 diseases, `config/disease_reference.csv`) and **where** (country, region or city), using GeoNames and spaCy (an open-source natural language processing library). Each place records how it was found, for example "country stated by the source" or "region identified in the text".
@@ -261,7 +261,7 @@ Incubation periods, symptoms, tests and red flags come from `config/disease_refe
 ## Reliability and roadmap to production
 
 **Already in place**
-- **Monitoring.** After each collection, and every ~6 hours, a health check looks at every source. If one fails or its data is over 24 hours old, a GitHub issue opens and e-mails the owner; it closes itself when the problem is gone.
+- **Monitoring.** After each collection, and every ~3 hours, a health check looks at every source. If one fails or its data is over 24 hours old, a GitHub issue opens and e-mails the owner; it closes itself when the problem is gone.
 - **Source changes.** A weekly live test against the real websites opens an issue if a source changes its format.
 - **Risk maps.** A monthly workflow rebuilds the local risk layers.
 - **Quality.** Every pull request runs lint (ruff) and the offline tests, including the expected result of each reference scenario. Dependabot proposes dependency and security updates weekly.

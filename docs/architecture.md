@@ -51,7 +51,7 @@ Design choices:
 | A source is down or blocks us | The run continues with the other sources. `source_runs` records the error. The health check reports the source as failing, which opens a `data-health` issue. |
 | A source redesigns its website | The weekly live test (`pytest -m live`) fails and opens a `source-changed` issue. Offline tests cannot see this, because they use saved pages. |
 | A listing suddenly looks empty or half-empty | Nothing is marked as "no longer listed", because a broken page must not look like outbreaks ending. |
-| GitHub skips or delays scheduled runs | The collection runs every 6 hours (fewer runner minutes, as the repository is private) and can be started by hand before a demo. A separate health workflow checks the committed data every ~6 hours. Data older than 24 hours opens an issue. The app shows a "data may be out of date" banner from `check_health()`. |
+| GitHub skips or delays scheduled runs | Each collection run starts the next one itself after about an hour (`timer` job), and the hourly cron only restarts that chain if it stops. It can also be started by hand before a demo. A separate health workflow checks the committed data every ~3 hours. Data older than 24 hours opens an issue. The app shows a "data may be out of date" banner from `check_health()`. |
 | ECDC rate-limits us | An 8-second pause per request applies. Partial results are kept, and failed detail pages are retried on the next run. |
 
 Each issue is assigned to the repository owner, so GitHub e-mails them, and it closes itself when the check passes again. Locally, `python -m outbreak_collector health` prints the same report and exits with 1 on a problem.
