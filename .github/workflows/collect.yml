@@ -5,23 +5,28 @@
 # dashboard can read the file straight from the repository. For a hackathon
 # prototype this is the simplest reliable option ("git scraping").
 #
-# Timing: the repository is private, and GitHub Actions on private
-# repositories is free only up to 2,000 runner minutes a month. A collection
-# takes about 5 minutes, so the workflow runs every 6 hours (about 600 minutes
-# a month). GitHub runs `schedule` triggers on a best-effort basis and can
-# delay or drop some; the app shows each source's real last update time, and
-# the "Run workflow" button collects every source at once when fresh data is
-# needed (for example just before a demo).
+# Timing: GitHub runs `schedule` triggers on a best-effort basis, and for this
+# repository it delays or drops most of them. Between 27 Nov and 1 Dec 2026
+# the 6-hourly cron below started about 2 runs a day instead of 4, up to
+# 4.5 hours late. So the cron is not the main clock. Instead each run ends
+# with a `timer` job that waits about an hour and then starts the next run
+# itself (`workflow_dispatch` with scope=due). Runs started this way are not
+# subject to the scheduler's delays. Waiting uses runner time, which is free
+# and unlimited because the repository is public.
+# The hourly cron stays as a backup that restarts the chain if it ever stops
+# (for example after a GitHub outage). Only one timer can exist at a time, so
+# the cron and manual runs never create parallel chains.
 #
-# Each scheduled run collects only the sources whose interval in
-# config/collection_schedule.toml has passed (`collect --due`). The "Run
-# workflow" button collects every source.
+# Each automatic run collects only the sources whose interval in
+# config/collection_schedule.toml has passed (`collect --due`), so no source
+# is queried more often than its interval. The "Run workflow" button collects
+# every source. The app shows each source's real last update time.
 name: Collect outbreak alerts
 
 on:
   schedule:
-    - cron: "17 */6 * * *"   # every 6 hours at :17 UTC (best effort)
-  workflow_dispatch:          # "Run workflow" button (all sources)
+    - cron: "17 * * * *"     # backup clock: every hour at :17 UTC, when GitHub runs it
+  workflow_dispatch:          # "Run workflow" button (all sources), and the timer job (due)
     inputs:
       scope:
         description: "Which sources to collect"
@@ -32,6 +37,7 @@ on:
 permissions:
   contents: write             # needed to push the updated database
   issues: write               # needed to open/close the monitoring issue
+  actions: write              # needed by the timer job to start the next run
 
 jobs:
   collect:
@@ -143,3 +149,36 @@ jobs:
       - name: Fail the run if data is unhealthy, or collection or saving failed
         if: always() && (steps.health.outcome != 'success' || steps.collect.outcome != 'success' || steps.commit.outcome != 'success')
         run: exit 1
+
+  # ---- clock ------------------------------------------------------------
+  # Waits about an hour after the collection, then starts the next run. This
+  # keeps collecting even when GitHub delays or drops the cron above. It runs
+  # whether or not the collection succeeded (a failure is reported by the
+  # issue above), but not when the run was cancelled.
+  # cancel-in-progress: a newer timer (from a cron or manual run) cancels the
+  # older one, so there is always exactly one chain of runs. A cancelled timer
+  # shows as "cancelled" in the Actions tab; that is expected, not an error.
+  # Starting a run with the built-in GITHUB_TOKEN is allowed for
+  # workflow_dispatch, so no personal token or secret is needed.
+  timer:
+    needs: collect
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    concurrency:
+      group: collect-timer
+      cancel-in-progress: true
+    steps:
+      - name: Wait about an hour
+        run: sleep 3300
+      - name: Start the next collection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Retry a few times: if this call fails, the chain stops until the
+          # hourly backup cron restarts it.
+          for attempt in 1 2 3 4 5; do
+            gh workflow run collect.yml --repo "${{ github.repository }}" --ref main -f scope=due && exit 0
+            echo "Attempt $attempt failed; retrying"; sleep $((attempt * 15))
+          done
+          exit 1

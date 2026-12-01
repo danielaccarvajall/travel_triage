@@ -10,7 +10,7 @@ A clinician in Accident and Emergency (A&E) or general practice sees an unwell r
 
 ![Overview page](docs/images/overview.jpg)
 
-**Contents:** [The problem](#the-problem) · [The app](#the-app) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Privacy](#privacy) · [Data sources and licences](#data-sources-and-licences) · [Limitations](#limitations) · [Reliability and roadmap to production](#reliability-and-roadmap-to-production) · [Repository layout](#repository-layout)
+**Contents:** [The problem](#the-problem) · [The app](#the-app) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Privacy](#privacy) · [Data sources and attribution](#data-sources-and-attribution) · [Limitations](#limitations) · [Reliability and roadmap to production](#reliability-and-roadmap-to-production) · [Repository layout](#repository-layout) · [Copyright](#copyright)
 
 ## The problem
 
@@ -169,7 +169,7 @@ flowchart LR
 
 ### Part A: outbreak alert collector (`src/outbreak_collector/`)
 
-A GitHub Actions job runs about every 6 hours and collects the sources that are due; the **Run workflow** button refreshes every source on demand, for example just before a demo (see [docs/collector.md](docs/collector.md#schedule)).
+A GitHub Actions job wakes up about every hour and collects only the sources that are due. Each run starts the next one itself, because GitHub often delays or skips scheduled runs; the **Run workflow** button refreshes every source on demand, for example just before a demo (see [docs/collector.md](docs/collector.md#schedule)).
 - **Sources:** seven connectors, one file each in `src/outbreak_collector/connectors/`. PAHO publishes its alerts as PDF documents; their text is extracted and cached on disk, so the same document is not processed again on every run.
 - **Schedule** (set in `config/collection_schedule.toml`): each source has its own interval, and a run collects only the sources that are due.
 - **Extraction:** for each report it works out **which disease** (from a reference table of 39 diseases, `config/disease_reference.csv`) and **where** (country, region or city), using GeoNames and spaCy (an open-source natural language processing library). Each place records how it was found, for example "country stated by the source" or "region identified in the text".
@@ -242,7 +242,9 @@ The deployed app reads `data/alerts.db` and `config/outbreak_signals.json` from 
 - **Public data only in the collector.** It handles only public information, and its job commits nothing but the alert database files.
 - **Clinical use:** run the app inside the hospital network rather than on a public cloud.
 
-## Data sources and licences
+## Data sources and attribution
+
+Third-party data, maps, fonts and icons are **not** covered by this project's copyright notice. Each stays under its own licence, listed below, and is credited wherever it is shown in the app (alert cards, map corners and the page footer).
 
 | Source | Used for | Licence |
 |---|---|---|
@@ -253,16 +255,18 @@ The deployed app reads `data/alerts.db` and `config/outbreak_signals.json` from 
 | UKHSA outbreaks under monitoring (GOV.UK) | weekly global outbreak surveillance | Open Government Licence v3 |
 | NaTHNaC TravelHealthPro outbreak surveillance | outbreak reports for UK travel health professionals | © NaTHNaC, cited |
 | UK FCDO foreign travel advice (GOV.UK) | context only, never counted as an outbreak | Open Government Licence v3 |
-| Malaria Atlas Project | *P. falciparum* and *P. vivax* risk maps (~5 km) | CC BY 4.0 |
-| GeoNames | place names, coordinates and elevation | CC BY 4.0 |
+| Malaria Atlas Project | *P. falciparum* and *P. vivax* risk maps (~5 km) | CC BY 4.0, attribution required |
+| GeoNames ([geonames.org](https://www.geonames.org)) | place names, coordinates and elevation | CC BY 4.0, attribution required |
 | Natural Earth | country borders, header map | public domain |
-| Esri World Light Gray and Dark Gray Canvas | map background | Esri terms of use, with attribution |
+| Esri World Light Gray and Dark Gray Canvas | map background | Esri terms of use; © Esri, HERE, Garmin, © OpenStreetMap contributors and the GIS User Community |
 | Plus Jakarta Sans, DM Sans, Barlow Condensed | interface fonts | SIL Open Font Licence 1.1 |
-| Noto Sans, Noto Sans Arabic, Noto Sans Devanagari, Noto Sans SC | bundled PDF fonts | SIL Open Font Licence 1.1 |
+| Noto Sans (Latin, Arabic, Devanagari, Simplified Chinese) | PDF clinical note | SIL Open Font Licence 1.1 |
 | Tabler Icons | interface icons | MIT |
 | Logo and illustrations in `static/img/` | header, navigation bar and shortcut card | original artwork for this project |
 
 Incubation periods, symptoms, tests and red flags come from `config/disease_reference.csv`, checked against CDC and WHO. Endemic areas (`config/endemic_areas.toml`) are a provisional, country-level simplification of CDC Yellow Book and WHO information. `config/local_areas.toml` adds about 40 hand-checked city-level exceptions. The record checks in `config/host_rules.toml` link their source (WHO or UK government guidance) on each alert.
+
+WHO and PAHO content is © the World Health Organization and the Pan American Health Organization. Every alert in the app names its publisher and links to the original report, and no agency logos are used. CDC content is a US government work. UK government content (UKHSA, FCDO) is © Crown copyright under the Open Government Licence v3.0. NaTHNaC content is © NaTHNaC, linked and cited.
 
 ## Limitations
 
@@ -283,7 +287,7 @@ Incubation periods, symptoms, tests and red flags come from `config/disease_refe
 ## Reliability and roadmap to production
 
 **Already in place**
-- **Monitoring.** After each collection, and every ~6 hours, a health check looks at every source. If one fails or its data is over 24 hours old, a GitHub issue opens and e-mails the owner; it closes itself when the problem is gone.
+- **Monitoring.** After each collection, and every ~3 hours, a health check looks at every source. If one fails or its data is over 24 hours old, a GitHub issue opens and e-mails the owner; it closes itself when the problem is gone.
 - **Source changes.** A weekly live test against the real websites opens an issue if a source changes its format.
 - **Risk maps.** A monthly workflow rebuilds the local risk layers.
 - **Quality.** Every pull request runs Ruff and the offline tests. Coverage includes the reference scenarios, multilingual input and risk equivalence, Unicode exports, the exposure timeline, transit reassessment and signal review. Dependabot proposes dependency and security updates weekly.
@@ -326,3 +330,7 @@ See [docs/architecture.md](docs/architecture.md) for the full roadmap and [CONTR
 | `static/`, `assets/` | fonts, logo, illustrations, icons and the stylesheet |
 | `docs/` | technical reference and screenshots |
 | `tests/` | offline tests for both parts |
+
+## Copyright
+
+Copyright © 2026 The Travel Triage team. All rights reserved. This repository is public for evaluation and demonstration only; see [LICENSE](LICENSE). Third-party data keeps its own licence (see [Data sources and attribution](#data-sources-and-attribution)).

@@ -1,7 +1,7 @@
 {
   "_language_name": "Italiano",
   "act_today.help": "Malattia grave per cui le indicazioni richiedono di intervenire in giornata. L’avviso non indica una probabilità.",
-  "app.credits": "I caratteri di carattere: Plus Jakarta Sans, DM Sans e Barlow Condensed (SIL Open Font License). Icone: Tabler Icons (MIT). Mappa di intestazione disegnata da Natural Earth (dominio pubblico). confini dei paesi: Natural Earth (dominio pubblico). sfondo della mappa © Esri, HERE, Garmin, © contribuenti di OpenStreetMap e la Community degli utenti GIS.",
+  "app.credits": "I caratteri di carattere: Plus Jakarta Sans, DM Sans e Barlow Condensed (SIL Open Font License). Icone: Tabler Icons (MIT). Mappa di intestazione disegnata da Natural Earth (dominio pubblico). confini dei paesi: Natural Earth (dominio pubblico). sfondo della mappa © Esri, HERE, Garmin, © contribuenti di OpenStreetMap e la Community degli utenti GIS. Nomi dei luoghi: GeoNames (CC BY 4.0). Mappe del rischio di malaria: Malaria Atlas Project (CC BY 4.0). Rapporti sulle epidemie © dei rispettivi editori (WHO, PAHO, ECDC, CDC, UKHSA, FCDO, NaTHNaC), collegati a ogni allerta.",
   "app.disclaimer": "**Solo per supporto decisionale.** Lo strumento offre indicazioni ai clinici. Non formula diagnosi né prende decisioni. Le regole sono semplificate e i dati possono essere incompleti o non aggiornati. I sintomi possono essere indipendenti dal viaggio. Usare sempre il giudizio clinico e seguire le indicazioni locali, ad esempio dell’UKHSA o degli specialisti in infettivologia.",
   "app.kicker": "Supporto alla decisione clinica per i viaggiatori di ritorno",
   "app.language": "Lingua",

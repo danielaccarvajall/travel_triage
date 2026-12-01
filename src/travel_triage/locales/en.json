@@ -189,7 +189,7 @@
   "hero.title_a": "Every trip,",
   "hero.title_b": "checked against today's outbreaks.",
   "app.kicker": "Clinical decision support for returning travellers",
-  "app.credits": "Typefaces: Plus Jakarta Sans, DM Sans and Barlow Condensed (SIL Open Font Licence). Icons: Tabler Icons (MIT). Header map drawn from Natural Earth (public domain). Country borders: Natural Earth (public domain). Map background © Esri, HERE, Garmin, © OpenStreetMap contributors and the GIS User Community.",
+  "app.credits": "Typefaces: Plus Jakarta Sans, DM Sans and Barlow Condensed (SIL Open Font Licence). Icons: Tabler Icons (MIT). Header map drawn from Natural Earth (public domain). Country borders: Natural Earth (public domain). Map background © Esri, HERE, Garmin, © OpenStreetMap contributors and the GIS User Community. Place names: GeoNames (CC BY 4.0). Malaria risk maps: Malaria Atlas Project (CC BY 4.0). Outbreak reports © their publishers (WHO, PAHO, ECDC, CDC, UKHSA, FCDO, NaTHNaC), linked on each alert.",
   "patient.pregnant_help": "Required for women aged 12 to 55. Leave as 'Not asked' otherwise.",
   "form.choose": "Choose…",
   "form.choose_none_ok": "Choose… (leave empty if none)",

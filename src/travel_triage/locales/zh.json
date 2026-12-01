@@ -1,7 +1,7 @@
 {
   "_language_name": "简体中文",
   "act_today.help": "指南要求在当天处理的严重疾病。这是警示，不是感染概率。",
-  "app.credits": "字体:加上雅加达无线字体,DM无线字体和  缩 (SIL开字体许可证).图标:表标图标 (MIT).标题地图从自然地球 (公共域).国家边界:自然地球 (公共域).地图背景 © Esri, HERE, Garmin, © OpenStreetMap贡献者和GIS用户社区.",
+  "app.credits": "字体:加上雅加达无线字体,DM无线字体和  缩 (SIL开字体许可证).图标:表标图标 (MIT).标题地图从自然地球 (公共域).国家边界:自然地球 (公共域).地图背景 © Esri, HERE, Garmin, © OpenStreetMap贡献者和GIS用户社区.地名:GeoNames (CC BY 4.0)。疟疾风险地图:Malaria Atlas Project (CC BY 4.0)。疫情报告 © 各发布机构 (WHO, PAHO, ECDC, CDC, UKHSA, FCDO, NaTHNaC),每条警报均附链接。",
   "app.disclaimer": "**仅用于辅助决策。** 本工具为临床人员提供提示，不作诊断或决定。规则经过简化，数据可能不完整或过时。症状可能与旅行无关。请始终结合临床判断和当地指南，例如英国卫生安全局（UKHSA）或感染科专科建议。",
   "app.kicker": "返回旅行者的临床决策支持",
   "app.language": "语言",
