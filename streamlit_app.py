@@ -157,11 +157,9 @@ def cache_state() -> dict:
 # the previous code. Rebuild them whenever the code or data changed
 # (see src/travel_triage/version.py).
 refresh_if_changed(
-refresh_if_changed(
     cache_state(),
     code_version(),
     [reference, gazetteer, disease_matcher, alerts_and_status, data_health],
-)
 )
 ref, gaz = reference(), gazetteer()
 alerts, statuses, alerts_ok = alerts_and_status()
@@ -1576,7 +1574,15 @@ def render_overview() -> None:
     # ---- experimental outbreak intelligence ----
     render_intelligence(
         alerts,
-        CODE_TO_NAME,
+        {
+            code: localized_country(code)
+            for code in {
+                p.country_code.strip().upper()
+                for alert in alerts
+                for p in alert.places
+                if p.country_code and p.country_code.strip()
+            }
+        },
         alerts_ok=alerts_ok,
     )
 
