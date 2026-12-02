@@ -476,3 +476,37 @@ def test_inline_transit_review_explains_a_changed_disease_category(monkeypatch):
         assert any("Cairo was an airport transit only" in item.value for item in at.caption)
     finally:
         st.cache_data.clear()
+
+
+def test_free_text_findings_are_offered_and_added_with_one_click():
+    """Words in the free-text boxes are offered after "Assess risk"; nothing changes until the
+    clinician adds them, and added items are marked "free text" in the case and the audit trail."""
+    at = _app()
+    _load_demo(at, "dengue_delayed")  # history: "advised ibuprofen", "gum bleeding"
+    at.button(key="assess").click().run()
+    assert not at.exception
+    labels = [c.label for c in at.checkbox if c.key and c.key.startswith("ft_pick_")]
+    assert any('("ibuprofen")' in label for label in labels)
+    assert any('("gum bleeding")' in label for label in labels)
+    text = " ".join(m.value for m in at.markdown)
+    assert "Found in the free text" in text
+    assert "Written at triage" not in text  # not used before it is added
+    assert "bleeding" not in at.session_state["symptoms"]
+    next(b for b in at.button if b.label == "Add selected and reassess").click().run()
+    assert not at.exception
+    assert "bleeding" in at.session_state["symptoms"]
+    text = " ".join(m.value for m in at.markdown)
+    assert "Written at triage: &quot;ibuprofen&quot;" in text or 'Written at triage: "ibuprofen"' in text
+    assert "tt-case-chip ft" in text and "Added from free text" in text
+    assert not [c for c in at.checkbox if c.key and c.key.startswith("ft_pick_")]  # nothing left to add
+
+
+def test_free_text_can_be_kept_as_text_only():
+    at = _app()
+    _load_demo(at, "dengue_delayed")
+    at.button(key="assess").click().run()
+    next(b for b in at.button if b.label == "Keep as text only").click().run()
+    assert not at.exception
+    assert not [c for c in at.checkbox if c.key and c.key.startswith("ft_pick_")]
+    text = " ".join(m.value for m in at.markdown)
+    assert "Kept as text only" in text and "bleeding" not in at.session_state["symptoms"]

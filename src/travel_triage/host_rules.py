@@ -21,6 +21,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date
 
+from . import freetext
 from .fhir import GpRecord, Lab, Medication
 from .patient import Patient, StopKind
 
@@ -72,7 +73,7 @@ def med_class(med: Medication, cfg: dict) -> list[str]:
     text = _words(med.text)
     out = []
     for cid, spec in cfg["medication_classes"].items():
-        if any(f" {n} " in text for n in spec["names"]):
+        if cid in med.classes or any(f" {n} " in text for n in spec["names"]):
             routes = spec.get("routes", [])
             if not routes or med.route.lower() in routes:
                 out.append(cid)
@@ -128,6 +129,10 @@ def travel_line(e: Exposure, when: date) -> AuditLine:
 
 
 def med_line(m: Medication) -> AuditLine:
+    if m.source == freetext.SOURCE:
+        return AuditLine(
+            "free_text", "free_text_med", {"id": m.id, "phrase": m.phrase, "route": m.route or "systemic"}
+        )
     return AuditLine(
         "record",
         "record_med",
@@ -143,7 +148,25 @@ def med_line(m: Medication) -> AuditLine:
     )
 
 
+def lab_value(lab: Lab, limit: float) -> str:
+    """The value as shown: the number or, for a result written in words ("low platelets"),
+    the side of the limit it is on ("<150"), which reads the same in every language."""
+    return {"L": f"<{limit:g}", "H": f">{limit:g}"}.get(lab.qualitative, "") or f"{lab.value:g}"
+
+
 def lab_line(lab: Lab, flag: str) -> AuditLine:
+    if lab.source == freetext.SOURCE:
+        return AuditLine(
+            "free_text",
+            "free_text_lab" if lab.qualitative else "free_text_lab_value",
+            {
+                "id": lab.id,
+                "phrase": lab.phrase,
+                "value": f"{lab.value:g}",
+                "unit": lab.unit.replace("10^9", "x10^9"),
+                "flag": flag,
+            },
+        )
     return AuditLine(
         "record",
         "record_lab",
@@ -184,7 +207,11 @@ def evaluate(
 ) -> list[HostAlert]:
     """All host / medication / laboratory alerts for this patient (empty without a record)."""
     cfg = ref.settings.get("host")
-    if record is None or not cfg:
+    if not cfg:
+        return []
+    # Medicines and results the clinician added from the free text join the record here.
+    record = freetext.record_with_free_text(record, patient, cfg)
+    if record is None:
         return []
     rules = cfg["rules"]
     when = patient.onset or patient.seen_on
@@ -206,7 +233,7 @@ def evaluate(
         return AuditLine("rule", f"rule_{rule}", {"source": rules[rule].get("source", "")})
 
     eos_cfg = cfg["labs"]["eosinophils"]
-    high_eos = [lab for lab in record.labs_by_loinc(eos_cfg["loinc"]) if lab.value > eos_cfg["high"]]
+    high_eos = [lab for lab in record.labs_by_loinc(eos_cfg["loinc"]) if lab.above(eos_cfg["high"])]
 
     # 1. Immunosuppression + ever stayed in a Strongyloides area (no time limit).
     r = "strongy_immunosuppression"
@@ -238,7 +265,9 @@ def evaluate(
     d = _flagged(assessment, rules[r]["disease"]) if r in rules else None
     # Only where the engine rates falciparum a potential exposure (not a "possible
     # match" in a partly endemic country, where the dengue card already asks for films).
-    if d and d.level.value == "high" and set(patient.symptoms) & {"fever", "chills"}:
+    # It needs a real GP record: without one, "no antimalarial recorded" says nothing.
+    real_record = record.id != freetext.FREE_TEXT_RECORD_ID
+    if real_record and d and d.level.value == "high" and set(patient.symptoms) & {"fever", "chills"}:
         stop = _best_stop_exposure(patient, d, country_name)
         recent_trip = stop and (stop.end is None or (when - stop.end).days <= rules[r]["window_days"])
         covered = [
@@ -288,7 +317,7 @@ def evaluate(
     # 4. Recent low platelets with a travel infection that causes them.
     r = "thrombocytopenia_travel"
     plt = latest("platelets")
-    if r in rules and recent(plt, rules[r]["recent_days"]) and plt.value < cfg["labs"]["platelets"]["low"]:
+    if r in rules and recent(plt, rules[r]["recent_days"]) and plt.below(cfg["labs"]["platelets"]["low"]):
         ds = [x for x in (_flagged(assessment, i) for i in rules[r]["diseases"]) if x]
         if ds:
             stop = _best_stop_exposure(patient, ds[0], country_name)
@@ -298,7 +327,10 @@ def evaluate(
                     r,
                     rules[r]["priority"],
                     None,
-                    {"value": f"{plt.value:g}", "diseases": ", ".join(x.disease.name for x in ds[:4])},
+                    {
+                        "value": lab_value(plt, cfg["labs"]["platelets"]["low"]),
+                        "diseases": ", ".join(x.disease.name for x in ds[:4]),
+                    },
                     audit,
                     rules[r].get("source", ""),
                 )
@@ -321,7 +353,10 @@ def evaluate(
                     r,
                     rules[r]["priority"],
                     None,
-                    {"value": f"{high_eos[0].value:g}", "places": ", ".join(e.label for e in places)},
+                    {
+                        "value": lab_value(high_eos[0], eos_cfg["high"]),
+                        "places": ", ".join(e.label for e in places),
+                    },
                     audit,
                     rules[r].get("source", ""),
                 )
@@ -337,9 +372,9 @@ def evaluate(
             recent(hb, days)
             and recent(wbc, days)
             and recent(plt, days)
-            and hb.value < hb_low
-            and wbc.value < cfg["labs"]["wbc"]["low"]
-            and plt.value < cfg["labs"]["platelets"]["low"]
+            and hb.below(hb_low)
+            and wbc.below(cfg["labs"]["wbc"]["low"])
+            and plt.below(cfg["labs"]["platelets"]["low"])
         )
         vl = ref.diseases.get(rules[r]["disease"])
         if low and vl:

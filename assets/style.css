@@ -975,3 +975,17 @@ table.tt-gp-labs { table-layout: auto; overflow-wrap: break-word; }
     "Noto Sans Devanagari", "PingFang SC", "Microsoft YaHei", "Geeza Pro",
     "Kohinoor Devanagari", Mangal, sans-serif;
 }
+
+/* Free-text reader: what was found in the two text boxes, offered for the clinician to add.
+   Violet marks anything that came from the free text (panel, chips, audit lines). */
+.st-key-ft_panel { border-left: 4px solid #6B4FA0 !important; background: #FBF9FE; }
+.tt-ft-head { display: flex; align-items: center; gap: .45rem; color: #4A3478; font-size: 1.02rem; }
+.tt-ft-head .tt-i svg { width: 1.15rem; height: 1.15rem; }
+.tt-ft-hint { color: var(--tt-muted); font-size: .9rem; margin: .15rem 0 .35rem; }
+.tt-ft-sub { font-size: .9rem; color: #334155; margin-top: .35rem; }
+.tt-ft-sub ul { margin: .2rem 0 0 1.1rem; padding: 0; color: var(--tt-muted); }
+.tt-case-chip.ft { background: #F1ECF8; border-color: #D9CCEE; color: #4A3478; }
+.tt-case-chip small { margin-left: .35rem; font-weight: 700; font-size: .7rem; letter-spacing: .03em; color: #6B4FA0; }
+.tt-audit-k.free_text { background: #F1ECF8; color: #4A3478; }
+.st-key-ft_keep button { background: #fff !important; color: #4A3478 !important; border: 1px solid #CDBDE6 !important; }
+.st-key-ft_keep button:hover { background: #F1ECF8 !important; }
