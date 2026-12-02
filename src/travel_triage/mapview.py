@@ -38,6 +38,7 @@ from branca.element import MacroElement
 from jinja2 import Template
 
 from .alerts import OutbreakAlert
+from .i18n import cap
 from .patient import Patient, StopKind
 from .places import WORLD_FILE
 from .reference import Reference
@@ -154,9 +155,9 @@ def _popup(a: OutbreakAlert, place, t, country_name) -> str:
     return (
         f"<div dir='{t.direction}'>"
         f"<b>{italic_html(html.escape(t.disease(a.disease_id, a.disease_name or '')))}</b><br>"
-        f"{html.escape(place.display_label(country_name))} · <i>{html.escape(t('basis.' + place.basis))}</i><br>"
-        f"{html.escape(a.source_label)} · {html.escape(t('authority.' + a.source_authority))}{level}<br>"
-        f"{t('map.published')}: {a.published or '?'} · {t('evidence.status')}: {html.escape(t('status.' + a.status))}<br>"
+        f"{html.escape(place.display_label(country_name))} · <i>{html.escape(cap(t('basis.' + place.basis)))}</i><br>"
+        f"{html.escape(a.source_label)} · {html.escape(cap(t('authority.' + a.source_authority)))}{level}<br>"
+        f"{t('map.published')}: {a.published or '?'} · {t('evidence.status')}: {html.escape(cap(t('status.' + a.status)))}<br>"
         f"<a href='{html.escape(a.url)}' target='_blank' rel='noopener'>{html.escape(a.title[:120])}</a></div>"
     )
 

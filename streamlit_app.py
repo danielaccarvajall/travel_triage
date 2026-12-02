@@ -38,7 +38,7 @@ from travel_triage.demo import load_brief_scenarios, load_demo_cases, to_patient
 from travel_triage.fhir import load_record  # noqa: E402
 from travel_triage.followup import follow_ups  # noqa: E402
 from travel_triage.grids import LAYERS_FILE  # noqa: E402
-from travel_triage.i18n import Translator, available_languages  # noqa: E402
+from travel_triage.i18n import Translator, available_languages, cap  # noqa: E402
 from travel_triage.mapview import (  # noqa: E402
     AUTHORITY_COLOURS,
     STAY_COLOUR,
@@ -432,12 +432,12 @@ def short_age(hours: float | None) -> str:
 
 def human_age(hours: float | None, t) -> str:
     if hours is None:
-        return t("sidebar.never")
+        return t.cap("sidebar.never")
     if hours < 1:
-        return t("sidebar.updated", age=f"{int(hours * 60)} min")
+        return t.cap("sidebar.updated", age=f"{int(hours * 60)} min")
     if hours < 48:
-        return t("sidebar.updated", age=f"{hours:.0f} h")
-    return t("sidebar.updated", age=f"{hours / 24:.0f} d")
+        return t.cap("sidebar.updated", age=f"{hours:.0f} h")
+    return t.cap("sidebar.updated", age=f"{hours / 24:.0f} d")
 
 
 def evidence_rows(d: DiseaseAssessment, t, advice: bool) -> pd.DataFrame | None:
@@ -458,13 +458,13 @@ def evidence_rows(d: DiseaseAssessment, t, advice: bool) -> pd.DataFrame | None:
         rows.append(
             {
                 t("evidence.source"): a.source_label,
-                t("evidence.authority"): t(f"authority.{a.source_authority}"),
+                t("evidence.authority"): t.cap(f"authority.{a.source_authority}"),
                 t("evidence.level"): a.severity or "—",
-                t("evidence.status"): t(f"status.{a.status}"),
+                t("evidence.status"): t.cap(f"status.{a.status}"),
                 t("evidence.published"): a.published,
                 t("evidence.until"): until,
                 t("evidence.place"): e.place.display_label(localized_country),
-                t("evidence.basis"): t(f"basis.{e.place.basis}"),
+                t("evidence.basis"): t.cap(f"basis.{e.place.basis}"),
                 t("evidence.distance"): f"{e.distance_km} km" if e.distance_km is not None else "—",
                 t("evidence.link"): a.url,
             }
@@ -542,11 +542,11 @@ def render_disease(d: DiseaseAssessment, t, compact: bool = False) -> None:
     lvl = CATEGORY_CLASS[d.category]
     tags = [t(f"category.{d.category}")] if d.level != Level.NOT_FLAGGED else []
     if any(f.link == "outbreak" for f in d.findings):
-        tags.append(t("tag.outbreak"))
+        tags.append(t.cap("tag.outbreak"))
     if any(f.link == "endemic" for f in d.findings):
-        tags.append(t("tag.endemic"))
+        tags.append(t.cap("tag.endemic"))
     if d.must_not_miss and not d.act_today:
-        tags.append(t("tag.must_not_miss"))
+        tags.append(t.cap("tag.must_not_miss"))
     act = (
         f"<span class='tt-act' title='{attr(t('act_today.help'))}'>{esc(t('tag.act_today'))}</span>"
         if d.act_today
@@ -599,7 +599,9 @@ def render_disease(d: DiseaseAssessment, t, compact: bool = False) -> None:
             st.dataframe(
                 table.head(8),
                 hide_index=True,
-                column_config={t("evidence.link"): st.column_config.LinkColumn(display_text=t("world.open"))},
+                column_config={
+                    t("evidence.link"): st.column_config.LinkColumn(display_text=t.cap("world.open"))
+                },
             )
             notes = [t("evidence.level_note")]
             scales = sorted(
@@ -618,7 +620,9 @@ def render_disease(d: DiseaseAssessment, t, compact: bool = False) -> None:
                     [t("evidence.source"), t("evidence.published"), t("evidence.place"), t("evidence.link")]
                 ].head(5),
                 hide_index=True,
-                column_config={t("evidence.link"): st.column_config.LinkColumn(display_text=t("world.open"))},
+                column_config={
+                    t("evidence.link"): st.column_config.LinkColumn(display_text=t.cap("world.open"))
+                },
             )
         st.markdown(details_panel(d, t), unsafe_allow_html=True)
 
@@ -708,7 +712,7 @@ def gp_record_html(rec, t, cited: dict[str, int] | None = None) -> str:
 
     conditions = "".join(
         f"<div class='tt-gp-row'><span class='tt-gp-main'>{esc(c.text)}</span>"
-        f"<span class='tt-gp-date'>{esc(t('gp.since', date=c.onset.isoformat()) if c.onset else '')}</span></div>"
+        f"<span class='tt-gp-date'>{esc(t.cap('gp.since', date=c.onset.isoformat()) if c.onset else '')}</span></div>"
         for c in rec.conditions
     )
 
@@ -724,9 +728,9 @@ def gp_record_html(rec, t, cited: dict[str, int] | None = None) -> str:
         ]
         meds.append(
             f"<div class='tt-gp-med{cls}'><div class='tt-gp-line'><b>{esc(m.text)}</b>"
-            f"<span class='tt-gp-status {attr(status)}'>{esc(t.label('gp.status', status, status))}</span></div>"
+            f"<span class='tt-gp-status {attr(status)}'>{esc(cap(t.label('gp.status', status, status)))}</span></div>"
             + (f"<div class='tt-gp-dose'>{esc(dose)}</div>" if dose else "")
-            + f"<div class='tt-gp-meta'>{esc(' · '.join(x for x in meta if x))}</div>{label}</div>"
+            + f"<div class='tt-gp-meta'>{esc(cap(' · '.join(x for x in meta if x)))}</div>{label}</div>"
         )
 
     lab_rows = []
@@ -740,7 +744,7 @@ def gp_record_html(rec, t, cited: dict[str, int] | None = None) -> str:
         )
         cls, _ = mark(lab.id)
         name = re.sub(r"\s*\[.*$", "", lab.name)
-        pill = f"<span class='tt-gp-flag {flag}'>{esc(t('gp.flag.' + flag))}</span>" if flag else ""
+        pill = f"<span class='tt-gp-flag {flag}'>{esc(t.cap('gp.flag.' + flag))}</span>" if flag else ""
         unit = lab.unit.replace("10*9", "10^9")
         lab_rows.append(
             f"<tr class='{cls.strip()}'><td class='tt-gp-test'>{esc(name)}</td>"
@@ -760,7 +764,7 @@ def gp_record_html(rec, t, cited: dict[str, int] | None = None) -> str:
     if lab_tiers:  # one key under the table instead of a label in every row
         labs += "".join(
             f"<div class='tt-gp-key'><span class='tt-gp-cited'>{esc(t('gp.cited', tier=n))}</span>"
-            f"<span>{esc(t('gp.cited_rows'))}</span></div>"
+            f"<span>{esc(t.cap('gp.cited_rows'))}</span></div>"
             for n in lab_tiers
         )
 
@@ -1131,7 +1135,7 @@ def map_note(*, patient_route: bool = False) -> None:
         for shape in ("city", "region", "country")
     )
     publishers = "".join(
-        f"<span><i class='tt-dot' style='background:{colour}'></i>{esc(t('authority.' + publisher))}</span>"
+        f"<span><i class='tt-dot' style='background:{colour}'></i>{esc(t.cap('authority.' + publisher))}</span>"
         for publisher, colour in AUTHORITY_COLOURS.items()
         if publisher != "government_advisory"
     )
@@ -1139,8 +1143,8 @@ def map_note(*, patient_route: bool = False) -> None:
     if patient_route:
         route = (
             f"<div class='tt-map-key'><b>{esc(t('map.layer_route'))}</b>"
-            f"<span><i class='tt-dot' style='background:{STAY_COLOUR}'></i>{esc(t('route.stay'))}</span>"
-            f"<span><i class='tt-dot' style='background:{TRANSIT_COLOUR}'></i>{esc(t('route.transit'))}</span>"
+            f"<span><i class='tt-dot' style='background:{STAY_COLOUR}'></i>{esc(t.cap('route.stay'))}</span>"
+            f"<span><i class='tt-dot' style='background:{TRANSIT_COLOUR}'></i>{esc(t.cap('route.transit'))}</span>"
             f"<span>{esc(t('map.route_symbols'))}</span></div>"
         )
     st.markdown(
@@ -1215,14 +1219,14 @@ def render_world() -> None:
             ["official_agency", "secondary", "news"],
             key="world_auth",
             placeholder=t("world.all"),
-            format_func=lambda v: t(f"authority.{v}"),
+            format_func=lambda v: t.cap(f"authority.{v}"),
         )
         stats = c3.multiselect(
             t("world.status"),
             ["active", "unknown", "closed", "historical"],
             default=["active", "unknown"],
             key="world_status",
-            format_func=lambda v: t(f"status.{v}"),
+            format_func=lambda v: t.cap(f"status.{v}"),
         )
         period = c4.select_slider(
             t("evidence.published"),
@@ -1300,11 +1304,11 @@ def render_world() -> None:
     regions = {region for a in shown for p in a.places if (region := p.region_key)}
     st.markdown(
         "<div class='tt-tiles five'>"
-        f"<div class='tt-tile blue'><span class='tt-tile-ico'>{ICONS['file-text']}</span><div class='n'>{len(shown)}</div><div class='l'>{esc(t('world.tile_reports'))}</div></div>"
-        f"<div class='tt-tile teal'><span class='tt-tile-ico'>{ICONS['virus']}</span><div class='n'>{len({a.disease_id for a in shown})}</div><div class='l'>{esc(t('world.tile_diseases'))}</div></div>"
-        f"<div class='tt-tile purple'><span class='tt-tile-ico'>{ICONS['world']}</span><div class='n'>{len(countries)}</div><div class='l'>{esc(t('world.tile_countries'))}</div></div>"
+        f"<div class='tt-tile blue'><span class='tt-tile-ico'>{ICONS['file-text']}</span><div class='n'>{len(shown)}</div><div class='l'>{esc(t.cap('world.tile_reports'))}</div></div>"
+        f"<div class='tt-tile teal'><span class='tt-tile-ico'>{ICONS['virus']}</span><div class='n'>{len({a.disease_id for a in shown})}</div><div class='l'>{esc(t.cap('world.tile_diseases'))}</div></div>"
+        f"<div class='tt-tile purple'><span class='tt-tile-ico'>{ICONS['world']}</span><div class='n'>{len(countries)}</div><div class='l'>{esc(t.cap('world.tile_countries'))}</div></div>"
         f"<div class='tt-tile teal'><span class='tt-tile-ico'>{ICONS['world']}</span><div class='n'>{len(regions)}</div><div class='l'>{esc(t('world.regions'))}</div></div>"
-        f"<div class='tt-tile nf'><span class='tt-tile-ico'>{ICONS['map-pin']}</span><div class='n'>{precise}</div><div class='l'>{esc(t('world.tile_precise'))}</div></div>"
+        f"<div class='tt-tile nf'><span class='tt-tile-ico'>{ICONS['map-pin']}</span><div class='n'>{precise}</div><div class='l'>{esc(t.cap('world.tile_precise'))}</div></div>"
         "</div>",
         unsafe_allow_html=True,
     )
@@ -1331,7 +1335,7 @@ def render_world() -> None:
                 t("world.col_disease"): t.disease(a.disease_id, a.disease_name or ""),
                 t("evidence.place"): place_text(a),
                 t("evidence.link"): a.url,
-                t("evidence.status"): t(f"status.{a.status}"),
+                t("evidence.status"): t.cap(f"status.{a.status}"),
                 t("evidence.source"): SHORT_SOURCE.get(a.source, a.source_label),
                 t("evidence.level"): a.severity or "—",
                 t("world.source_updated"): a.source_updated,
@@ -1350,7 +1354,7 @@ def render_world() -> None:
                 t("evidence.published"): st.column_config.DateColumn(format="YYYY-MM-DD", width=95),
                 t("world.col_disease"): st.column_config.TextColumn(width=280),
                 t("evidence.place"): st.column_config.TextColumn(width=270),
-                t("evidence.link"): st.column_config.LinkColumn(display_text=t("world.open"), width=70),
+                t("evidence.link"): st.column_config.LinkColumn(display_text=t.cap("world.open"), width=70),
                 t("evidence.status"): st.column_config.TextColumn(width=90),
                 t("evidence.source"): st.column_config.TextColumn(width=75),
                 t("evidence.level"): st.column_config.TextColumn(width=140),
@@ -1528,7 +1532,7 @@ def render_overview() -> None:
                 key="overview_map",
             )
             legend = "".join(
-                f"<span><i style='background:{AUTHORITY_COLOURS[k]}'></i>{esc(t('authority.' + k))}</span>"
+                f"<span><i style='background:{AUTHORITY_COLOURS[k]}'></i>{esc(t.cap('authority.' + k))}</span>"
                 for k in ("official_agency", "secondary", "news")
             )
             st.markdown(f"<div class='tt-dark-legend'>{legend}</div>", unsafe_allow_html=True)
@@ -1568,7 +1572,7 @@ def render_overview() -> None:
             f"<span class='tt-feed-dot' style='background:{AUTHORITY_COLOURS.get(a.source_authority, '#888')}'></span>"
             f"<span class='tt-feed-main'><b>{esc(t.disease(a.disease_id, a.disease_name or a.title))}</b><span>{esc(place_text(a))}</span></span>"
             f"<span class='tt-feed-src'>{esc(SHORT_SOURCE.get(a.source, a.source_label))}</span>"
-            f"<span class='tt-feed-status {a.status}'>{esc(t('status.' + a.status))}</span></a>"
+            f"<span class='tt-feed-status {a.status}'>{esc(t.cap('status.' + a.status))}</span></a>"
             for a in sorted(recent, key=lambda a: a.published or date.min, reverse=True)[:8]
         )
         st.markdown(f"<div class='tt-feed'>{rows or esc(t('world.none'))}</div>", unsafe_allow_html=True)
@@ -1741,7 +1745,7 @@ def case_summary_html(p: Patient) -> str:
     """The case as it was assessed: who, since when, and the route as a timeline."""
     who = [t("case.age", n=p.age) if p.age is not None else None, t(f"sex.{p.sex}") if p.sex else None]
     if p.pregnant:
-        who.append(t("case.pregnant"))
+        who.append(t.cap("case.pregnant"))
     symptoms = "".join(
         f"<span class='tt-case-chip'>{esc(t.label('symptom', s, ref.symptoms[s].label if s in ref.symptoms else s))}</span>"
         for s in p.symptoms
@@ -1755,7 +1759,7 @@ def case_summary_html(p: Patient) -> str:
         dates = f"{s.arrived.strftime('%d %b') if s.arrived else '?'} – {s.left.strftime('%d %b %Y') if s.left else '?'}"
         stops.append(
             f"<li class='{kind}'><span class='tt-tl-n'>{i}</span><div><b>{esc(where)}</b>"
-            f"<span>{esc(t('route.' + kind))} · {esc(dates)}</span></div></li>"
+            f"<span>{esc(t.cap('route.' + kind))} · {esc(dates)}</span></div></li>"
         )
     last_left = max((s.left for s in p.route if s.left), default=None)
     gap = (
@@ -1769,7 +1773,7 @@ def case_summary_html(p: Patient) -> str:
         opt = {"vaccine": ref.vaccines, "exposure": ref.exposures}[kind].get(value)
         return t.label(kind, value, opt.label if opt else value)
 
-    none = t("note.none_recorded")
+    none = t.cap("note.none_recorded")
     facts = [
         (t("patient.history"), p.medical_history or none),
         (t("note.other_symptoms"), p.other_symptoms or none),
@@ -1876,7 +1880,7 @@ with intake_wrap:
                         t("route.kind"),
                         options=["stay", "transit"],
                         default="stay",
-                        format_func=lambda v: t(f"route.{v}"),
+                        format_func=lambda v: t.cap(f"route.{v}"),
                     ),
                     "arrived": st.column_config.DateColumn(req(t("route.arrived")), format="DD/MM/YYYY"),
                     "left": st.column_config.DateColumn(req(t("route.left")), format="DD/MM/YYYY"),
