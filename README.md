@@ -270,7 +270,7 @@ WHO and PAHO content is © the World Health Organization and the Pan American He
 
 ## Limitations
 
-- **Built by a team of biologists.** The team has no epidemiologist, clinician or software engineer. The rules were written from public guidance and have **not been clinically validated**; the code has not had an independent security or software review. Both are listed as requirements in the roadmap below.
+- **Built by a small team with varied backgrounds.** The team has no epidemiologist, clinician or software engineer. The rules were written from public guidance and have **not been clinically validated**; the code has not had an independent security or software review. Both are listed as requirements in the roadmap below.
 - **The GP record is simulated.** The app reads synthetic FHIR R4 files from `data/fhir/`; it is not connected to any real record system.
 - **Structured intake only.** The clinician fills in a form. Free-text and voice intake are not built yet.
 - **Endemic areas are refined town by town**, in this order:
