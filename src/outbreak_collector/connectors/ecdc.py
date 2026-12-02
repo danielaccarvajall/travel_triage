@@ -54,6 +54,13 @@ class EcdcConnector(Connector):
     def __init__(self, event_pages: int = 4):
         self.event_pages = event_pages
 
+    def disease_match_inputs(self, item: RawItem) -> tuple[str, str]:
+        """Prevent operational announcements from becoming disease alerts."""
+        if item.title.strip().casefold() == "expert deployment":
+            return "", ""
+
+        return super().disease_match_inputs(item)
+
     def fetch(self, http):
         # Each page/feed is fetched independently: if ECDC throttles one of
         # them, we keep the others instead of losing the whole source. Only if

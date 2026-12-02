@@ -43,15 +43,52 @@ def test_caches_are_cleared_once_after_a_redeploy():
     assert ref.cleared == 1
 
 
+def _cached_functions(tree: ast.Module) -> set[str]:
+    """Discover functions decorated with Streamlit caching."""
+    cached = set()
+
+    for node in tree.body:
+        if not isinstance(node, ast.FunctionDef):
+            continue
+
+        for decorator in node.decorator_list:
+            target = decorator.func if isinstance(decorator, ast.Call) else decorator
+
+            if isinstance(target, ast.Attribute) and target.attr in ("cache_resource", "cache_data"):
+                cached.add(node.name)
+
+    return cached
+
+
 def test_app_refreshes_every_cache_before_using_it():
     tree = ast.parse(APP.read_text(encoding="utf-8"))
-    cached = set()
+    cached = _cached_functions(tree)
+
+    # Include cached functions imported from local application modules.
+    src = APP.parent / "src"
+
     for node in tree.body:
-        if isinstance(node, ast.FunctionDef):
-            for d in node.decorator_list:
-                target = d.func if isinstance(d, ast.Call) else d
-                if isinstance(target, ast.Attribute) and target.attr in ("cache_resource", "cache_data"):
-                    cached.add(node.name)
+        if not isinstance(node, ast.ImportFrom):
+            continue
+
+        module = node.module or ""
+
+        if not module.startswith("travel_triage."):
+            continue
+
+        module_path = src.joinpath(*module.split(".")).with_suffix(".py")
+
+        if not module_path.is_file():
+            continue
+
+        module_tree = ast.parse(module_path.read_text(encoding="utf-8"))
+
+        module_cached = _cached_functions(module_tree)
+
+        for imported in node.names:
+            if imported.name in module_cached:
+                cached.add(imported.asname or imported.name)
+
     refresh = next(
         n
         for n in tree.body
@@ -59,9 +96,13 @@ def test_app_refreshes_every_cache_before_using_it():
         and isinstance(n.value, ast.Call)
         and getattr(n.value.func, "id", "") == "refresh_if_changed"
     )
+
     cleared = {e.id for e in refresh.value.args[2].elts}
+
     assert cached - {"cache_state"} == cleared
+
     first_use = min(
         n.lineno for n in ast.walk(tree) if isinstance(n, ast.Call) and getattr(n.func, "id", "") in cleared
     )
+
     assert refresh.lineno < first_use

@@ -36,6 +36,9 @@ from travel_triage.fhir import load_record  # noqa: E402
 from travel_triage.followup import follow_ups  # noqa: E402
 from travel_triage.grids import LAYERS_FILE  # noqa: E402
 from travel_triage.i18n import Translator, available_languages  # noqa: E402
+from travel_triage.intelligence_view import (  # noqa: E402
+    render_intelligence,
+)
 from travel_triage.mapview import AUTHORITY_COLOURS, build_map, build_world_map, filter_alerts  # noqa: E402
 from travel_triage.patient import Patient, Stop, StopKind  # noqa: E402
 from travel_triage.places import default_gazetteer, key  # noqa: E402
@@ -135,7 +138,11 @@ def cache_state() -> dict:
 # A redeploy can keep the server process, and with it the cached objects built by
 # the previous code. Rebuild them whenever the code or data changed
 # (see src/travel_triage/version.py).
-refresh_if_changed(cache_state(), code_version(), [reference, gazetteer, alerts_and_status, data_health])
+refresh_if_changed(
+    cache_state(),
+    code_version(),
+    [reference, gazetteer, alerts_and_status, data_health],
+)
 ref, gaz = reference(), gazetteer()
 alerts, statuses, alerts_ok = alerts_and_status()
 health = data_health()
@@ -1390,6 +1397,13 @@ def render_overview() -> None:
                 f"<div class='tt-dark-note'>{esc(t('ov.publisher_note'))}</div></div>",
                 unsafe_allow_html=True,
             )
+
+    # ---- experimental outbreak intelligence ----
+    render_intelligence(
+        alerts,
+        CODE_TO_NAME,
+        alerts_ok=alerts_ok,
+    )
 
     # ---- latest reports and the way into a patient assessment ------------------------------
     c1, c2 = st.columns([2.1, 1], gap="medium")
