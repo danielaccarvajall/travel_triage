@@ -37,6 +37,24 @@ def available_languages() -> dict[str, str]:
     return {p.stem: _load(p.stem).get("_language_name", p.stem) for p in sorted(LOCALES_DIR.glob("*.json"))}
 
 
+def cap(text: str) -> str:
+    """Capitalise the first letter of a text shown on its own.
+
+    House style is sentence case: a label, chip, badge, table cell or
+    stand-alone line starts with a capital letter, and the rest keeps its own
+    case (so "NSAIDs" or "P. falciparum" are untouched). The same word stays
+    lower case when it sits inside a sentence or in brackets, which is why the
+    locale files keep it lower case and the capital is added where the text is
+    shown. Scripts without capitals (Arabic, Chinese, Hindi) are unchanged.
+    """
+    for i, ch in enumerate(text):
+        if ch.isalpha():
+            return text[:i] + ch.upper() + text[i + 1 :] if ch.islower() else text
+        if not ch.isspace() and ch not in '*_"(\u00bf\u00a1':  # skip ¿ ¡ ( " * _; stop at a digit or symbol
+            return text
+    return text
+
+
 class _SafeDict(dict):
     def __missing__(self, key):  # a missing parameter shows as {name}, never crashes
         return "{" + key + "}"
@@ -69,7 +87,18 @@ class Translator:
         return self._strings.get(f"disease.{disease_id}.name", default)
 
     def disease_field(self, disease, field: str) -> str:
-        return self._strings.get(f"disease.{disease.id}.{field}", getattr(disease, field))
+        """A reference-table field (red flag, tests, symptoms...).
+
+        Text fields are shown on their own, so they start with a capital. The
+        typical incubation ("years", "7-14") is used inside a sentence, so it
+        keeps its case.
+        """
+        value = self._strings.get(f"disease.{disease.id}.{field}", getattr(disease, field))
+        return cap(value) if isinstance(value, str) and field != "incubation_typical" else value
+
+    def cap(self, key: str, **params) -> str:
+        """``self(key)`` for a label shown on its own: first letter capitalised (see ``cap``)."""
+        return cap(self(key, **params))
 
     def _disease_names(self, value: str) -> str:
         if self._disease_pattern is None:

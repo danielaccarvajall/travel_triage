@@ -24,6 +24,7 @@ from urllib.parse import urlsplit
 from babel.dates import format_date
 from babel.units import format_unit
 
+from .i18n import cap
 from .patient import Patient, Stop, StopKind
 from .reference import Disease
 from .rules import Assessment, DiseaseAssessment, Level, StopFinding, fill_missing_dates, timing_date_bounds
@@ -152,7 +153,7 @@ def calendar_html(patient: Patient, t, esc, country_name=str) -> str:
         arrived = date_label(effective.arrived, inferred=original.arrived != effective.arrived)
         left = date_label(effective.left, inferred=original.left != effective.left)
         stops.append(
-            f"<li><b><bdi>{esc(place)}</bdi></b><span>{esc(t(kind))}</span>"
+            f"<li><b><bdi>{esc(place)}</bdi></b><span>{esc(cap(t(kind)))}</span>"
             f"<div>{esc(t('route.arrived'))} {arrived}</div><div>{esc(t('route.left'))} {left}</div></li>"
         )
     return (

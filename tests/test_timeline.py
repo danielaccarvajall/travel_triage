@@ -65,7 +65,7 @@ def test_timeline_uses_the_engines_inferred_departure_without_changing_the_enter
     calendar = calendar_html(p, Translator("en"), html.escape)
     assert "Inferred from a neighbouring stop" in calendar
     assert ago(5).isoformat() in calendar and ago(3).isoformat() in calendar
-    assert "&lt;Bangkok&gt;" in calendar and "<span>transit</span>" in calendar
+    assert "&lt;Bangkok&gt;" in calendar and "<span>Transit</span>" in calendar
 
 
 def test_onset_during_a_stay_shows_the_pre_onset_interval():

@@ -388,7 +388,7 @@ def test_worldwide_country_filter_scopes_table_and_report_counts(monkeypatch):
         assert not at.exception
         assert at.dataframe[-1].value["Place"].tolist() == ["Vienna, Austria"]
         tiles = next(m.value for m in at.markdown if "tt-tiles five" in m.value)
-        assert "<div class='n'>1</div><div class='l'>countries</div>" in tiles
+        assert "<div class='n'>1</div><div class='l'>Countries</div>" in tiles
         assert any("Report colours show publisher type" in m.value for m in at.markdown)
         assert any("estimated parasite prevalence" in m.value for m in at.markdown)
         assert at.dataframe[-1].value["Updated by publisher"].tolist() == [date.today()]
