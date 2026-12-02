@@ -40,6 +40,7 @@ from travel_triage.fhir import load_record  # noqa: E402
 from travel_triage.followup import follow_ups  # noqa: E402
 from travel_triage.grids import LAYERS_FILE  # noqa: E402
 from travel_triage.i18n import Translator, available_languages, cap  # noqa: E402
+from travel_triage.intelligence_view import render_intelligence  # noqa: E402
 from travel_triage.mapview import (  # noqa: E402
     AUTHORITY_COLOURS,
     STAY_COLOUR,
@@ -163,7 +164,9 @@ def cache_state() -> dict:
 # the previous code. Rebuild them whenever the code or data changed
 # (see src/travel_triage/version.py).
 refresh_if_changed(
-    cache_state(), code_version(), [reference, gazetteer, disease_matcher, alerts_and_status, data_health]
+    cache_state(),
+    code_version(),
+    [reference, gazetteer, disease_matcher, alerts_and_status, data_health],
 )
 ref, gaz = reference(), gazetteer()
 alerts, statuses, alerts_ok = alerts_and_status()
@@ -1574,6 +1577,21 @@ def render_overview() -> None:
                 f"<div class='tt-dark-note'>{esc(t('ov.publisher_note'))}</div></div>",
                 unsafe_allow_html=True,
             )
+
+    # ---- experimental outbreak intelligence ----
+    render_intelligence(
+        alerts,
+        {
+            code: localized_country(code)
+            for code in {
+                p.country_code.strip().upper()
+                for alert in alerts
+                for p in alert.places
+                if p.country_code and p.country_code.strip()
+            }
+        },
+        alerts_ok=alerts_ok,
+    )
 
     # ---- latest reports and the way into a patient assessment ------------------------------
     c1, c2 = st.columns([2.1, 1], gap="medium")

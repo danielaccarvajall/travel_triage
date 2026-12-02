@@ -63,6 +63,15 @@ class WhoDonConnector(Connector):
     def __init__(self, max_items: int = 50):
         self.max_items = max_items
 
+    def disease_match_inputs(self, item: RawItem) -> tuple[str, str]:
+        """Use the primary report title for disease attribution.
+
+        WHO report bodies may mention unrelated diseases in background
+        information, differential diagnoses and transmission comparisons.
+        Retain the full text for geographical enrichment and provenance.
+        """
+        return item.title, ""
+
     def fetch(self, http):
         params = {
             "$orderby": "PublicationDateAndTime desc",
