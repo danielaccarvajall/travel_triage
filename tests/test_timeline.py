@@ -137,8 +137,8 @@ def test_each_row_states_the_verdict_and_both_intervals_in_words():
     dengue = next(r for r in rows_for("brief_2_thailand_dengue") if r.disease_id == "dengue")
     out = timeline_html([dengue], Translator("en"), html.escape)
     assert "class='tt-tl-verdict compatible'>Timing fits<" in out
-    assert "<b>Exposure:</b>" in out and "before onset" in out
-    assert "<b>Incubation:</b>" in out
+    assert "<b>Patient&#x27;s possible exposure:</b>" in out and "before onset" in out
+    assert "<b>Disease incubation (reference):</b>" in out
     # The legend is read before the rows.
     assert out.index("tt-tl-legend") < out.index("class='tt-tl-row'")
 
