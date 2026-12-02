@@ -272,7 +272,7 @@ WHO and PAHO content is © the World Health Organization and the Pan American He
 
 - **Built by a small team with varied backgrounds.** The team has no epidemiologist, clinician or software engineer. The rules were written from public guidance and have **not been clinically validated**; the code has not had an independent security or software review. Both are listed as requirements in the roadmap below.
 - **The GP record is simulated.** The app reads synthetic FHIR R4 files from `data/fhir/`; it is not connected to any real record system.
-- **Structured intake only.** The clinician fills in a form. Free-text and voice intake are not built yet.
+- **Free text is read by keyword, in English only.** The two free-text boxes are read on the device with a word list and simple negation rules ("no rash", "denies fever"), not a language model. Findings are offered to the clinician and used only once added. It can miss unusual wording, and a negation word before a list negates the whole list. Voice intake is not built. [How the free text is read](docs/free-text.md)
 - **Endemic areas are refined town by town**, in this order:
   1. hand-checked places, such as Bogotá (about 2,600 m, no malaria or dengue) versus the Pacific coast around Buenaventura (malaria);
   2. altitude, for every town of over 1,000 people;
@@ -294,7 +294,7 @@ WHO and PAHO content is © the World Health Organization and the Pan American He
 - **Privacy guards.** Tests fail the build if the app logs, caches or puts patient input in URLs.
 
 **Next steps for the prototype**
-- Free-text intake that turns a typed history into the form, with rules rather than a language model, so no patient text leaves the machine.
+- Extend the free-text reader: more languages, typing errors, family history ("her son had a fever"), and a review of the word lists by clinicians.
 - More sources: ReliefWeb, BEACON, ProMED and national agencies, labelled by publisher.
 - Pilot a daily check of one external feed for new signals, with human review before publication.
 - Sub-national endemic maps for more diseases.

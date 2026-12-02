@@ -16,6 +16,7 @@ from datetime import UTC, date, datetime
 from functools import cache
 from pathlib import Path
 
+from .i18n import cap
 from .patient import Patient, StopKind
 from .rules import AUTHORITY_RANK, Assessment, DiseaseAssessment, Level
 from .sciname import _NAME as _SCI
@@ -49,6 +50,37 @@ def _best_reasons(d: DiseaseAssessment, t) -> list[str]:
             seen.add(text)
             out.append(text)
     return out
+
+
+def free_text_label(f, t, ref) -> str:
+    """One finding of the free-text reader, for the clinician: what it means for the rules,
+    then the words as written, e.g. 'Symptom: Rash ("itchy rash")'."""
+    host = ref.settings.get("host", {})
+    if f.kind in ("symptom", "exposure", "vaccine"):
+        vocab = {"symptom": ref.symptoms, "exposure": ref.exposures, "vaccine": ref.vaccines}[f.kind]
+        opt = vocab.get(f.value)
+        what = t.label(f.kind, f.value, opt.label if opt else f.value)
+    elif f.kind == "no_vaccines":
+        what = t("freetext.no_vaccines")
+    elif f.kind == "prophylaxis":
+        what = t("prophylaxis." + f.value)
+    elif f.kind == "pregnancy":
+        what = t("yesno." + f.value)
+    elif f.kind == "medication":
+        what = t(f"freetext.class.{f.value}")
+        if f.route:
+            what += f" ({t('freetext.route.' + f.route)})"
+    elif f.kind == "lab":
+        spec = host.get("labs", {}).get(f.value, {})
+        name = t(f"freetext.lab.{f.value}")
+        if f.number is not None:
+            unit = spec.get("unit", "").replace("10^9", "x10^9")
+            what = f"{name} {f.number:g} {unit}" + (f" ({t('gp.flag.' + f.flag)})" if f.flag else "")
+        else:
+            what = f"{name} ({t('gp.flag.' + f.flag)})"
+    else:
+        what = f.value
+    return f'{t.cap("freetext.kind." + f.kind)}: {cap(what)} ("{f.phrase}")'
 
 
 def audit_text(line, t) -> str:
@@ -128,6 +160,10 @@ def build_note(
         patient.lines.append(f"{t('patient.history')}: {p.medical_history}")
     if p.pregnant is not None:
         patient.lines.append(f"{t('patient.pregnant')} {t('yesno.yes') if p.pregnant else t('yesno.no')}")
+    if p.free_text:  # read in the free text and added by the clinician
+        patient.lines.append(
+            f"{t('freetext.added')}: " + "; ".join(free_text_label(f, t, ref) for f in p.free_text)
+        )
     sections.append(patient)
 
     route = Section(t("export.route"))

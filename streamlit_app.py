@@ -33,6 +33,7 @@ sys.path.insert(0, str(Path(__file__).parent / "src"))
 from outbreak_collector.config import load_settings  # noqa: E402
 from outbreak_collector.enrich.diseases import DiseaseMatcher  # noqa: E402
 from outbreak_collector.health import check_health  # noqa: E402
+from travel_triage import freetext  # noqa: E402
 from travel_triage.alerts import load_alerts  # noqa: E402
 from travel_triage.demo import load_brief_scenarios, load_demo_cases, to_patient  # noqa: E402
 from travel_triage.fhir import load_record  # noqa: E402
@@ -50,7 +51,7 @@ from travel_triage.mapview import (  # noqa: E402
 from travel_triage.patient import Patient, Stop, StopKind  # noqa: E402
 from travel_triage.places import default_gazetteer, key  # noqa: E402
 from travel_triage.reference import CONFIG_DIR, default_reference  # noqa: E402
-from travel_triage.report import audit_text, build_note, to_pdf, to_text  # noqa: E402
+from travel_triage.report import audit_text, build_note, free_text_label, to_pdf, to_text  # noqa: E402
 from travel_triage.rules import (  # noqa: E402
     AUTHORITY_RANK,
     DiseaseAssessment,
@@ -202,6 +203,9 @@ def init_state() -> None:
     st.session_state.setdefault("seen_on", date.today())
     st.session_state.setdefault("gp_record", None)  # id of the linked synthetic GP record (data/fhir)
     st.session_state.setdefault("submitted", None)  # the Patient last assessed
+    # Free-text findings (freetext.Finding.key) the clinician added, or chose to keep as text only.
+    st.session_state.setdefault("ft_added", set())
+    st.session_state.setdefault("ft_kept", set())
     st.session_state.setdefault("problems", [])
     st.session_state.setdefault("editing", False)  # form shown again over the results ("Edit")
     st.session_state.setdefault("demo_group", "brief")  # which demo patients the picker lists
@@ -244,6 +248,8 @@ def load_patient_into_form(p: Patient) -> None:
     st.session_state.submitted = None
     st.session_state.problems = []
     st.session_state.transit_feedback = None
+    st.session_state.ft_added = {f.key for f in p.free_text}
+    st.session_state.ft_kept = set()
 
 
 FORM_KEYS = [
@@ -1746,8 +1752,12 @@ def case_summary_html(p: Patient) -> str:
     who = [t("case.age", n=p.age) if p.age is not None else None, t(f"sex.{p.sex}") if p.sex else None]
     if p.pregnant:
         who.append(t.cap("case.pregnant"))
+    typed = freetext.from_text(p, "symptom")
     symptoms = "".join(
-        f"<span class='tt-case-chip'>{esc(t.label('symptom', s, ref.symptoms[s].label if s in ref.symptoms else s))}</span>"
+        f"<span class='tt-case-chip{' ft' if s in typed else ''}'>"
+        f"{esc(t.label('symptom', s, ref.symptoms[s].label if s in ref.symptoms else s))}"
+        + (f"<small>{esc(t('freetext.tag'))}</small>" if s in typed else "")
+        + "</span>"
         for s in p.symptoms
     )
     stops = []
@@ -1781,6 +1791,8 @@ def case_summary_html(p: Patient) -> str:
         (t("history.prophylaxis"), t("prophylaxis." + p.malaria_prophylaxis)),
         (t("note.exposures"), ", ".join(vocab_label("exposure", x) for x in p.exposures) or none),
     ]
+    if p.free_text:
+        facts.append((t("freetext.added"), "; ".join(free_text_label(f, t, ref) for f in p.free_text)))
     facts_html = "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in facts)
     return (
         f"<div class='tt-case'><div class='tt-case-row'><span class='tt-case-ico'>{ICONS['user']}</span>"
@@ -1855,7 +1867,13 @@ with intake_wrap:
             c1.text_area(
                 t("patient.history"), key="history", help=t("patient.history_help"), height=100, max_chars=500
             )
-            c2.text_area(t("patient.other_symptoms"), key="other_symptoms", height=100, max_chars=500)
+            c2.text_area(
+                t("patient.other_symptoms"),
+                key="other_symptoms",
+                help=t("patient.other_symptoms_help"),
+                height=100,
+                max_chars=500,
+            )
 
         # ---- 2. travel ------------------------------------------------------------------------
         section("plane", t("route.header"), "teal", "2", t("route.help"), anchor="tt-travel")
@@ -1974,6 +1992,17 @@ def read_form(table: pd.DataFrame) -> tuple[Patient, list]:
         seen_on=st.session_state.seen_on,
         record=load_record(st.session_state.get("gp_record") or "", st.session_state.seen_on),
     )
+    # Free-text findings the clinician added. One that fills a form field counts only while the
+    # form still says it (unticking the symptom removes it); medicines and results have no field.
+    added = st.session_state.get("ft_added", set())
+    chosen = [
+        f
+        for f in freetext.extract_patient(patient, ref.settings.get("host"))
+        if f.key in added
+        and not f.negated
+        and (f.kind in freetext.RECORD_KINDS or freetext.reflected(patient, f))
+    ]
+    patient = freetext.apply(patient, chosen)
     problems = form_problems(
         patient,
         sex_chosen=sex is not None,
@@ -2090,7 +2119,84 @@ def inline_transit_feedback() -> None:
         st.caption(t("transit.inline_same_results"))
 
 
-if pressed:
+def _pick_key(f) -> str:
+    return "ft_pick_" + re.sub(r"[^a-z0-9_]+", "_", f.key)
+
+
+def on_add_free_text(found: list) -> None:
+    """Add the ticked free-text findings to the form, then assess again."""
+    picked = [f for f in found if st.session_state.get(_pick_key(f), True)]
+    st.session_state.ft_added = set(st.session_state.ft_added) | {f.key for f in picked}
+    ss = st.session_state
+    for f in picked:
+        if f.kind == "symptom" and f.value not in ss.symptoms:
+            ss.symptoms = [*ss.symptoms, f.value]
+        elif f.kind == "exposure" and f.value not in ss.exposures:
+            ss.exposures = [*ss.exposures, f.value]
+        elif f.kind == "vaccine":
+            if f.value not in ss.vaccines:
+                ss.vaccines = [*ss.vaccines, f.value]
+            ss.vaccines_asked = True
+        elif f.kind == "no_vaccines":
+            ss.vaccines_asked = True
+        elif f.kind == "prophylaxis":
+            ss.prophylaxis = f.value
+        elif f.kind == "pregnancy" and ss.sex == "female":
+            ss.pregnant = f.value == "yes"
+    ss.ft_reassess = True
+
+
+def on_keep_free_text(found: list) -> None:
+    st.session_state.ft_kept = set(st.session_state.ft_kept) | {f.key for f in found}
+
+
+def free_text_panel(p: Patient) -> None:
+    """What the free-text reader found and the form does not say yet, for the clinician to add
+    with one click. Nothing here changes a result until it is added; negated phrases are listed
+    too, so the clinician can see how the text was read."""
+    found = freetext.extract_patient(p, ref.settings.get("host"))
+    new = freetext.suggestions(p, found, st.session_state.ft_kept)
+    absent = [f for f in found if f.negated]
+    kept = [f for f in found if f.key in st.session_state.ft_kept and not freetext.reflected(p, f)]
+    if not (new or absent or kept):
+        return
+    with st.container(border=True, key="ft_panel"):
+        st.markdown(
+            f"<div class='tt-ft-head'>{icon('file-text')}<b>{esc(t('freetext.title'))}</b></div>"
+            f"<div class='tt-ft-hint'>{esc(t('freetext.hint'))}</div>",
+            unsafe_allow_html=True,
+        )
+        if new:
+            with st.form("ft_form", border=False, enter_to_submit=False):
+                for f in new:
+                    st.checkbox(free_text_label(f, t, ref), value=True, key=_pick_key(f))
+                c1, c2 = st.columns([1.3, 1])
+                c1.form_submit_button(
+                    t("freetext.add"),
+                    type="primary",
+                    icon=":material/playlist_add_check:",
+                    on_click=on_add_free_text,
+                    args=(new,),
+                    width="stretch",
+                )
+                c2.form_submit_button(
+                    t("freetext.keep"),
+                    key="ft_keep",
+                    on_click=on_keep_free_text,
+                    args=(new,),
+                    width="stretch",
+                )
+        for title, items in ((t("freetext.absent"), absent), (t("freetext.kept"), kept)):
+            if items:
+                st.markdown(
+                    f"<div class='tt-ft-sub'><b>{esc(title)}</b><ul>"
+                    + "".join(f"<li>{esc(free_text_label(f, t, ref))}</li>" for f in items)
+                    + "</ul></div>",
+                    unsafe_allow_html=True,
+                )
+
+
+if pressed or st.session_state.pop("ft_reassess", False):
     st.session_state.transit_feedback = None
     if submit_intake(edited):
         # Draw again at the result widths.
@@ -2170,6 +2276,7 @@ if patient is not None:
         # ---- 5. the case as assessed, and the results at a glance ----------------------------------
         section("stethoscope", t("card.title"), "navy", "5", t("assess.header_hint"), anchor="tt-results")
         inline_transit_feedback()
+        free_text_panel(patient)
         st.markdown(
             "<div class='tt-tiles three'>"
             + "".join(tier_tile(n, len(tiers[n][0]) + len(tiers[n][1])) for n in (1, 2, 3))

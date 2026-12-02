@@ -1,0 +1,157 @@
+# Words and phrases read in the two free-text boxes ("Relevant medical history"
+# and "Other symptoms") by src/travel_triage/freetext.py.
+#
+# How it works, in short:
+# * Everything runs inside the app. No text is sent to any outside service.
+# * Each entry is a regular expression, matched as whole words and without
+#   regard to case ("rash" matches "Rash" but not "crash"). A plural "s" or
+#   "es" is accepted at the end of each pattern.
+# * A phrase just after a negation word ("no", "denies", "not", "without"...)
+#   in the same clause is read as ABSENT and is never suggested.
+# * Nothing found here changes a result on its own. The app lists what it found
+#   and the clinician adds it with one click; added items are marked
+#   "from free text" in the case summary, the audit trail and the note.
+#
+# The ids on the left are the ids of config/risk_rules.toml ([symptoms],
+# [exposures], [vaccines]) and of config/host_rules.toml ([labs],
+# [medication_classes]), so a clinician can review the lists without Python.
+# English only for now (see docs/free-text.md).
+
+[negation]
+# Before the term, in the same clause, at most `window` words away.
+before = [
+  "no", "not", "nil", "nor", "never", "none", "without", "denies", "denied", "deny", "denying",
+  "negative for", "absence of", "free of", "no sign of", "no signs of", "no evidence of",
+  "no history of", "ruled out", "doesn't", "didn't", "don't", "hasn't", "haven't", "isn't",
+  "wasn't", "does not", "did not", "do not", "has not", "have not", "is not", "was not",
+  "stopped", "discontinued", "no longer", "declined",
+]
+# Just after the term ("rash: none", "pregnancy test negative").
+after = ["none", "nil", "no", "negative", "neg", "absent", "denied", "not present", "test negative"]
+window = 6
+# Words that end the reach of a negation ("no rash but fever": fever is present).
+breaks = ["but", "however", "although", "though", "except", "apart from", "aside from", "whereas", "now", "yet", "has", "have", "had", "reports", "presents", "complains"]
+
+[symptoms]
+fever = ["fevers?", "feverish", "febrile", "pyrexi(?:a|al)", "high temperatures?", "spiking temperatures?", "temperatures? (?:of |was |is |: ?)?(?:3[89]|4[0-2])(?:[.,]\\d)?(?: ?°)? ?c?"]
+chills = ["chills?", "rigou?rs?", "shivering", "shaking"]
+headache = ["headaches?", "head ?aches?"]
+retro_orbital = ["retro-?orbital(?: pain)?", "pain behind (?:the |his |her |their )?eyes?", "eye pain"]
+myalgia = ["myalgias?", "muscle (?:pains?|aches?|aching)", "aching muscles", "body ?aches?", "calf pain", "aches and pains"]
+arthralgia = ["arthralgias?", "polyarthralgia", "joint (?:pains?|aches?)", "painful joints", "sore joints", "swollen joints"]
+fatigue = ["fatigue", "tired(?:ness)?", "exhaust(?:ed|ion)", "malaise", "letharg(?:y|ic)", "generali[sz]ed weakness", "feeling weak"]
+rash = ["rash(?:es)?", "maculopapular", "spots on (?:the |his |her |their )?(?:skin|body|trunk)"]
+vesicular_rash = ["(?:vesicular|pustular|vesiculopustular|blistering) rash", "vesicles", "pustules", "blisters"]
+petechiae = ["petechia(?:e|l)?", "purpura", "purpuric(?: rash)?", "non-?blanching(?: rash)?"]
+bleeding = ["bleeding(?: gums)?", "bleeds?", "gum bleeding", "nose ?bleeds?", "epistaxis", "ha?emorrhage", "ha?ematemesis", "mela?ena", "blood in (?:the )?(?:vomit|stools?)", "bruising easily", "easy bruising"]
+conjunctivitis = ["conjunctivitis", "red eyes?", "bloodshot eyes", "conjunctival (?:injection|suffusion)"]
+jaundice = ["jaundiced?", "icter(?:us|ic)", "yellow (?:skin|eyes|sclera)", "dark urine"]
+diarrhoea = ["diarrh(?:o)?ea", "loose stools?", "watery stools?", "dysentery", "bloody stools?"]
+vomiting = ["vomit(?:ing|ed)?", "nausea", "nause(?:ous|ated)", "being sick", "throwing up"]
+abdominal_pain = ["abdominal (?:pain|cramps?|tenderness)", "abdo pain", "(?:tummy|stomach|belly) (?:pain|ache)", "stomach ?ache", "cramps"]
+constipation = ["constipat(?:ion|ed)"]
+cough = ["cough(?:ing)?"]
+dyspnoea = ["dyspno?ea", "shortness of breath", "short of breath", "breathless(?:ness)?", "difficulty breathing", "sob"]
+sore_throat = ["sore throat", "pharyngitis", "painful swallowing"]
+coryza = ["coryza", "runny nose", "rhinorrho?ea", "blocked nose"]
+neck_stiffness = ["neck stiffness", "stiff neck", "meningism(?:us)?"]
+confusion = ["confus(?:ed|ion)", "drows(?:y|iness)", "disorienta?ted", "delirium", "reduced consciousness", "altered (?:mental state|consciousness)"]
+seizures = ["seizures?", "convulsions?", "fitting"]
+paralysis = ["paraly(?:sis|sed|zed)", "flaccid", "limb weakness", "weakness (?:of|in) (?:the |his |her |their )?(?:legs?|arms?|limbs?)"]
+lymphadenopathy = ["lymphadenopathy", "swollen (?:glands|lymph nodes?)", "enlarged (?:glands|lymph nodes?)"]
+eschar = ["eschars?", "black scab"]
+haematuria = ["ha?ematuria", "blood in (?:the |his |her |their )?urine"]
+facial_swelling = ["facial swelling", "swollen face", "face swelling"]
+bite_site_pain = ["(?:pain|tingling|itching|numbness) (?:at|around) (?:the )?(?:old )?bite(?: site)?"]
+chancre = ["chancres?"]
+splenomegaly = ["(?:hepato)?splenomegaly", "hepatomegaly", "enlarged (?:spleen|liver)"]
+weight_loss = ["weight loss", "lost weight", "losing weight"]
+night_sweats = ["night sweats", "sweating at night", "drenching sweats"]
+throat_membrane = ["grey membrane", "gray membrane", "pseudomembrane", "throat membrane"]
+
+[exposures]
+mosquito = ["mosquito(?:es)? bites?", "bitten by (?:a |many |lots of )?mosquito(?:es)?", "mosquito bitten", "insect bites"]
+rural = ["rural", "villages?", "countryside", "the bush", "farms?", "camping", "jungle", "rainforest"]
+freshwater = ["(?:swam|swim|swimming|waded|wading|bathed|bathing) in (?:a |the )?(?:lake|river|pond|stream|waterfall|flood ?water)", "(?:white ?water )?rafting", "kayaking", "canoeing", "flood ?water", "fresh ?water"]
+food_water = ["street food", "tap water", "untreated water", "unboiled water", "well water", "ice in (?:drinks|his drinks|her drinks)", "drank (?:the )?local water", "raw (?:shellfish|seafood|vegetables|salad)"]
+vfr = ["vfr", "visit(?:ing|ed)? (?:his |her |their )?(?:friends|family|relatives)", "staying with (?:his |her |their )?(?:family|relatives)"]
+animal_bite = ["(?:dog|monkey|bat|cat|fox|animal) (?:bites?|bit|scratch(?:es|ed)?|licks?)", "bitten by a (?:dog|monkey|bat|cat|fox|animal)", "scratched by a (?:dog|monkey|bat|cat|fox|animal)"]
+tick = ["ticks?", "tick bites?", "bitten by a tick", "safari", "bush ?walk(?:ing)?", "game drives?"]
+livestock = ["livestock", "slaughter(?:ed|ing)?", "abattoir", "raw milk", "unpasteuri[sz]ed (?:milk|cheese|dairy)", "goats", "cattle"]
+camel = ["camels?", "camel milk"]
+poultry = ["poultry", "live bird markets?", "chickens", "dairy cattle"]
+rodents = ["rats", "mice", "rodents"]
+bats_caves = ["caves?", "mines", "bats"]
+sick_contacts = ["sick contacts?", "funerals?", "contact with (?:a |an )?(?:sick|ill|unwell) (?:person|people|relatives?|family members?)", "(?:family|household) members? (?:was |were |is |are )?(?:sick|ill|unwell)"]
+healthcare = ["healthcare worker", "health care worker", "works? (?:as a |in a )?(?:nurse|doctor|hospital|clinic)", "worked (?:as a |in a )?(?:nurse|doctor|hospital|clinic)", "visited (?:a )?hospital", "hospital (?:visit|admission|stay) abroad", "admitted to hospital"]
+sexual = ["new sexual partners?", "unprotected sex", "sexual contact", "casual sex"]
+tsetse = ["tsetse(?: fly| flies)?", "game parks?", "game reserves?"]
+soil = ["barefoot", "walking without shoes", "no shoes"]
+sandfly = ["sand ?fl(?:y|ies)(?: bites)?", "slept outdoors", "sleeping outdoors"]
+raw_sap = ["(?:raw )?date palm sap", "palm sap"]
+mass_gathering = ["hajj", "umrah", "pilgrimage", "festival", "mass gathering"]
+
+# A vaccine is read when its name appears in the same clause as a word for
+# vaccination (`cue`), or on its own for a brand name. "No vaccines" (a cue
+# that is negated, with no vaccine named) is read as "asked: none given".
+[vaccines]
+cue = ["vaccin(?:e|es|ed|ation|ations|ated)", "immuni[sz](?:ed|ation|ations)", "jabs?", "boosters?", "shots?"]
+none = ["unvaccinated", "unimmuni[sz]ed"]
+yellow_fever = ["yellow fever", "yf", "stamaril"]
+hav = ["hepatitis a", "hep a", "hav", "havrix", "vaqta", "avaxim"]
+mmr = ["mmr", "measles"]
+polio = ["polio", "ipv"]
+typhoid = ["typhoid", "typhim(?: vi)?", "vivotif"]
+jev = ["japanese encephalitis", "ixiaro"]
+tbe = ["tick-?borne encephalitis", "tbe", "ticovac"]
+rabies = ["rabies", "rabipur", "verorab"]
+men_acwy = ["meningococcal(?: acwy)?", "men ?acwy", "acwy", "menveo", "nimenrix"]
+cholera = ["cholera", "dukoral"]
+dengue = ["dengue", "qdenga"]
+chikungunya = ["chikungunya", "ixchiq"]
+diphtheria = ["diphtheria", "revaxis", "td/ipv"]
+# Brand names that mean a vaccine even without a cue word.
+brands = ["stamaril", "havrix", "vaqta", "avaxim", "typhim", "vivotif", "ixiaro", "ticovac", "rabipur", "verorab", "menveo", "nimenrix", "dukoral", "qdenga", "ixchiq", "revaxis"]
+
+# Malaria prophylaxis: read as "yes", or "no" when negated ("no antimalarials",
+# "did not take malaria tablets"). A "yes" also adds the medicine to the
+# record check, so the "no antimalarial" rule sees it.
+[prophylaxis]
+terms = ["anti-?malarials?", "malaria (?:prophylaxis|tablets|pills|medication|chemoprophylaxis)", "chemoprophylaxis", "malarone", "atovaquone(?:[ -/]proguanil)?", "proguanil", "mefloquine", "lariam", "doxycycline", "chloroquine", "tafenoquine"]
+
+[pregnancy]
+terms = ["pregnant", "pregnancy", "\\d{1,2} ?weeks? (?:pregnant|gestation)", "gestation"]
+
+# Medicines, by the classes of config/host_rules.toml. The names listed there
+# are read too; these are the general words people write instead.
+[medications]
+systemic_corticosteroid = ["steroids?", "oral steroids?", "corticosteroids?", "steroid tablets"]
+biologic_or_immunosuppressant = ["immunosuppressants?", "immunosuppressive (?:drugs|medication|therapy)", "chemotherapy", "chemo", "biologics?", "biologic therapy"]
+nsaid_or_aspirin = ["nsaids?", "anti-?inflammator(?:y|ies)", "nurofen", "brufen", "voltarol"]
+# Words in the same clause that mean the medicine is not taken by mouth or
+# injection: a steroid inhaler or cream does not count as systemic.
+local_routes = { inhaled = ["inhal(?:er|ers|ed)", "nebuli[sz]ed?", "nasal spray", "puffer"], topical = ["creams?", "ointments?", "topical", "eye ?drops", "gel"] }
+
+# Laboratory results, by the ids of config/host_rules.toml [labs]. `low` and
+# `high` are words that already mean an abnormal result; `name` is the test,
+# read with a number just after it ("platelets 85", "Hb: 92") or with a word
+# such as "low" or "raised" just before or after it.
+[labs.platelets]
+name = ["platelets?", "plts?", "platelet count"]
+low = ["thrombocytopa?eni(?:a|c)"]
+[labs.eosinophils]
+name = ["eosinophils?", "eos", "eosinophil count"]
+high = ["eosinophilia"]
+[labs.haemoglobin]
+name = ["ha?emoglobin", "hb", "hgb"]
+low = ["ana?emi(?:a|c)"]
+[labs.wbc]
+name = ["wbc", "wcc", "white cells?", "white cell count", "white blood cells?", "white blood cell count"]
+low = ["leu[ck]openi(?:a|c)"]
+# All three low at once.
+[labs.pancytopenia]
+low = ["pancytopa?eni(?:a|c)"]
+
+[qualifiers]
+low = ["low", "lowered", "reduced", "decreased", "dropping", "falling"]
+high = ["high", "raised", "elevated", "increased"]

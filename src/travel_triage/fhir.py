@@ -40,6 +40,10 @@ class Medication:
     end: date | None
     status: str  # FHIR: active, completed, stopped, intended...
     source: str = ""
+    # Set for a medicine added from the free text (freetext.py): its class is
+    # already known, and ``phrase`` is the words the clinician wrote.
+    classes: tuple[str, ...] = ()
+    phrase: str = ""
 
     def taken_on(self, day: date) -> bool:
         """Was the medicine being taken on that day (by the recorded period)?"""
@@ -65,6 +69,17 @@ class Lab:
     on: date | None
     low: float | None = None
     high: float | None = None
+    # A result added from the free text (freetext.py). "low platelets" has no
+    # number: ``value`` is then NaN and ``qualitative`` holds "L" or "H".
+    qualitative: str = ""
+    source: str = ""
+    phrase: str = ""
+
+    def below(self, limit: float) -> bool:
+        return self.qualitative == "L" or (not self.qualitative and self.value < limit)
+
+    def above(self, limit: float) -> bool:
+        return self.qualitative == "H" or (not self.qualitative and self.value > limit)
 
 
 @dataclass(frozen=True)
