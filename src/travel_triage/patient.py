@@ -65,5 +65,5 @@ class Patient:
     # The linked GP record (synthetic FHIR, data/fhir); None when no record is linked.
     record: GpRecord | None = None
     # What the clinician added from the free-text boxes (freetext.Finding), so
-    # it can be marked "from free text" wherever it is shown.
+    # it can be listed as such in the summary, the note and the audit trail.
     free_text: list = field(default_factory=list)

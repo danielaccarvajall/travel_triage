@@ -8,6 +8,7 @@ The intake form has two free-text boxes: **Relevant medical history** and **Othe
 
 - each finding is shown with what it means for the rules and the words as written, for example `Symptom: Bleeding ("gum bleeding")` or `Blood result: Platelets 85 x10^9/L (low) ("platelets 85")`;
 - every finding starts ticked; **Add selected and reassess** adds the ticked ones to the form and runs the assessment again;
+- a result written in words ("low platelets") is not offered when the GP record already has that test, so the recorded value is the one the rules use;
 - **Keep as text only** leaves them out; they stay listed under "Kept as text only";
 - phrases read as absent ("no rash", "stopped prednisolone") are listed too, under "Read as absent or stopped, not added", so the clinician can see how the text was read.
 
@@ -40,10 +41,9 @@ Disease names that contain a symptom word are not read as symptoms: "had dengue 
 
 ## Where an added finding shows
 
-- **Case summary**: added symptoms carry a violet "free text" tag, and a line "Added from free text (confirmed by the clinician)" lists every added item.
-- **Disease cards**: a reason "From the free text, added by the clinician: ..." under symptoms, exposures or vaccines.
-- **Record and medication checks**: the audit trail starts with a violet **Free text** line, for example `Written at triage: "ibuprofen". Added by the clinician from the free text, not from the GP record.`
-- **Clinical note** (text and PDF): the same "Added from free text" line under Patient.
+- **Case summary**: one line, "From the free text", lists every added item. The symptoms themselves look like any other symptom, so the card stays uncluttered.
+- **Record and medication checks**: the audit trail has a **Notes** line, for example `"ibuprofen": added by the clinician from the free text, not in the GP record.` A phrase that gives several results ("pancytopenia") has one line.
+- **Clinical note** (text and PDF): the same "From the free text" line under Patient.
 
 The "no antimalarial prescription" rule needs a real GP record, so a medicine or result typed in the free text never makes it fire on its own.
 

@@ -604,8 +604,7 @@
   "freetext.keep": "Nur als Text behalten",
   "freetext.absent": "Als nicht vorhanden oder abgesetzt gelesen, nicht hinzugefügt",
   "freetext.kept": "Nur als Text behalten",
-  "freetext.added": "Aus dem Freitext hinzugefügt (vom Arzt bestätigt)",
-  "freetext.tag": "Freitext",
+  "freetext.added": "Aus dem Freitext",
   "freetext.no_vaccines": "gefragt, keine",
   "freetext.kind.symptom": "Symptom",
   "freetext.kind.exposure": "Exposition",
@@ -624,11 +623,9 @@
   "freetext.lab.eosinophils": "Eosinophile",
   "freetext.lab.haemoglobin": "Hämoglobin",
   "freetext.lab.wbc": "Leukozyten",
-  "reason.free_text_symptoms": "Aus dem Freitext, vom Arzt hinzugefügt: {symptoms}.",
-  "reason.free_text_exposures": "Aus dem Freitext, vom Arzt hinzugefügt: {exposures}.",
-  "reason.free_text_vaccine": "Aus dem Freitext, vom Arzt hinzugefügt: {vaccine}.",
-  "host.kind.free_text": "Freitext",
-  "host.audit.free_text_med": "Bei der Triage notiert: \"{phrase}\". Vom Arzt aus dem Freitext hinzugefügt, nicht aus der Hausarztakte.",
-  "host.audit.free_text_lab": "Bei der Triage notiert: \"{phrase}\" ({flag}, ohne Wert). Vom Arzt aus dem Freitext hinzugefügt; gilt als heutiger Wert.",
-  "host.audit.free_text_lab_value": "Bei der Triage notiert: \"{phrase}\" = {value} {unit} ({flag}). Vom Arzt aus dem Freitext hinzugefügt; gilt als heutiger Wert."
+  "host.kind.free_text": "Notizen",
+  "host.audit.free_text_med": "\"{phrase}\": vom Arzt aus dem Freitext hinzugefügt, nicht in der Hausarztakte.",
+  "host.audit.free_text_lab": "\"{phrase}\" ({flag}: {labs}, ohne Werte): vom Arzt aus dem Freitext hinzugefügt, gilt als heutiger Wert.",
+  "host.audit.free_text_lab_value": "\"{phrase}\" = {value} {unit} ({flag}): vom Arzt aus dem Freitext hinzugefügt, gilt als heutiger Wert.",
+  "freetext.lab.pancytopenia": "Hämoglobin, Leukozyten und Thrombozyten"
 }

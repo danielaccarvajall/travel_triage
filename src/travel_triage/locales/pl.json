@@ -604,8 +604,7 @@
   "freetext.keep": "Zostaw tylko jako tekst",
   "freetext.absent": "Odczytane jako nieobecne lub odstawione, nie dodano",
   "freetext.kept": "Zostawione tylko jako tekst",
-  "freetext.added": "Dodane z wolnego tekstu (potwierdzone przez klinicystę)",
-  "freetext.tag": "wolny tekst",
+  "freetext.added": "Z wolnego tekstu",
   "freetext.no_vaccines": "zapytano, brak",
   "freetext.kind.symptom": "objaw",
   "freetext.kind.exposure": "ekspozycja",
@@ -624,11 +623,9 @@
   "freetext.lab.eosinophils": "eozynofile",
   "freetext.lab.haemoglobin": "hemoglobina",
   "freetext.lab.wbc": "leukocyty",
-  "reason.free_text_symptoms": "Z wolnego tekstu, dodane przez klinicystę: {symptoms}.",
-  "reason.free_text_exposures": "Z wolnego tekstu, dodane przez klinicystę: {exposures}.",
-  "reason.free_text_vaccine": "Z wolnego tekstu, dodane przez klinicystę: {vaccine}.",
-  "host.kind.free_text": "Wolny tekst",
-  "host.audit.free_text_med": "Zapisane przy triażu: \"{phrase}\". Dodane przez klinicystę z wolnego tekstu, nie z dokumentacji lekarza rodzinnego.",
-  "host.audit.free_text_lab": "Zapisane przy triażu: \"{phrase}\" ({flag}, bez wartości). Dodane przez klinicystę z wolnego tekstu; traktowane jako dzisiejszy wynik.",
-  "host.audit.free_text_lab_value": "Zapisane przy triażu: \"{phrase}\" = {value} {unit} ({flag}). Dodane przez klinicystę z wolnego tekstu; traktowane jako dzisiejszy wynik."
+  "host.kind.free_text": "Notatki",
+  "host.audit.free_text_med": "\"{phrase}\": dodane przez klinicystę z wolnego tekstu, brak w dokumentacji lekarza rodzinnego.",
+  "host.audit.free_text_lab": "\"{phrase}\" ({flag}: {labs}, bez wartości): dodane przez klinicystę z wolnego tekstu, traktowane jako dzisiejszy wynik.",
+  "host.audit.free_text_lab_value": "\"{phrase}\" = {value} {unit} ({flag}): dodane przez klinicystę z wolnego tekstu, traktowane jako dzisiejszy wynik.",
+  "freetext.lab.pancytopenia": "hemoglobina, leukocyty i płytki krwi"
 }

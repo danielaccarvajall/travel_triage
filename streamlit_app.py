@@ -51,7 +51,14 @@ from travel_triage.mapview import (  # noqa: E402
 from travel_triage.patient import Patient, Stop, StopKind  # noqa: E402
 from travel_triage.places import default_gazetteer, key  # noqa: E402
 from travel_triage.reference import CONFIG_DIR, default_reference  # noqa: E402
-from travel_triage.report import audit_text, build_note, free_text_label, to_pdf, to_text  # noqa: E402
+from travel_triage.report import (  # noqa: E402
+    audit_text,
+    build_note,
+    free_text_label,
+    free_text_parts,
+    to_pdf,
+    to_text,
+)
 from travel_triage.rules import (  # noqa: E402
     AUTHORITY_RANK,
     DiseaseAssessment,
@@ -1752,12 +1759,8 @@ def case_summary_html(p: Patient) -> str:
     who = [t("case.age", n=p.age) if p.age is not None else None, t(f"sex.{p.sex}") if p.sex else None]
     if p.pregnant:
         who.append(t.cap("case.pregnant"))
-    typed = freetext.from_text(p, "symptom")
     symptoms = "".join(
-        f"<span class='tt-case-chip{' ft' if s in typed else ''}'>"
-        f"{esc(t.label('symptom', s, ref.symptoms[s].label if s in ref.symptoms else s))}"
-        + (f"<small>{esc(t('freetext.tag'))}</small>" if s in typed else "")
-        + "</span>"
+        f"<span class='tt-case-chip'>{esc(t.label('symptom', s, ref.symptoms[s].label if s in ref.symptoms else s))}</span>"
         for s in p.symptoms
     )
     stops = []
@@ -2150,6 +2153,11 @@ def on_keep_free_text(found: list) -> None:
     st.session_state.ft_kept = set(st.session_state.ft_kept) | {f.key for f in found}
 
 
+def _md_text(text: str) -> str:
+    """Plain text inside a Streamlit widget label (which reads Markdown)."""
+    return re.sub(r"([\\`*_{}\[\]<>()#+!|~:$-])", r"\\\1", text)
+
+
 def free_text_panel(p: Patient) -> None:
     """What the free-text reader found and the form does not say yet, for the clinician to add
     with one click. Nothing here changes a result until it is added; negated phrases are listed
@@ -2161,39 +2169,43 @@ def free_text_panel(p: Patient) -> None:
     if not (new or absent or kept):
         return
     with st.container(border=True, key="ft_panel"):
+        count = f"<span class='tt-ft-n'>{len(new)}</span>" if new else ""
         st.markdown(
-            f"<div class='tt-ft-head'>{icon('file-text')}<b>{esc(t('freetext.title'))}</b></div>"
-            f"<div class='tt-ft-hint'>{esc(t('freetext.hint'))}</div>",
+            f"<div class='tt-ft-head'><span class='tt-ft-ico'>{ICONS['file-text']}</span>"
+            f"<div><b>{esc(t('freetext.title'))}</b>{count}<span>{esc(t('freetext.hint'))}</span></div></div>",
             unsafe_allow_html=True,
         )
         if new:
             with st.form("ft_form", border=False, enter_to_submit=False):
                 for f in new:
-                    st.checkbox(free_text_label(f, t, ref), value=True, key=_pick_key(f))
-                c1, c2 = st.columns([1.3, 1])
-                c1.form_submit_button(
-                    t("freetext.add"),
-                    type="primary",
-                    icon=":material/playlist_add_check:",
-                    on_click=on_add_free_text,
-                    args=(new,),
-                    width="stretch",
-                )
-                c2.form_submit_button(
-                    t("freetext.keep"),
-                    key="ft_keep",
-                    on_click=on_keep_free_text,
-                    args=(new,),
-                    width="stretch",
-                )
+                    kind, what = free_text_parts(f, t, ref)
+                    st.checkbox(
+                        f":gray-badge[{_md_text(kind)}] **{_md_text(what)}** :gray[“{_md_text(f.phrase)}”]",
+                        value=True,
+                        key=_pick_key(f),
+                    )
+                with st.container(horizontal=True, gap="small", key="ft_actions"):
+                    st.form_submit_button(
+                        t("freetext.add"),
+                        type="primary",
+                        icon=":material/playlist_add_check:",
+                        on_click=on_add_free_text,
+                        args=(new,),
+                    )
+                    st.form_submit_button(
+                        t("freetext.keep"),
+                        key="ft_keep",
+                        type="tertiary",
+                        on_click=on_keep_free_text,
+                        args=(new,),
+                    )
+        rows = []
         for title, items in ((t("freetext.absent"), absent), (t("freetext.kept"), kept)):
             if items:
-                st.markdown(
-                    f"<div class='tt-ft-sub'><b>{esc(title)}</b><ul>"
-                    + "".join(f"<li>{esc(free_text_label(f, t, ref))}</li>" for f in items)
-                    + "</ul></div>",
-                    unsafe_allow_html=True,
-                )
+                parts = (free_text_parts(f, t, ref)[1] + f" (“{f.phrase}”)" for f in items)
+                rows.append(f"<div><b>{esc(title)}:</b> {esc('; '.join(parts))}</div>")
+        if rows:
+            st.markdown(f"<div class='tt-ft-sub'>{''.join(rows)}</div>", unsafe_allow_html=True)
 
 
 if pressed or st.session_state.pop("ft_reassess", False):

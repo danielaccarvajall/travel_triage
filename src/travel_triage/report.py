@@ -55,6 +55,13 @@ def _best_reasons(d: DiseaseAssessment, t) -> list[str]:
 def free_text_label(f, t, ref) -> str:
     """One finding of the free-text reader, for the clinician: what it means for the rules,
     then the words as written, e.g. 'Symptom: Rash ("itchy rash")'."""
+    kind, what = free_text_parts(f, t, ref)
+    return f'{kind}: {what} ("{f.phrase}")'
+
+
+def free_text_parts(f, t, ref) -> tuple[str, str]:
+    """(kind, meaning) of a free-text finding, each starting with a capital:
+    ("Blood result", "Platelets 85 x10^9/L (low)")."""
     host = ref.settings.get("host", {})
     if f.kind in ("symptom", "exposure", "vaccine"):
         vocab = {"symptom": ref.symptoms, "exposure": ref.exposures, "vaccine": ref.vaccines}[f.kind]
@@ -80,7 +87,7 @@ def free_text_label(f, t, ref) -> str:
             what = f"{name} ({t('gp.flag.' + f.flag)})"
     else:
         what = f.value
-    return f'{t.cap("freetext.kind." + f.kind)}: {cap(what)} ("{f.phrase}")'
+    return t.cap("freetext.kind." + f.kind), cap(what)
 
 
 def audit_text(line, t) -> str:
@@ -94,6 +101,8 @@ def audit_text(line, t) -> str:
         params["unit"] = params["unit"].replace("10*9", "10^9")
     if "flag" in params:
         params["flag"] = t("gp.flag." + params["flag"])
+    if "labs" in params:
+        params["labs"] = ", ".join(t("freetext.lab." + x) for x in params["labs"])
     return t("host.audit." + line.code, **params)
 
 

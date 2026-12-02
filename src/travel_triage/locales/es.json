@@ -604,8 +604,7 @@
   "freetext.keep": "Dejar solo como texto",
   "freetext.absent": "Leído como ausente o suspendido, no añadido",
   "freetext.kept": "Dejado solo como texto",
-  "freetext.added": "Añadido desde el texto libre (confirmado por el clínico)",
-  "freetext.tag": "texto libre",
+  "freetext.added": "Del texto libre",
   "freetext.no_vaccines": "preguntado, ninguna",
   "freetext.kind.symptom": "síntoma",
   "freetext.kind.exposure": "exposición",
@@ -624,11 +623,9 @@
   "freetext.lab.eosinophils": "eosinófilos",
   "freetext.lab.haemoglobin": "hemoglobina",
   "freetext.lab.wbc": "leucocitos",
-  "reason.free_text_symptoms": "Del texto libre, añadido por el clínico: {symptoms}.",
-  "reason.free_text_exposures": "Del texto libre, añadido por el clínico: {exposures}.",
-  "reason.free_text_vaccine": "Del texto libre, añadido por el clínico: {vaccine}.",
-  "host.kind.free_text": "Texto libre",
-  "host.audit.free_text_med": "Escrito en el triaje: \"{phrase}\". Añadido por el clínico desde el texto libre, no del registro del GP.",
-  "host.audit.free_text_lab": "Escrito en el triaje: \"{phrase}\" ({flag}, sin valor). Añadido por el clínico desde el texto libre; se toma como resultado de hoy.",
-  "host.audit.free_text_lab_value": "Escrito en el triaje: \"{phrase}\" = {value} {unit} ({flag}). Añadido por el clínico desde el texto libre; se toma como resultado de hoy."
+  "host.kind.free_text": "Notas",
+  "host.audit.free_text_med": "\"{phrase}\": añadido por el clínico desde el texto libre, no está en el registro del GP.",
+  "host.audit.free_text_lab": "\"{phrase}\" ({flag}: {labs}, sin valores): añadido por el clínico desde el texto libre, se toma como resultado de hoy.",
+  "host.audit.free_text_lab_value": "\"{phrase}\" = {value} {unit} ({flag}): añadido por el clínico desde el texto libre, se toma como resultado de hoy.",
+  "freetext.lab.pancytopenia": "hemoglobina, leucocitos y plaquetas"
 }

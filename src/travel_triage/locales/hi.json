@@ -604,8 +604,7 @@
   "freetext.keep": "केवल पाठ के रूप में रखें",
   "freetext.absent": "अनुपस्थित या बंद के रूप में पढ़ा गया, जोड़ा नहीं गया",
   "freetext.kept": "केवल पाठ के रूप में रखा गया",
-  "freetext.added": "मुक्त पाठ से जोड़ा गया (चिकित्सक द्वारा पुष्टि)",
-  "freetext.tag": "मुक्त पाठ",
+  "freetext.added": "मुक्त पाठ से",
   "freetext.no_vaccines": "पूछा गया, कोई नहीं",
   "freetext.kind.symptom": "लक्षण",
   "freetext.kind.exposure": "संपर्क",
@@ -624,11 +623,9 @@
   "freetext.lab.eosinophils": "इओसिनोफिल्स",
   "freetext.lab.haemoglobin": "हीमोग्लोबिन",
   "freetext.lab.wbc": "श्वेत रक्त कोशिकाएँ",
-  "reason.free_text_symptoms": "मुक्त पाठ से, चिकित्सक द्वारा जोड़ा गया: {symptoms}।",
-  "reason.free_text_exposures": "मुक्त पाठ से, चिकित्सक द्वारा जोड़ा गया: {exposures}।",
-  "reason.free_text_vaccine": "मुक्त पाठ से, चिकित्सक द्वारा जोड़ा गया: {vaccine}।",
-  "host.kind.free_text": "मुक्त पाठ",
-  "host.audit.free_text_med": "ट्राइएज पर लिखा गया: \"{phrase}\"। चिकित्सक द्वारा मुक्त पाठ से जोड़ा गया, GP रिकॉर्ड से नहीं।",
-  "host.audit.free_text_lab": "ट्राइएज पर लिखा गया: \"{phrase}\" ({flag}, कोई मान नहीं)। चिकित्सक द्वारा मुक्त पाठ से जोड़ा गया; आज का परिणाम माना गया।",
-  "host.audit.free_text_lab_value": "ट्राइएज पर लिखा गया: \"{phrase}\" = {value} {unit} ({flag})। चिकित्सक द्वारा मुक्त पाठ से जोड़ा गया; आज का परिणाम माना गया।"
+  "host.kind.free_text": "नोट्स",
+  "host.audit.free_text_med": "\"{phrase}\": चिकित्सक द्वारा मुक्त पाठ से जोड़ा गया, GP रिकॉर्ड में नहीं।",
+  "host.audit.free_text_lab": "\"{phrase}\" ({flag}: {labs}, कोई मान नहीं): चिकित्सक द्वारा मुक्त पाठ से जोड़ा गया, आज का परिणाम माना गया।",
+  "host.audit.free_text_lab_value": "\"{phrase}\" = {value} {unit} ({flag}): चिकित्सक द्वारा मुक्त पाठ से जोड़ा गया, आज का परिणाम माना गया।",
+  "freetext.lab.pancytopenia": "हीमोग्लोबिन, श्वेत रक्त कोशिकाएँ और प्लेटलेट्स"
 }

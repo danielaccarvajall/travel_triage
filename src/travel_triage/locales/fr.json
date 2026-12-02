@@ -604,8 +604,7 @@
   "freetext.keep": "Garder comme texte seulement",
   "freetext.absent": "Lu comme absent ou arrêté, non ajouté",
   "freetext.kept": "Gardé comme texte seulement",
-  "freetext.added": "Ajouté depuis le texte libre (confirmé par le clinicien)",
-  "freetext.tag": "texte libre",
+  "freetext.added": "Du texte libre",
   "freetext.no_vaccines": "demandé, aucun",
   "freetext.kind.symptom": "symptôme",
   "freetext.kind.exposure": "exposition",
@@ -624,11 +623,9 @@
   "freetext.lab.eosinophils": "éosinophiles",
   "freetext.lab.haemoglobin": "hémoglobine",
   "freetext.lab.wbc": "leucocytes",
-  "reason.free_text_symptoms": "Du texte libre, ajouté par le clinicien : {symptoms}.",
-  "reason.free_text_exposures": "Du texte libre, ajouté par le clinicien : {exposures}.",
-  "reason.free_text_vaccine": "Du texte libre, ajouté par le clinicien : {vaccine}.",
-  "host.kind.free_text": "Texte libre",
-  "host.audit.free_text_med": "Écrit au triage : \"{phrase}\". Ajouté par le clinicien depuis le texte libre, pas depuis le dossier du médecin traitant.",
-  "host.audit.free_text_lab": "Écrit au triage : \"{phrase}\" ({flag}, sans valeur). Ajouté par le clinicien depuis le texte libre ; pris comme résultat du jour.",
-  "host.audit.free_text_lab_value": "Écrit au triage : \"{phrase}\" = {value} {unit} ({flag}). Ajouté par le clinicien depuis le texte libre ; pris comme résultat du jour."
+  "host.kind.free_text": "Notes",
+  "host.audit.free_text_med": "\"{phrase}\" : ajouté par le clinicien depuis le texte libre, absent du dossier du médecin traitant.",
+  "host.audit.free_text_lab": "\"{phrase}\" ({flag} : {labs}, sans valeurs) : ajouté par le clinicien depuis le texte libre, pris comme résultat du jour.",
+  "host.audit.free_text_lab_value": "\"{phrase}\" = {value} {unit} ({flag}) : ajouté par le clinicien depuis le texte libre, pris comme résultat du jour.",
+  "freetext.lab.pancytopenia": "hémoglobine, leucocytes et plaquettes"
 }

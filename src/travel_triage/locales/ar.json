@@ -604,8 +604,7 @@
   "freetext.keep": "احتفظ به كنص فقط",
   "freetext.absent": "قُرئ كغائب أو متوقف، لم يُضف",
   "freetext.kept": "محفوظ كنص فقط",
-  "freetext.added": "أُضيف من النص الحر (بتأكيد الطبيب)",
-  "freetext.tag": "نص حر",
+  "freetext.added": "من النص الحر",
   "freetext.no_vaccines": "سُئل، لا شيء",
   "freetext.kind.symptom": "عرض",
   "freetext.kind.exposure": "تعرض",
@@ -624,11 +623,9 @@
   "freetext.lab.eosinophils": "الحمضات",
   "freetext.lab.haemoglobin": "الهيموغلوبين",
   "freetext.lab.wbc": "خلايا الدم البيضاء",
-  "reason.free_text_symptoms": "من النص الحر، أضافه الطبيب: {symptoms}.",
-  "reason.free_text_exposures": "من النص الحر، أضافه الطبيب: {exposures}.",
-  "reason.free_text_vaccine": "من النص الحر، أضافه الطبيب: {vaccine}.",
-  "host.kind.free_text": "نص حر",
-  "host.audit.free_text_med": "مكتوب عند الفرز: \"{phrase}\". أضافه الطبيب من النص الحر، وليس من سجل الطبيب العام.",
-  "host.audit.free_text_lab": "مكتوب عند الفرز: \"{phrase}\" ({flag}، بدون قيمة). أضافه الطبيب من النص الحر؛ يُعد نتيجة اليوم.",
-  "host.audit.free_text_lab_value": "مكتوب عند الفرز: \"{phrase}\" = {value} {unit} ({flag}). أضافه الطبيب من النص الحر؛ يُعد نتيجة اليوم."
+  "host.kind.free_text": "ملاحظات",
+  "host.audit.free_text_med": "\"{phrase}\": أضافه الطبيب من النص الحر، وليس في سجل الطبيب العام.",
+  "host.audit.free_text_lab": "\"{phrase}\" ({flag}: {labs}، بدون قيم): أضافه الطبيب من النص الحر، يُعد نتيجة اليوم.",
+  "host.audit.free_text_lab_value": "\"{phrase}\" = {value} {unit} ({flag}): أضافه الطبيب من النص الحر، يُعد نتيجة اليوم.",
+  "freetext.lab.pancytopenia": "الهيموغلوبين وخلايا الدم البيضاء والصفائح الدموية"
 }

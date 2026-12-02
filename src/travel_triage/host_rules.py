@@ -162,6 +162,7 @@ def lab_line(lab: Lab, flag: str) -> AuditLine:
             {
                 "id": lab.id,
                 "phrase": lab.phrase,
+                "labs": [lab.name],
                 "value": f"{lab.value:g}",
                 "unit": lab.unit.replace("10^9", "x10^9"),
                 "flag": flag,
@@ -394,5 +395,29 @@ def evaluate(
                     )
                 )
 
+    for a in out:
+        a.audit = _merge_free_text(a.audit)
     out.sort(key=lambda a: a.priority != "immediate")
     return out
+
+
+def _merge_free_text(audit: list[AuditLine]) -> list[AuditLine]:
+    """One line per phrase: "pancytopenia" gives three low results but one audit line."""
+    merged: list[AuditLine] = []
+    for line in audit:
+        prev = next(
+            (
+                m
+                for m in merged
+                if line.code == "free_text_lab"
+                and m.code == line.code
+                and m.params["phrase"] == line.params["phrase"]
+                and m.params["flag"] == line.params["flag"]
+            ),
+            None,
+        )
+        if prev is None:
+            merged.append(line)
+        else:
+            prev.params["labs"] = prev.params["labs"] + line.params["labs"]
+    return merged

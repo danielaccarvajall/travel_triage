@@ -17,7 +17,7 @@ Design choices, in order of importance:
    the NegEx algorithm, Chapman et al., 2001, kept deliberately simple).
 3. **Suggest, never decide.** :func:`extract` only returns findings. Nothing
    changes a result until the clinician adds it (:func:`apply`), and every
-   added item is marked "from free text" wherever it is shown.
+   added item is listed under "From the free text" in the case summary and the note.
 
 Known limits (also in docs/free-text.md): English only; a negation word
 before a list negates the whole list up to a "but"; typing errors are not
@@ -44,6 +44,7 @@ SOURCE = "free text"  # Medication.source of an item added from the free text
 # Kinds that the form already has a field for, and those that only the record rules read.
 FORM_KINDS = ("symptom", "exposure", "vaccine", "no_vaccines", "prophylaxis", "pregnancy")
 RECORD_KINDS = ("medication", "lab")
+PANCYTOPENIA = ("haemoglobin", "wbc", "platelets")
 
 # Disease names that contain a symptom word: "had dengue fever in 2019" is not a fever now.
 _NOT_SYMPTOMS = [
@@ -321,7 +322,7 @@ def extract(text: str, host_cfg: dict | None = None, sex: str = "unknown") -> li
             for m in rx.finditer(clause):
                 taken.append((m.start(), m.end()))
                 neg = _is_negated(c, clause, m.start(), m.end())
-                ids = ("haemoglobin", "wbc", "platelets") if lab_id == "pancytopenia" else (lab_id,)
+                ids = (lab_id,)
                 # "eosinophilia 0.8": keep the number when one follows.
                 num = re.match(r"\s*(?:of\s+|[:=(]\s*)?(\d+(?:[.,]\d+)?)", clause[m.end() :])
                 if len(ids) == 1 and num and not neg and _number(num.group(1)) is not None:
@@ -333,8 +334,7 @@ def extract(text: str, host_cfg: dict | None = None, sex: str = "unknown") -> li
                         )
                     )
                     continue
-                for one in ids:
-                    add(Finding("lab", one, m.group(), neg, flag=flag))
+                add(Finding("lab", lab_id, m.group(), neg, flag=flag))
 
         # Symptoms, exposures, medicines, prophylaxis, pregnancy. A longer match wins over a
         # shorter one inside it ("vesicular rash" is not also "rash").
@@ -378,8 +378,29 @@ def extract_patient(patient: Patient, host_cfg: dict | None = None) -> list[Find
 # --------------------------------------------------------------------------- using them
 
 
+@cache
+def _lab_codes() -> dict[str, set[str]]:
+    """LOINC codes of each lab id (config/host_rules.toml)."""
+    with open(CONFIG_FILE.parent / "host_rules.toml", "rb") as fh:
+        labs = tomllib.load(fh).get("labs", {})
+    return {k: set(v.get("loinc", [])) for k, v in labs.items()}
+
+
+def in_record(patient: Patient, lab_id: str) -> bool:
+    """Does the GP record already hold a result for this test?"""
+    if patient.record is None:
+        return False
+    ids = PANCYTOPENIA if lab_id == "pancytopenia" else (lab_id,)
+    codes = _lab_codes()
+    return all(any(lab.loinc in codes.get(i, ()) for lab in patient.record.labs) for i in ids)
+
+
 def reflected(patient: Patient, f: Finding) -> bool:
-    """Does the structured form already say this (so there is nothing to add)?"""
+    """Does the structured form or the GP record already say this (so there is nothing to add)?"""
+    if f.kind == "lab" and f.number is None and in_record(patient, f.value):
+        # "Low platelets" adds nothing to a record that has the platelet count, and taken as
+        # today's result it would hide the recorded value from the rules.
+        return True
     if f.kind == "symptom":
         return f.value in patient.symptoms
     if f.kind == "exposure":
@@ -408,7 +429,7 @@ def apply(patient: Patient, chosen: list[Finding]) -> Patient:
     """The patient with the chosen findings added to the structured answers.
 
     Each added finding is also kept in ``patient.free_text`` so that it can be
-    marked "from free text" in the summary, the audit trail and the note.
+    listed in the case summary and the note, and named in the audit trail.
     """
     p = replace(
         patient,
@@ -486,22 +507,24 @@ def record_with_free_text(record: GpRecord | None, patient: Patient, host_cfg: d
                 )
             )
         elif f.kind == "lab":
-            spec = host_cfg.get("labs", {}).get(f.value)
-            if not spec:
-                continue
-            labs.append(
-                Lab(
-                    f"free-text-{i + 1}",
-                    spec["loinc"][0],
-                    spec["label"],
-                    f.number if f.number is not None else math.nan,
-                    spec.get("unit", ""),
-                    seen_on,
-                    qualitative="" if f.number is not None else f.flag,
-                    source=SOURCE,
-                    phrase=f.phrase,
+            # "Pancytopenia" is one finding for the clinician and three low results for the rules.
+            for lab_id in PANCYTOPENIA if f.value == "pancytopenia" else (f.value,):
+                spec = host_cfg.get("labs", {}).get(lab_id)
+                if not spec:
+                    continue
+                labs.append(
+                    Lab(
+                        f"free-text-{i + 1}-{lab_id}",
+                        spec["loinc"][0],
+                        lab_id,  # the lab id: the audit line names it in the clinician's language
+                        f.number if f.number is not None else math.nan,
+                        spec.get("unit", ""),
+                        seen_on,
+                        qualitative="" if f.number is not None else f.flag,
+                        source=SOURCE,
+                        phrase=f.phrase,
+                    )
                 )
-            )
     if not meds and not labs:
         return record
     base = record or GpRecord(FREE_TEXT_RECORD_ID, sex=patient.sex)
