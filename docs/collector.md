@@ -2,9 +2,9 @@
 
 Back to the [README](../README.md).
 
-A program that, roughly every 6 hours, reads official outbreak alerts (WHO, CDC, ECDC, UK FCDO), works out **which disease** and **where** (country, region or city, with coordinates), and stores them in a database used by the map and the risk rules.
+A program that, every few hours, reads official outbreak alerts (WHO, CDC, ECDC, UK FCDO), works out **which disease** and **where** (country, region or city, with coordinates), and stores them in a database used by the map and the risk rules.
 
-Everything is free: sources need no API key, GeoNames and spaCy are open source, SQLite is a single file, and GitHub Actions is free for public repositories (2,000 min/month for private ones; this job uses about 2 minutes per run).
+Everything is free: sources need no API key, GeoNames and spaCy are open source, SQLite is a single file, and GitHub Actions is free and unlimited for public repositories, which this one is.
 
 ## Usage
 
@@ -52,6 +52,35 @@ The first run takes about 10 minutes because it reads the detail page of every n
 | `fcdo` | UK foreign travel advice (GOV.UK Content API) | JSON API | OGL v3 | `government_advisory` | `travel_advice` | – | latest update = active; older = historical |
 
 Adding a source (ReliefWeb, BEACON, news) means writing one `Connector` class and adding one line to `connectors/__init__.py`, declaring its `source_authority` (`secondary`, `news`...) and `alert_kind`.
+
+## Reviewing early signals
+
+The **Signals to verify** section on Overview reads the public, manually curated [signal register](../config/outbreak_signals.json). Use it for leads from local news or other sources that warrant a closer look. The collector, outbreak counts, maps, exports and patient assessments use their existing data sources.
+
+1. Add a lead to the register through a pull request. Record the publisher, publication date, reported location and original public link. Use one entry per lead and a short, neutral summary as the title. Keep patient details out of entries and review notes.
+2. A maintainer or designated reviewer opens the source and checks the disease or syndrome, event date, affected area and whether the source reports suspected or confirmed cases. Look for the original health agency statement or independent reporting with attributable evidence. Several articles quoting one statement count as one source.
+3. Record the reviewer's public handle, review date and a brief public rationale. Use `pending` when the evidence is inconclusive, `corroborated` when a separate source supports the reported event, or `dismissed` for a duplicate, correction or unsupported claim that should be closed. Include the supporting link for corroboration and a correction link for dismissal when available. Without a review record, a new entry defaults to pending.
+4. Review the change in GitHub before merging through the project's normal process. The register shows the latest decision, and Git history records previous decisions. A corroborated lead stays in this section. To use an official report for surveillance or assessment, ingest that original report through the normal collector process.
+
+Example record with placeholder content:
+
+```json
+{
+  "title": "Reported cluster under investigation",
+  "publisher": "Example local outlet",
+  "source_url": "https://example.org/original-report",
+  "published": "2026-11-29",
+  "country_code": "GB",
+  "place": "Example district",
+  "review": {
+    "status": "corroborated",
+    "reviewer": "reviewer-handle",
+    "reviewed_on": "2026-11-30",
+    "rationale": "A public health bulletin describes the same cluster and location.",
+    "evidence_url": "https://example.com/public-bulletin"
+  }
+}
+```
 
 ## Who says it vs how serious it is
 
@@ -123,9 +152,15 @@ Automatic place extraction can be wrong, so every location says how it was found
 
 Every automatic run collects only the sources that are **due**, i.e. whose interval in `config/collection_schedule.toml` has passed since their last attempt (`python -m outbreak_collector collect --due`); a manual "Run workflow" collects every source. A source counts as due up to 15 minutes early, so that a run which starts a few minutes earlier than the previous one does not wait a whole extra hour.
 
-**What starts the runs.** `.github/workflows/collect.yml` runs every 6 hours (`17 */6 * * *`). The repository is private, and GitHub Actions on private repositories is free only up to 2,000 runner minutes a month. A collection takes about 5 minutes, so 4 runs a day use about 600 minutes a month; the health check (every 6 hours, about 1 minute) and CI on pull requests use most of the rest. CI no longer runs on the collector's data-only commits.
+**What starts the runs.** GitHub runs `schedule` triggers on a best-effort basis and can delay or drop them without warning. For this repository it dropped most of them: on 25-26 Nov 2026 the hourly cron started only 2 of about 18 runs, and between 27 Nov and 1 Dec the 6-hourly cron started about 2 runs a day instead of 4, up to 4.5 hours late. So `.github/workflows/collect.yml` does not rely on the cron:
 
-**Known limit.** GitHub runs `schedule` triggers on a best-effort basis and can drop them without warning (on 25-26 Nov 2026 it started only 2 of about 18 hourly runs). An earlier version kept a job waiting about an hour and starting the next run itself, but waiting counts as runner time, which a private repository pays for. To refresh the data on demand, for example before a demo, use **Actions → Collect outbreak alerts → Run workflow**, which collects every source. A free external scheduler (for example cron-job.org calling the `workflow_dispatch` API with a fine-grained token) would make the schedule reliable without using runner time.
+1. Each run ends with a `timer` job that waits about an hour (`sleep 3300`) and then starts the next run itself through the `workflow_dispatch` API, using the built-in `GITHUB_TOKEN` (GitHub allows this token to start `workflow_dispatch` runs, so no personal token or secret is needed). Runs started this way are not subject to the scheduler's delays.
+2. The hourly cron (`17 * * * *`) stays only as a backup that restarts this chain if it ever stops, for example after a GitHub outage.
+3. The timer has its own concurrency group with `cancel-in-progress`, so a newer timer cancels the older one and there is always exactly one chain. A cancelled timer in the Actions tab is expected, not an error.
+
+Waiting uses runner time (about 55 minutes per hour), which is free and unlimited because the repository is public. If the repository became private again, this would exceed the 2,000 free minutes a month; the alternative then is a free external scheduler (for example cron-job.org) calling the `workflow_dispatch` API with a fine-grained token that has only "Actions: read and write" on this repository, and removing the `timer` job.
+
+To refresh the data on demand, for example before a demo, use **Actions → Collect outbreak alerts → Run workflow**, which collects every source.
 
 **Safety net.** The `collect` job has a concurrency group, so two collections never run at the same time.
 

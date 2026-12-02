@@ -108,7 +108,7 @@ def test_worldwide_map_view():
     at = _app()
     at.radio(key="view").set_value("world").run()
     assert not at.exception
-    assert any("tt-tiles four" in m.value for m in at.markdown)
+    assert any("tt-tiles five" in m.value for m in at.markdown)
 
 
 def test_assess_does_not_rebuild_the_travel_table():
@@ -272,6 +272,44 @@ def test_overview_is_the_home_page():
     assert at.button(key="assess")
 
 
+def test_reviewed_signal_appears_only_in_the_overview_register(monkeypatch):
+    from datetime import date
+
+    from travel_triage.signals import OutbreakSignal, SignalReview
+
+    review = SignalReview(
+        "corroborated",
+        "team-reviewer",
+        date(2026, 11, 30),
+        "Separate public bulletin",
+        "https://example.com/bulletin",
+    )
+    signal = OutbreakSignal(
+        "Example signal title",
+        "Example outlet",
+        "https://example.org/report",
+        date(2026, 11, 29),
+        "GB",
+        "Example district",
+        review,
+    )
+    monkeypatch.setattr("travel_triage.signals.load_signals", lambda: [signal])
+    at = _app()
+    assert not any(e.label == "Signals to verify" for e in at.expander)
+
+    at.radio(key="view").set_value("overview").run()
+    assert not at.exception
+    register = next(e for e in at.expander if e.label == "Signals to verify")
+    assert any(signal.title in item.value for item in register.markdown)
+    assert any("Corroborated by a reviewer" == item.value for item in register.caption)
+    assert any("team-reviewer" in item.value for item in register.text)
+    assert not any(signal.title in item.value for item in at.markdown if "tt-feed" in item.value)
+
+    at.radio(key="view").set_value("world").run()
+    assert not at.exception
+    assert not any(e.label == "Signals to verify" for e in at.expander)
+
+
 def test_two_panes_show_the_card_and_the_timeline():
     at = _app()
     _load_demo(at, "brief_4_strongyloides")
@@ -279,6 +317,9 @@ def test_two_panes_show_the_card_and_the_timeline():
     assert not at.exception
     text = " ".join(m.value for m in at.markdown)
     assert "tt-tl-row" in text and "Strongyloidiasis" in text  # timeline row
+    assert text.index("tt-tl-calendar") < text.index("tt-tl-row")
+    assert "Date symptoms started" in text and "<time datetime=" in text
+    assert "Typical incubation: years" in text and "class='tt-tl-ref'" in text
     assert "tt-gp" in text  # GP record on the page with the card
     assert not at.expander or all("Tier" not in e.label for e in at.expander)  # nothing folded away
 
@@ -296,3 +337,176 @@ def test_after_assess_the_left_pane_shows_the_case_and_edit_brings_the_form_back
     assert not at.exception
     assert not any(".st-key-intake_wrap { display: none; }" in m.value for m in at.markdown)
     assert at.session_state["age"] == 61  # answers kept
+
+
+def test_demo_placeholder_from_old_session_recovers_on_language_change():
+    pytest.importorskip("streamlit_folium")
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(APP), default_timeout=120)
+    at.session_state["demo_choice"] = "— enter a new patient —"
+    at.session_state["lang"] = "de"
+    at.run()
+    assert not at.exception
+    assert at.sidebar.selectbox(key="demo_choice").value is None
+    at.selectbox(key="lang").set_value("en").run()
+    assert not at.exception
+    assert at.sidebar.selectbox(key="demo_choice").value is None
+
+
+def test_worldwide_country_filter_scopes_table_and_report_counts(monkeypatch):
+    from datetime import date, timedelta
+
+    from app_helpers import alert
+
+    report = alert("dengue", "BR", alert_id=1)
+    report.published = date.today()
+    report.places.extend(
+        alert("dengue", "AT", precision="admin1", admin1="Vienna", lat=48.2, lon=16.4).places
+    )
+    report.source_updated = date.today()
+    report.title = "Wöchentlicher Lagebericht"
+    other = alert("cholera", "HT", source="ecdc", alert_id=2)
+    other.published = date.today() - timedelta(days=1)
+    monkeypatch.setattr("travel_triage.alerts.load_alerts", lambda _url: ([report, other], []))
+
+    pytest.importorskip("streamlit_folium")
+    import streamlit as st
+    from streamlit.testing.v1 import AppTest
+
+    st.cache_data.clear()
+    try:
+        at = AppTest.from_file(str(APP), default_timeout=120).run()
+        assert any("WHO" in m.value and "ECDC" in m.value and "tt-split-row" in m.value for m in at.markdown)
+        at.radio(key="view").set_value("world").run()
+        assert len(at.dataframe[-1].value) == 2
+        at.text_input(key="world_disease_query").set_value("wochENTlicher lagebericht").run()
+        assert len(at.dataframe[-1].value) == 1
+        at.text_input(key="world_disease_query").set_value("").run()
+
+        at.multiselect(key="world_countries").select("AT").run()
+        assert not at.exception
+        assert at.dataframe[-1].value["Place"].tolist() == ["Vienna, Austria"]
+        tiles = next(m.value for m in at.markdown if "tt-tiles five" in m.value)
+        assert "<div class='n'>1</div><div class='l'>Countries</div>" in tiles
+        assert any("Report colours show publisher type" in m.value for m in at.markdown)
+        assert any("estimated parasite prevalence" in m.value for m in at.markdown)
+        assert at.dataframe[-1].value["Updated by publisher"].tolist() == [date.today()]
+        assert any(
+            button.proto.label == "Download filtered reports (CSV)" for button in at.get("download_button")
+        )
+
+        at.selectbox(key="lang").set_value("de").run()
+        assert not at.exception
+        assert at.multiselect(key="world_countries").value == ["AT"]
+        assert at.dataframe[-1].value.iloc[:, 2].tolist() == ["Vienna, Österreich"]
+        at.multiselect(key="world_regions").select(("AT", "Vienna")).run()
+        at.multiselect(key="world_publishers").select("who_don").run()
+        at.select_slider(key="world_days").set_value("custom").run()
+        at.date_input(key="world_date_range").set_value((date.today(), date.today())).run()
+        assert not at.exception
+        assert at.dataframe[-1].value.iloc[:, 2].tolist() == ["Vienna, Österreich"]
+    finally:
+        st.cache_data.clear()
+
+
+def test_inline_transit_answer_reassesses_and_persists_in_the_intake():
+    at = _app()
+    _load_demo(at, "nigeria_egypt")
+    at.button(key="assess").click().run()
+    assert not at.exception
+    assert at.session_state.submitted is None
+
+    question = next(r for r in at.radio if "Cairo" in r.label and "leave the airport" in r.label)
+    assert question.value == "unknown"
+    at.button(key="apply_inline_transits").click().run()
+    assert not at.exception
+    assert at.session_state.submitted is None
+
+    question = next(r for r in at.radio if "Cairo" in r.label and "leave the airport" in r.label)
+    question.set_value("no")
+    at.button(key="apply_inline_transits").click().run()
+    assert not at.exception
+    assert at.session_state.submitted.route[1].left_airport is False
+    assert at.session_state.route_df.loc[1, "left_airport"] == "no"
+    assert _cards(at)
+    assert any("Assessment updated" in item.value for item in at.success)
+
+    question = next(r for r in at.radio if "Cairo" in r.label and "leave the airport" in r.label)
+    assert question.value == "no"
+    question.set_value("yes")
+    at.button(key="apply_inline_transits").click().run()
+    assert not at.exception
+    assert at.session_state.submitted.route[1].left_airport is True
+    assert at.session_state.route_df.loc[1, "left_airport"] == "yes"
+    assert at.session_state.transit_feedback["changes"] is not None
+
+
+def test_inline_transit_review_explains_a_changed_disease_category(monkeypatch):
+    from datetime import date, timedelta
+
+    pytest.importorskip("streamlit_folium")
+    import streamlit as st
+    from app_helpers import alert
+
+    cairo_report = alert("dengue", "EG", precision="city", city="Cairo", lat=30.04, lon=31.24)
+    cairo_report.published = date.today() - timedelta(days=12)
+    monkeypatch.setattr("travel_triage.alerts.load_alerts", lambda _url: ([cairo_report], []))
+    st.cache_data.clear()
+    try:
+        at = _app()
+        _load_demo(at, "nigeria_egypt")
+        at.multiselect(key="symptoms").select("rash")
+        at.button(key="assess").click().run()
+        question = next(r for r in at.radio if "Cairo" in r.label and "leave the airport" in r.label)
+        question.set_value("yes")
+        at.button(key="apply_inline_transits").click().run()
+        assert not at.exception
+        assert any("Dengue" in card for card in _cards(at))
+
+        question = next(r for r in at.radio if "Cairo" in r.label and "leave the airport" in r.label)
+        question.set_value("no")
+        at.button(key="apply_inline_transits").click().run()
+        assert not at.exception
+        assert any(
+            "Dengue: Potential exposure identified" in m.value
+            and "→ Possible epidemiological match" in m.value
+            for m in at.markdown
+        )
+        assert any("Cairo was an airport transit only" in item.value for item in at.caption)
+    finally:
+        st.cache_data.clear()
+
+
+def test_free_text_findings_are_offered_and_added_with_one_click():
+    """Words in the free-text boxes are offered after "Assess risk"; nothing changes until the
+    clinician adds them, and added items are marked "free text" in the case and the audit trail."""
+    at = _app()
+    _load_demo(at, "dengue_delayed")  # history: "advised ibuprofen", "gum bleeding"
+    at.button(key="assess").click().run()
+    assert not at.exception
+    labels = [c.label for c in at.checkbox if c.key and c.key.startswith("ft_pick_")]
+    assert any('("ibuprofen")' in label for label in labels)
+    assert any('("gum bleeding")' in label for label in labels)
+    text = " ".join(m.value for m in at.markdown)
+    assert "Found in the free text" in text
+    assert "Written at triage" not in text  # not used before it is added
+    assert "bleeding" not in at.session_state["symptoms"]
+    next(b for b in at.button if b.label == "Add selected and reassess").click().run()
+    assert not at.exception
+    assert "bleeding" in at.session_state["symptoms"]
+    text = " ".join(m.value for m in at.markdown)
+    assert "Written at triage: &quot;ibuprofen&quot;" in text or 'Written at triage: "ibuprofen"' in text
+    assert "tt-case-chip ft" in text and "Added from free text" in text
+    assert not [c for c in at.checkbox if c.key and c.key.startswith("ft_pick_")]  # nothing left to add
+
+
+def test_free_text_can_be_kept_as_text_only():
+    at = _app()
+    _load_demo(at, "dengue_delayed")
+    at.button(key="assess").click().run()
+    next(b for b in at.button if b.label == "Keep as text only").click().run()
+    assert not at.exception
+    assert not [c for c in at.checkbox if c.key and c.key.startswith("ft_pick_")]
+    text = " ".join(m.value for m in at.markdown)
+    assert "Kept as text only" in text and "bleeding" not in at.session_state["symptoms"]

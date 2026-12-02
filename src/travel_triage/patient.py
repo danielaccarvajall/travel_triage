@@ -64,3 +64,6 @@ class Patient:
     seen_on: date = field(default_factory=date.today)  # date of the assessment
     # The linked GP record (synthetic FHIR, data/fhir); None when no record is linked.
     record: GpRecord | None = None
+    # What the clinician added from the free-text boxes (freetext.Finding), so
+    # it can be marked "from free text" wherever it is shown.
+    free_text: list = field(default_factory=list)

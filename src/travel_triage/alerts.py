@@ -36,6 +36,12 @@ class AlertPlace:
     location_basis: str = ""  # collector's own label: stated_by_source / found_in_text / none
 
     @property
+    def region_key(self) -> tuple[str, str] | None:
+        if self.precision in {"city", "admin1"} and self.country_code and self.admin1:
+            return self.country_code, self.admin1
+        return None
+
+    @property
     def coords_approximate(self) -> bool:
         """Region and country points are centres, not where cases were."""
         return self.precision != "city"
@@ -57,7 +63,22 @@ class AlertPlace:
 
     @property
     def label(self) -> str:
-        return ", ".join(p for p in (self.city, self.admin1, self.country_name) if p) or "unknown place"
+        return self.display_label()
+
+    def display_label(
+        self, country_name=None, unknown: str = "unknown place", *, compact: bool = False
+    ) -> str:
+        country = self.country_name
+        if self.country_code and country_name:
+            localized = country_name(self.country_code)
+            if localized != self.country_code:
+                country = localized
+        if compact:
+            detail = None if self.precision == "country" else self.city or self.admin1
+            if detail == country:
+                return country or unknown
+            return ", ".join(p for p in (detail, country) if p) or unknown
+        return ", ".join(p for p in (self.city, self.admin1, country) if p) or unknown
 
 
 # Who publishes, and what kind of item it is. Two different questions:
@@ -96,6 +117,7 @@ class OutbreakAlert:
     source_updated: date | None = None  # last modified by the source
     last_seen: date | None = None  # last time the collector saw it listed
     ends: date | None = None  # end of the event, if the source states it
+    first_seen: date | None = None  # first collector observation
 
     @property
     def source_label(self) -> str:
@@ -149,6 +171,7 @@ def group_rows(rows: list[dict]) -> list[OutbreakAlert]:
                 source_updated=_to_date(r.get("source_updated_at")),
                 last_seen=_to_date(r.get("last_seen_at")),
                 ends=_to_date(r.get("ends_at")),
+                first_seen=_to_date(r.get("first_seen_at")),
             )
         if r.get("country_code") or r.get("lat") is not None:
             a.places.append(
@@ -190,8 +213,8 @@ class SourceStatus:
 
         "fresh" (updated within LATE_HOURS), "late" (within STALE_HOURS),
         "stale" (older), "never" (no successful update) or "error" (the last
-        run failed). The collector runs about every 6 hours, so 12 hours means
-        at least one run was missed and 24 hours means several were.
+        run failed). Each source is collected every 2 to 6 hours, so 12 hours
+        means at least one run was missed and 24 hours means several were.
         """
         age = self.age_hours(now)
         if age is None:

@@ -10,7 +10,7 @@ A clinician in Accident and Emergency (A&E) or general practice sees an unwell r
 
 ![Overview page](docs/images/overview.jpg)
 
-**Contents:** [The problem](#the-problem) · [The app](#the-app) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Privacy](#privacy) · [Data sources and licences](#data-sources-and-licences) · [Limitations](#limitations) · [Reliability and roadmap to production](#reliability-and-roadmap-to-production) · [Repository layout](#repository-layout)
+**Contents:** [The problem](#the-problem) · [The app](#the-app) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Privacy](#privacy) · [Data sources and attribution](#data-sources-and-attribution) · [Limitations](#limitations) · [Reliability and roadmap to production](#reliability-and-roadmap-to-production) · [Repository layout](#repository-layout) · [Copyright](#copyright)
 
 ## The problem
 
@@ -22,21 +22,27 @@ A clinician in Accident and Emergency (A&E) or general practice sees an unwell r
 
 ## The app
 
-A bar at the top switches between three pages (Overview, Patient assessment, Worldwide outbreak map) and the interface language (English or Spanish). The sidebar holds the guided demo, the synthetic demo patients, advanced settings and the freshness of each data source.
+A bar at the top switches between **Overview**, **Patient assessment** and **Worldwide outbreak map**. The language selector offers English, Spanish, French, German, Italian, Polish, Simplified Chinese, Arabic and Hindi. The sidebar holds the guided demo, the synthetic demo patients, advanced settings and source freshness.
 
 ### Overview (home page)
 
 - **Key figures:** reports published in the last 30 days, diseases and countries with reports in the last 90 days, each with a 12-week trend, and how many sources are up to date.
-- **A live map** of active reports, with counts by disease and by publisher.
-- **The latest reports**, each linking to the original, and a shortcut to start an assessment.
+- **An interactive surveillance map** of active reports and reports with unspecified status from the last 90 days, with report counts by disease and publisher.
+- **Latest reports** links to the original publications and shows localised country names. **Signals to verify** lists separately curated reports from local news and other sources, with publication dates, reported locations, links and review status.
 
 ![Overview map, reports by disease and by publisher](docs/images/overview-map.jpg)
+
+#### Signals to verify
+
+Maintainers add public leads through GitHub pull requests. The initial entries come from 1News, WCAX and DTiNews. A reviewer checks the original report and independent evidence, then records a name or handle, review date, rationale and an evidence link when available. Leads can be **Awaiting verification**, **Corroborated by a reviewer** or **Dismissed by a reviewer**. Corroboration requires a separate evidence link. [Signal register](config/outbreak_signals.json)
+
+The register is updated manually. Its entries stay separate from outbreak counts, maps, surveillance exports and patient assessments. [Reviewer workflow](docs/collector.md#reviewing-early-signals)
 
 ### Patient assessment
 
 **1. The intake form** has four steps: the patient (age, sex, pregnancy, history, symptoms, onset date), travel (every place with dates, including airport-only transits), prevention and exposures, and the risk assessment.
 - A step bar shows which steps are complete and how many answers each one still needs.
-- Nothing is assessed until **Assess risk** is pressed, and required fields must be filled in first, so the questions most often forgotten (stopovers, vaccines, exposures) cannot be skipped.
+- **Assess risk** checks required fields. If the airport-exit answer is missing, the app asks about that stop directly below the missing-information message. Choose **Yes** or **No** and select **Apply and reassess** to update the itinerary and rerun the assessment once all required information is complete. An unknown answer leaves the question open.
 
 ![The travel step of the guided demo, with the Cairo transit](docs/images/form.jpg)
 
@@ -46,12 +52,17 @@ A bar at the top switches between three pages (Overview, Patient assessment, Wor
 - **Right (about 60%): the Travel Triage Card**, in reading order:
   1. tier counts;
   2. the **Tier 1 · act today** box;
-  3. a **travel and incubation timeline** (log scale from 1 day to 50 years, so a 5-day dengue and a 4-year *Strongyloides* exposure fit on one chart, with a line at the 21-day travel screen);
-  4. **Ask the patient**: follow-up questions that remain, such as "did they leave the airport in Cairo?" or "any travel in the past 3 years?";
+  3. the **travel and incubation timeline** described below.
+  4. **Ask the patient**, with remaining questions such as travel in the past three years. Use **Review airport stopovers** to revise a transit answer in place. After reassessment, the card shows any disease category or urgency tier changes.
   5. every result card, grouped by tier;
   6. the diseases set aside, each with the reason, so the clinician can disagree.
 
 ![The Travel Triage Card next to the case summary](docs/images/results.jpg)
+
+The **travel and incubation timeline** has two parts on the same card.
+
+- **Travel dates** shows the arrival and departure for each stay or transit in itinerary order alongside the patient's symptom onset date. It marks missing dates and dates inferred from neighbouring stops.
+- **Incubation chart** compares the possible exposure-to-onset window for each flagged disease with its reference incubation range, the timing margin and the 21-day travel screen. The logarithmic scale spans 1 day to 50 years. Expand **Additional stops** to compare other relevant stops for the same disease. Typical incubation, source links and provisional labels appear where available.
 
 **Tiers.** Each result is placed in one of three tiers, so the most urgent actions are read first:
 
@@ -84,23 +95,32 @@ The medication classes, laboratory thresholds and rules are plain data in `confi
 
 ![The GP record next to a Tier 1 alert and its audit trail](docs/images/record-audit.jpg)
 
-**3. Map and clinical note.** Below the card, at full width:
-- a **map** of the route and nearby reports. City, region and country precision are drawn differently, so a rough location never looks exact;
-- a **note for the patient record** listing the route, each result with its tier and reasons, suggested tests and dated sources. It can be copied as text or downloaded as a PDF, and is built in memory, never saved.
+**3. Map and clinical note.** Both appear at full width below the card.
+
+- The **patient route map** shows stays, transits and nearby reports. Its legend explains report location precision, publisher colours and route symbols.
+- The **note for the patient record** includes the route, results, tiers, reasons, suggested tests and dated sources. Copy or download the note as UTF-8 text, or download a Unicode PDF. The app generates exports in memory.
+
+### Multilingual input and display
+
+- Country names are localised with Babel and stored as ISO codes. A local GeoNames alternate-name index matches city and first-level region names. Changing languages keeps the structured answers and itinerary in place. The report search recognises disease aliases in all nine supported languages.
+- The app localises structured symptoms, exposures, disease names and clinical explanations. Arabic uses right-to-left layout, and the browser uses device fonts for supported non-Latin scripts. PDFs bundle Noto fonts for Latin, Arabic, Devanagari and Simplified Chinese text.
+- The seven newer clinical translations are marked as drafts in assessments and exports. Original report titles and free-text notes retain their source language. [Language coverage and clinical review](docs/multilingual.md)
 
 ### Demo patients (all synthetic)
 
 The sidebar offers two groups:
 - **Reference scenarios (5)**, each with a synthetic GP record in `data/fhir/`: fever after visiting family in Lagos (malaria and a Lassa fever screen); fever, rash and joint pain after Thailand (dengue, avoid NSAIDs); weight loss and a large spleen 9 months after hiking in Spain and Greece (visceral leishmaniasis); abdominal pain and sepsis after starting steroids, 4 years after living in rural Bangladesh (*Strongyloides*); and a **negative control**, cold symptoms after a weekend in Paris, which should stay quiet. `tests/test_brief_scenarios.py` checks the expected result of each one on every change.
-- **More cases (6)**: missed dengue after Thailand and Bali, the Lagos route with a Cairo stopover (incomplete on purpose, to show the required questions), a healthcare worker back from North Kivu, a cough four months after Spain, fever after swimming in Lake Malawi, and pneumonia after Umrah.
+- **More cases (6)**: missed dengue after Thailand and Bali, the Lagos route with a Cairo stopover (the airport-exit answer is left open so you can try **Apply and reassess**), a healthcare worker back from North Kivu, a cough four months after Spain, fever after swimming in Lake Malawi, and pneumonia after Umrah.
 
 Dates are stored as "days before today", so the demos keep matching the live alert data.
 
-### Worldwide outbreak map
+### Worldwide outbreak map and dashboard
 
-- Every report in the database, without a patient.
-- Filters by disease, publisher, status and period.
-- Optional malaria risk layers at about 5 km detail (Malaria Atlas Project).
+- Browse public reports with a mapped location and a recognised disease independently of patient assessment.
+- Filter by disease, country, reported region, reporting organisation, publisher type, status and publication dates. Search disease aliases and original report titles.
+- See filtered totals for reports, diseases, countries, regions and reports with city- or region-level locations. These are publication and location counts. Several reports can cover a single outbreak.
+- The map legend explains city, region and country markers and publisher colours. Optional *P. falciparum* and *P. vivax* layers show Malaria Atlas Project estimates at about 5 km resolution, with source, year, licence and scale.
+- Open the original reports and see publication dates, publisher updates, the last time the collector saw a report and reported end dates where available. Download filtered report metadata as CSV, with one row per matching location and a shared ID for rows from the same report.
 
 ![Worldwide outbreak map with the P. falciparum layer](docs/images/world.jpg)
 
@@ -140,6 +160,8 @@ flowchart LR
     S["Official sources<br/>WHO · CDC · ECDC · PAHO<br/>UKHSA · NaTHNaC · UK FCDO"] -->|"about every 6 h<br/>(GitHub Actions)"| C["Part A: collector<br/>disease + place extraction"]
     C --> D[("data/alerts.db<br/>SQLite")]
     D --> R["Risk engine<br/>rules + endemic areas<br/>+ record checks"]
+    D --> V["Outbreak dashboard"]
+    H["Public reports<br/>human review in GitHub"] --> U["Overview<br/>Signals to verify"]
     P["Clinician's form<br/>(kept in memory only)"] --> R
     G["GP record<br/>(synthetic FHIR R4)"] --> R
     R --> A["Part B: web app<br/>Travel Triage Card · map · note"]
@@ -147,7 +169,7 @@ flowchart LR
 
 ### Part A: outbreak alert collector (`src/outbreak_collector/`)
 
-A GitHub Actions job runs about every 6 hours and collects the sources that are due; the **Run workflow** button refreshes every source on demand, for example just before a demo (see [docs/collector.md](docs/collector.md#schedule)).
+A GitHub Actions job wakes up about every hour and collects only the sources that are due. Each run starts the next one itself, because GitHub often delays or skips scheduled runs; the **Run workflow** button refreshes every source on demand, for example just before a demo (see [docs/collector.md](docs/collector.md#schedule)).
 - **Sources:** seven connectors, one file each in `src/outbreak_collector/connectors/`. PAHO publishes its alerts as PDF documents; their text is extracted and cached on disk, so the same document is not processed again on every run.
 - **Schedule** (set in `config/collection_schedule.toml`): each source has its own interval, and a run collects only the sources that are due.
 - **Extraction:** for each report it works out **which disease** (from a reference table of 39 diseases, `config/disease_reference.csv`) and **where** (country, region or city), using GeoNames and spaCy (an open-source natural language processing library). Each place records how it was found, for example "country stated by the source" or "region identified in the text".
@@ -199,15 +221,15 @@ pip install -e ".[dev,app]"
 streamlit run streamlit_app.py
 ```
 
-**Try it:** press **Start guided demo** in the sidebar, or choose a demo patient, press *Load demo*, then **Assess risk**.
+**Try it.** Start the guided demo or load the Lagos case with the Cairo stopover from **More cases** to try the inline follow-up. On **Overview**, expand **Signals to verify** below the latest reports to open the three public reports.
 
 **Tests** run offline, with the virtual environment active: `pytest -q`. To run the collector yourself, see [docs/collector.md](docs/collector.md#usage).
 
 **Deploy for free** on Streamlit Community Cloud:
 1. Go to <https://share.streamlit.io> and choose *Create app*.
-2. Select this repository, branch `main` and the file `streamlit_app.py`.
+2. Select this repository and the file `streamlit_app.py`. Use the `stress-test` branch for a separate preview of these features or `main` for the default branch.
 
-The app reads `data/alerts.db` from the repository, so it picks up each new collection on its own.
+The deployed app reads `data/alerts.db` and `config/outbreak_signals.json` from its selected branch.
 
 ## Privacy
 
@@ -220,7 +242,9 @@ The app reads `data/alerts.db` from the repository, so it picks up each new coll
 - **Public data only in the collector.** It handles only public information, and its job commits nothing but the alert database files.
 - **Clinical use:** run the app inside the hospital network rather than on a public cloud.
 
-## Data sources and licences
+## Data sources and attribution
+
+Third-party data, maps, fonts and icons are **not** covered by this project's copyright notice. Each stays under its own licence, listed below, and is credited wherever it is shown in the app (alert cards, map corners and the page footer).
 
 | Source | Used for | Licence |
 |---|---|---|
@@ -231,21 +255,24 @@ The app reads `data/alerts.db` from the repository, so it picks up each new coll
 | UKHSA outbreaks under monitoring (GOV.UK) | weekly global outbreak surveillance | Open Government Licence v3 |
 | NaTHNaC TravelHealthPro outbreak surveillance | outbreak reports for UK travel health professionals | © NaTHNaC, cited |
 | UK FCDO foreign travel advice (GOV.UK) | context only, never counted as an outbreak | Open Government Licence v3 |
-| Malaria Atlas Project | *P. falciparum* and *P. vivax* risk maps (~5 km) | CC BY 4.0 |
-| GeoNames | place names, coordinates and elevation | CC BY 4.0 |
+| Malaria Atlas Project | *P. falciparum* and *P. vivax* risk maps (~5 km) | CC BY 4.0, attribution required |
+| GeoNames ([geonames.org](https://www.geonames.org)) | place names, coordinates and elevation | CC BY 4.0, attribution required |
 | Natural Earth | country borders, header map | public domain |
-| Esri World Light Gray and Dark Gray Canvas | map background | Esri terms of use, with attribution |
+| Esri World Light Gray and Dark Gray Canvas | map background | Esri terms of use; © Esri, HERE, Garmin, © OpenStreetMap contributors and the GIS User Community |
 | Plus Jakarta Sans, DM Sans, Barlow Condensed | interface fonts | SIL Open Font Licence 1.1 |
+| Noto Sans (Latin, Arabic, Devanagari, Simplified Chinese) | PDF clinical note | SIL Open Font Licence 1.1 |
 | Tabler Icons | interface icons | MIT |
 | Logo and illustrations in `static/img/` | header, navigation bar and shortcut card | original artwork for this project |
 
 Incubation periods, symptoms, tests and red flags come from `config/disease_reference.csv`, checked against CDC and WHO. Endemic areas (`config/endemic_areas.toml`) are a provisional, country-level simplification of CDC Yellow Book and WHO information. `config/local_areas.toml` adds about 40 hand-checked city-level exceptions. The record checks in `config/host_rules.toml` link their source (WHO or UK government guidance) on each alert.
 
+WHO and PAHO content is © the World Health Organization and the Pan American Health Organization. Every alert in the app names its publisher and links to the original report, and no agency logos are used. CDC content is a US government work. UK government content (UKHSA, FCDO) is © Crown copyright under the Open Government Licence v3.0. NaTHNaC content is © NaTHNaC, linked and cited.
+
 ## Limitations
 
-- **Built by a team of biologists.** The team has no epidemiologist, clinician or software engineer. The rules were written from public guidance and have **not been clinically validated**; the code has not had an independent security or software review. Both are listed as requirements in the roadmap below.
+- **Built by a small team with varied backgrounds.** The team has no epidemiologist, clinician or software engineer. The rules were written from public guidance and have **not been clinically validated**; the code has not had an independent security or software review. Both are listed as requirements in the roadmap below.
 - **The GP record is simulated.** The app reads synthetic FHIR R4 files from `data/fhir/`; it is not connected to any real record system.
-- **Structured intake only.** The clinician fills in a form. Free-text and voice intake are not built yet.
+- **Free text is read by keyword, in English only.** The two free-text boxes are read on the device with a word list and simple negation rules ("no rash", "denies fever"), not a language model. Findings are offered to the clinician and used only once added. It can miss unusual wording, and a negation word before a list negates the whole list. Voice intake is not built. [How the free text is read](docs/free-text.md)
 - **Endemic areas are refined town by town**, in this order:
   1. hand-checked places, such as Bogotá (about 2,600 m, no malaria or dengue) versus the Pacific coast around Buenaventura (malaria);
   2. altitude, for every town of over 1,000 people;
@@ -254,23 +281,24 @@ Incubation periods, symptoms, tests and red flags come from `config/disease_refe
   No public map of the dengue mosquitoes has been found yet, so dengue, Zika and chikungunya use steps 1 and 2 and the country list. Elsewhere the app says "endemic in parts of the country".
 - Seasonality is applied only where transmission months are listed for a country.
 - Places are extracted from report text automatically and can be wrong; the app always shows how each place was found.
-- All sources are official and in English. News is supported by the data model, labelled *news (unverified)*, but no news source is connected yet.
+- The seven automated connectors fetch agency reports or travel advice. Local news leads are curated manually. Coverage varies with what publishers report and what reviewers can corroborate.
 - Scheduled GitHub runs can start late or be skipped, so the app shows the real time of each source's last check.
 
 ## Reliability and roadmap to production
 
 **Already in place**
-- **Monitoring.** After each collection, and every ~6 hours, a health check looks at every source. If one fails or its data is over 24 hours old, a GitHub issue opens and e-mails the owner; it closes itself when the problem is gone.
+- **Monitoring.** After each collection, and every ~3 hours, a health check looks at every source. If one fails or its data is over 24 hours old, a GitHub issue opens and e-mails the owner; it closes itself when the problem is gone.
 - **Source changes.** A weekly live test against the real websites opens an issue if a source changes its format.
 - **Risk maps.** A monthly workflow rebuilds the local risk layers.
-- **Quality.** Every pull request runs lint (ruff) and the offline tests, including the expected result of each reference scenario. Dependabot proposes dependency and security updates weekly.
+- **Quality.** Every pull request runs Ruff and the offline tests. Coverage includes the reference scenarios, multilingual input and risk equivalence, Unicode exports, the exposure timeline, transit reassessment and signal review. Dependabot proposes dependency and security updates weekly.
 - **Privacy guards.** Tests fail the build if the app logs, caches or puts patient input in URLs.
 
 **Next steps for the prototype**
-- Free-text intake that turns a typed history into the form, with rules rather than a language model, so no patient text leaves the machine.
+- Extend the free-text reader: more languages, typing errors, family history ("her son had a fever"), and a review of the word lists by clinicians.
 - More sources: ReliefWeb, BEACON, ProMED and national agencies, labelled by publisher.
+- Pilot a daily check of one external feed for new signals, with human review before publication.
 - Sub-national endemic maps for more diseases.
-- More interface languages; each one is a single JSON file.
+- Native-speaking clinical review of the draft translations.
 
 **People the project needs.** The roles missing from the current team, and what each would own:
 - an **epidemiologist** to validate the endemic areas, incubation periods, seasons and the tier rules, and to define how alerts are weighted;
@@ -296,9 +324,13 @@ See [docs/architecture.md](docs/architecture.md) for the full roadmap and [CONTR
 | `.github/workflows/` | collection, health checks, live source checks, monthly risk maps, CI |
 | `streamlit_app.py` | Part B: the interface |
 | `src/travel_triage/` | Part B: risk engine, record checks, FHIR reader, tiers, timeline, follow-up questions, validation, maps, note, translations |
-| `config/` | disease reference, rules, record checks, endemic and local areas, collection schedule, demo patients and reference scenarios |
+| `config/` | disease reference, rules, record checks, endemic and local areas, collection schedule, public signal register, demo patients and reference scenarios |
 | `data/` | alert database (public data), synthetic GP records (`fhir/`), gazetteer, country borders, local risk values |
 | `scripts/` | rebuild the gazetteer, risk layers, header art and synthetic GP records |
 | `static/`, `assets/` | fonts, logo, illustrations, icons and the stylesheet |
 | `docs/` | technical reference and screenshots |
 | `tests/` | offline tests for both parts |
+
+## Copyright
+
+Copyright © 2026 The Travel Triage team. All rights reserved. This repository is public for evaluation and demonstration only; see [LICENSE](LICENSE). Third-party data keeps its own licence (see [Data sources and attribution](#data-sources-and-attribution)).
