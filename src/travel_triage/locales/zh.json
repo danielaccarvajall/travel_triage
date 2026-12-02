@@ -604,8 +604,7 @@
   "freetext.keep": "仅保留为文本",
   "freetext.absent": "读作无或已停用，未添加",
   "freetext.kept": "仅保留为文本",
-  "freetext.added": "从自由文本添加（经临床医生确认）",
-  "freetext.tag": "自由文本",
+  "freetext.added": "来自自由文本",
   "freetext.no_vaccines": "已询问，未接种",
   "freetext.kind.symptom": "症状",
   "freetext.kind.exposure": "暴露",
@@ -624,11 +623,9 @@
   "freetext.lab.eosinophils": "嗜酸性粒细胞",
   "freetext.lab.haemoglobin": "血红蛋白",
   "freetext.lab.wbc": "白细胞",
-  "reason.free_text_symptoms": "来自自由文本，由临床医生添加：{symptoms}。",
-  "reason.free_text_exposures": "来自自由文本，由临床医生添加：{exposures}。",
-  "reason.free_text_vaccine": "来自自由文本，由临床医生添加：{vaccine}。",
-  "host.kind.free_text": "自由文本",
-  "host.audit.free_text_med": "分诊时记录：\"{phrase}\"。由临床医生从自由文本添加，不是来自全科医生记录。",
-  "host.audit.free_text_lab": "分诊时记录：\"{phrase}\"（{flag}，无数值）。由临床医生从自由文本添加；视为今天的结果。",
-  "host.audit.free_text_lab_value": "分诊时记录：\"{phrase}\" = {value} {unit}（{flag}）。由临床医生从自由文本添加；视为今天的结果。"
+  "host.kind.free_text": "备注",
+  "host.audit.free_text_med": "\"{phrase}\"：由临床医生从自由文本添加，全科医生记录中没有。",
+  "host.audit.free_text_lab": "\"{phrase}\"（{flag}：{labs}，无数值）：由临床医生从自由文本添加，视为今天的结果。",
+  "host.audit.free_text_lab_value": "\"{phrase}\" = {value} {unit}（{flag}）：由临床医生从自由文本添加，视为今天的结果。",
+  "freetext.lab.pancytopenia": "血红蛋白、白细胞和血小板"
 }

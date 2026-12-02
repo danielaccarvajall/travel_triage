@@ -486,18 +486,18 @@ def test_free_text_findings_are_offered_and_added_with_one_click():
     at.button(key="assess").click().run()
     assert not at.exception
     labels = [c.label for c in at.checkbox if c.key and c.key.startswith("ft_pick_")]
-    assert any('("ibuprofen")' in label for label in labels)
-    assert any('("gum bleeding")' in label for label in labels)
+    assert any("“ibuprofen”" in label for label in labels)
+    assert any("“gum bleeding”" in label for label in labels)
     text = " ".join(m.value for m in at.markdown)
     assert "Found in the free text" in text
-    assert "Written at triage" not in text  # not used before it is added
+    assert "added by the clinician from the free text" not in text  # not used before it is added
     assert "bleeding" not in at.session_state["symptoms"]
     next(b for b in at.button if b.label == "Add selected and reassess").click().run()
     assert not at.exception
     assert "bleeding" in at.session_state["symptoms"]
     text = " ".join(m.value for m in at.markdown)
-    assert "Written at triage: &quot;ibuprofen&quot;" in text or 'Written at triage: "ibuprofen"' in text
-    assert "tt-case-chip ft" in text and "Added from free text" in text
+    assert "ibuprofen&quot;: added by the clinician" in text or 'ibuprofen": added by the clinician' in text
+    assert "From the free text" in text  # one line in the case summary, no tag on each item
     assert not [c for c in at.checkbox if c.key and c.key.startswith("ft_pick_")]  # nothing left to add
 
 

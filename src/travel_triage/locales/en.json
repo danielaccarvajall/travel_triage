@@ -536,8 +536,7 @@
   "freetext.keep": "Keep as text only",
   "freetext.absent": "Read as absent or stopped, not added",
   "freetext.kept": "Kept as text only",
-  "freetext.added": "Added from free text (confirmed by the clinician)",
-  "freetext.tag": "free text",
+  "freetext.added": "From the free text",
   "freetext.no_vaccines": "asked, none given",
   "freetext.kind.symptom": "symptom",
   "freetext.kind.exposure": "exposure",
@@ -556,11 +555,9 @@
   "freetext.lab.eosinophils": "eosinophils",
   "freetext.lab.haemoglobin": "haemoglobin",
   "freetext.lab.wbc": "white cells",
-  "reason.free_text_symptoms": "From the free text, added by the clinician: {symptoms}.",
-  "reason.free_text_exposures": "From the free text, added by the clinician: {exposures}.",
-  "reason.free_text_vaccine": "From the free text, added by the clinician: {vaccine}.",
-  "host.kind.free_text": "Free text",
-  "host.audit.free_text_med": "Written at triage: \"{phrase}\". Added by the clinician from the free text, not from the GP record.",
-  "host.audit.free_text_lab": "Written at triage: \"{phrase}\" ({flag}, no value given). Added by the clinician from the free text; taken as today's result.",
-  "host.audit.free_text_lab_value": "Written at triage: \"{phrase}\" = {value} {unit} ({flag}). Added by the clinician from the free text; taken as today's result."
+  "host.kind.free_text": "Notes",
+  "host.audit.free_text_med": "\"{phrase}\": added by the clinician from the free text, not in the GP record.",
+  "host.audit.free_text_lab": "\"{phrase}\" ({flag}: {labs}, no values given): added by the clinician from the free text, taken as today's result.",
+  "host.audit.free_text_lab_value": "\"{phrase}\" = {value} {unit} ({flag}): added by the clinician from the free text, taken as today's result.",
+  "freetext.lab.pancytopenia": "haemoglobin, white cells and platelets"
 }

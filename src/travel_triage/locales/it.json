@@ -604,8 +604,7 @@
   "freetext.keep": "Tieni solo come testo",
   "freetext.absent": "Letto come assente o sospeso, non aggiunto",
   "freetext.kept": "Tenuto solo come testo",
-  "freetext.added": "Aggiunto dal testo libero (confermato dal clinico)",
-  "freetext.tag": "testo libero",
+  "freetext.added": "Dal testo libero",
   "freetext.no_vaccines": "chiesto, nessuno",
   "freetext.kind.symptom": "sintomo",
   "freetext.kind.exposure": "esposizione",
@@ -624,11 +623,9 @@
   "freetext.lab.eosinophils": "eosinofili",
   "freetext.lab.haemoglobin": "emoglobina",
   "freetext.lab.wbc": "globuli bianchi",
-  "reason.free_text_symptoms": "Dal testo libero, aggiunto dal clinico: {symptoms}.",
-  "reason.free_text_exposures": "Dal testo libero, aggiunto dal clinico: {exposures}.",
-  "reason.free_text_vaccine": "Dal testo libero, aggiunto dal clinico: {vaccine}.",
-  "host.kind.free_text": "Testo libero",
-  "host.audit.free_text_med": "Scritto al triage: \"{phrase}\". Aggiunto dal clinico dal testo libero, non dalla cartella del medico di base.",
-  "host.audit.free_text_lab": "Scritto al triage: \"{phrase}\" ({flag}, senza valore). Aggiunto dal clinico dal testo libero; considerato risultato di oggi.",
-  "host.audit.free_text_lab_value": "Scritto al triage: \"{phrase}\" = {value} {unit} ({flag}). Aggiunto dal clinico dal testo libero; considerato risultato di oggi."
+  "host.kind.free_text": "Note",
+  "host.audit.free_text_med": "\"{phrase}\": aggiunto dal clinico dal testo libero, non presente nella cartella del medico di base.",
+  "host.audit.free_text_lab": "\"{phrase}\" ({flag}: {labs}, senza valori): aggiunto dal clinico dal testo libero, considerato risultato di oggi.",
+  "host.audit.free_text_lab_value": "\"{phrase}\" = {value} {unit} ({flag}): aggiunto dal clinico dal testo libero, considerato risultato di oggi.",
+  "freetext.lab.pancytopenia": "emoglobina, globuli bianchi e piastrine"
 }

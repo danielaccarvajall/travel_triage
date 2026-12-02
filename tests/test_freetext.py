@@ -117,9 +117,13 @@ def test_low_platelets_in_words_and_negated():
     assert read("No thrombocytopenia")["lab:platelets:L"].negated is True
 
 
-def test_pancytopenia_means_three_low_results():
-    found = present("Pancytopenia.")
-    assert {"lab:haemoglobin:L", "lab:wbc:L", "lab:platelets:L"} <= found
+def test_pancytopenia_is_one_finding_and_three_low_results_for_the_rules():
+    assert present("Pancytopenia.") == {"lab:pancytopenia:L"}
+    p = Patient(sex="female", seen_on=TODAY, other_symptoms="Pancytopenia.")
+    q = freetext.apply(p, freetext.extract_patient(p, HOST))
+    rec = freetext.record_with_free_text(None, q, HOST)
+    assert sorted(lab.name for lab in rec.labs) == ["haemoglobin", "platelets", "wbc"]
+    assert all(lab.qualitative == "L" for lab in rec.labs)
 
 
 def test_a_number_is_kept_over_the_word():
@@ -198,15 +202,12 @@ def test_added_findings_reach_the_rules_and_are_marked():
     assert {"nsaid_dengue", "thrombocytopenia_travel"} <= rules  # no GP record needed
     t = Translator("en", reference=REF)
     lines = [audit_text(x, t) for h in a.host_alerts for x in h.audit if x.kind == "free_text"]
-    assert any('"ibuprofen"' in line and "not from the GP record" in line for line in lines)
+    assert any('"ibuprofen"' in line and "not in the GP record" in line for line in lines)
     assert any('"platelets 60" = 60 x10^9/L (low)' in line for line in lines)
     dengue = next(d for d in a.diseases if d.disease.id == "dengue")
-    assert any(r.code == "free_text_symptoms" for r in dengue.reasons)
+    assert any(r.code == "symptoms_match" for r in dengue.reasons)
     note = to_text(build_note(q, a, [], t, REF))
-    assert (
-        "Added from free text (confirmed by the clinician)" in note
-        and 'Medicine: NSAID or aspirin ("ibuprofen")' in note
-    )
+    assert "From the free text" in note and 'Medicine: NSAID or aspirin ("ibuprofen")' in note
 
 
 def test_low_platelets_in_words_fire_the_platelet_rule_with_the_limit_shown():
@@ -284,3 +285,11 @@ def test_every_finding_has_a_label_in_every_language(lang):
 def test_label_no_longer_says_not_used_by_the_rules():
     for lang in available_languages():
         assert "not used" not in _load(lang)["patient.other_symptoms"]
+
+
+def test_a_result_in_words_is_not_offered_when_the_gp_record_has_the_value():
+    from travel_triage.demo import load_brief_scenarios, to_patient
+
+    case = next(c for c in load_brief_scenarios() if c["id"] == "brief_3_leishmaniasis")
+    p = to_patient(case)  # GP record with haemoglobin, white cells and platelets; text says "pancytopenia"
+    assert freetext.suggestions(p, freetext.extract_patient(p, HOST)) == []

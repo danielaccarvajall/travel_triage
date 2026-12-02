@@ -203,7 +203,7 @@ EVIDENCE_BLOCKS: dict[str, tuple[str, ...]] = {
         "timing_unknown_onset",
         "timing_unknown_dates",
     ),
-    "symptoms": ("symptoms_match", "free_text_symptoms", "symptoms_none", "unspecific_only", "must_not_miss"),
+    "symptoms": ("symptoms_match", "symptoms_none", "unspecific_only", "must_not_miss"),
 }
 
 
@@ -392,10 +392,6 @@ def assess(
     results = []
 
     route = fill_missing_dates(patient.route)
-    # Answers the clinician added from the free text: same weight, but marked as such.
-    typed_symptoms = {f.value for f in patient.free_text if f.kind == "symptom"}
-    typed_exposures = {f.value for f in patient.free_text if f.kind == "exposure"}
-    typed_vaccines = {f.value for f in patient.free_text if f.kind == "vaccine"}
 
     for did, disease in ref.diseases.items():
         compatible = ref.compatible_symptoms(did)
@@ -557,16 +553,10 @@ def assess(
             reasons.append(timing_reason)
             if symptoms:
                 reasons.append(Reason("symptoms_match", "for", {"symptoms": symptoms}))
-                typed = [s for s in symptoms if s in typed_symptoms]
-                if typed:  # added by the clinician from the free-text boxes
-                    reasons.append(Reason("free_text_symptoms", "info", {"symptoms": typed}))
             else:
                 reasons.append(Reason("symptoms_none", "against", {}))
             if exposures:
                 reasons.append(Reason("exposure_match", "for", {"exposures": exposures}))
-                typed = [x for x in exposures if x in typed_exposures]
-                if typed:
-                    reasons.append(Reason("free_text_exposures", "info", {"exposures": typed}))
 
             # --- classification -------------------------------------------
             fever_enough = did in ref.fever_alone_enough
@@ -633,8 +623,6 @@ def assess(
                     extra.append(Reason("vaccinated_downgrade", "against", {"vaccine": v.label}))
                 else:
                     extra.append(Reason("vaccinated_note", "against", {"vaccine": v.label}))
-                if v.id in typed_vaccines:
-                    extra.append(Reason("free_text_vaccine", "info", {"vaccine": v.label}))
         if did.startswith("malaria") and level != Level.NOT_FLAGGED:
             if patient.malaria_prophylaxis == "yes":
                 extra.append(Reason("prophylaxis_yes", "info", {}))
