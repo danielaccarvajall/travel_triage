@@ -908,20 +908,35 @@ table.tt-gp-labs { width: 100%; border-collapse: collapse; font-size: .93rem; li
 .tt-tl-other summary { cursor: pointer; color: var(--tt-navy); font-weight: 600; }
 .tt-tl-other ul { margin: .25rem 0 0; padding: 0; list-style: none; }
 .tt-tl-other li { padding-top: .25rem; border-top: 1px solid var(--tt-line); }
+/* Incubation chart: two lanes per row. Top lane = incubation period (amber, reference table),
+   bottom lane = the patient's possible exposure-to-onset interval (teal, travel colour).
+   A green band marks where they overlap, which is exactly when the rules say "timing fits". */
 .tt-tl-track, .tt-tl-scale { position: relative; height: 1.5rem; }
-.tt-tl-track { background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), #EEF1F5 calc(25% - 1px) 25%); border-radius: 4px; }
+.tt-tl-track { height: 2.1rem; background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), #EEF1F5 calc(25% - 1px) 25%); border-radius: 4px; }
 .tt-tl-tick { position: absolute; top: .2rem; transform: translateX(-50%); font-size: .74rem; color: #4B5B70; white-space: nowrap; }
 .tt-tl-tick:first-child { transform: none; } .tt-tl-tick:last-child { transform: translateX(-100%); }
-.tt-tl-inc, .tt-tl-margin, .tt-tl-exp, .tt-tl-screen { position: absolute; }
-.tt-tl-inc { top: .35rem; height: .8rem; background: #B8C4D3; border-radius: 3px; }
-.tt-tl-margin { top: .35rem; height: .8rem; border: 1.5px dashed #8C9AAD; border-left: 0; border-radius: 0 3px 3px 0; box-sizing: border-box; }
-.tt-tl-exp { top: .6rem; height: .3rem; background: var(--tt-navy); border-radius: 2px; box-shadow: 0 0 0 2px #fff; min-width: 4px; }
-.tt-tl-screen { top: -.2rem; bottom: -.2rem; width: 0; border-left: 2px solid var(--tt-teal); }
-.tt-tl-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; padding-top: .5rem; border-top: 1px solid #EEF1F5; font-size: .8rem; color: #4B5B70; }
+.tt-tl-inc, .tt-tl-margin, .tt-tl-exp, .tt-tl-screen, .tt-tl-overlap { position: absolute; }
+.tt-tl-overlap { top: 0; bottom: 0; background: #CDEBD9; border-inline: 1.5px solid var(--tt-green); border-radius: 3px; }
+.tt-tl-inc { top: .3rem; height: .62rem; background: var(--tt-amber); border-radius: 3px; }
+.tt-tl-margin { top: .3rem; height: .62rem; border-radius: 0 3px 3px 0; box-sizing: border-box; border: 1.5px solid var(--tt-amber); border-left: 0;
+  background: repeating-linear-gradient(135deg, var(--tt-amber-50) 0 3px, #F7D99A 3px 6px); }
+.tt-tl-exp { top: 1.12rem; height: .62rem; background: var(--tt-teal); border-radius: 3px; min-width: 5px; }
+.tt-tl-screen { top: -.15rem; bottom: -.15rem; width: 0; border-left: 2px dotted var(--tt-slate); }
+.tt-tl-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; padding: 0 0 .5rem; margin-bottom: .35rem; border-bottom: 1px solid #EEF1F5; font-size: .8rem; color: #4B5B70; }
 .tt-tl-legend span { display: inline-flex; align-items: center; gap: .35rem; }
-.tt-tl-key { display: inline-block; width: 1.1rem; height: .55rem; border-radius: 2px; }
-.tt-tl-key.inc { background: #B8C4D3; } .tt-tl-key.margin { border: 1.5px dashed #8C9AAD; height: .5rem; }
-.tt-tl-key.exp { background: var(--tt-navy); height: .3rem; } .tt-tl-key.screen { width: 0; height: .9rem; border-left: 2px solid var(--tt-teal); border-radius: 0; }
+.tt-tl-key { display: inline-block; flex: none; width: 1.1rem; height: .62rem; border-radius: 2px; }
+.tt-tl-key.inc { background: var(--tt-amber); }
+.tt-tl-key.margin { border: 1.5px solid var(--tt-amber); background: repeating-linear-gradient(135deg, var(--tt-amber-50) 0 3px, #F7D99A 3px 6px); }
+.tt-tl-key.exp { background: var(--tt-teal); }
+.tt-tl-key.overlap { background: #CDEBD9; border-inline: 1.5px solid var(--tt-green); height: .9rem; }
+.tt-tl-key.screen { width: 0; height: .9rem; border-left: 2px dotted var(--tt-slate); border-radius: 0; }
+.tt-tl-facts { display: flex; flex-wrap: wrap; gap: .1rem 1.2rem; }
+.tt-tl-fact { display: inline-flex; align-items: baseline; gap: .35rem; font-size: .9rem; color: var(--tt-text); }
+.tt-tl-fact > b { font-weight: 700; }
+.tt-tl-fact .tt-tl-key { align-self: center; }
+.tt-tl-verdict { display: inline-block; font-size: .86rem; font-weight: 700; border-radius: 999px; padding: .05rem .6rem; margin-inline-start: .25rem; }
+.tt-tl-verdict.compatible { color: #155E3E; background: var(--tt-green-50); border: 1px solid #A9D8BE; }
+.tt-tl-verdict.too_early, .tt-tl-verdict.too_late, .tt-tl-verdict.unknown { color: #3D4A5C; background: var(--tt-slate-50); border: 1px solid #CBD5E1; }
 
 /* The Travel Triage Card pane: when it is narrow, evidence labels sit above their text
    instead of beside it, so the text keeps a readable line length. */

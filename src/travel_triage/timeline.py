@@ -174,24 +174,30 @@ def _span(days: float, locale: str) -> str:
     return _unit(days, "day", locale)
 
 
+def _exposure_range(r: TimelineRow | ExposureWindow) -> tuple[int, int] | None:
+    """Days from exposure to onset that lie on or before onset, or None if there is no such interval."""
+    if r.since_last is None or r.since_first is None or r.since_first < 0:
+        return None
+    return max(r.since_last, 0), r.since_first
+
+
 def _exposure_display(r: TimelineRow | ExposureWindow, t) -> tuple[list[str], str]:
     notes = []
     bar = ""
+    span = _exposure_range(r)
     if r.since_last is None or r.since_first is None:
         notes.append(t("timeline.no_dates"))
-    elif r.since_first < 0:
+    elif span is None:
         notes.append(t("timeline.onset_before"))
     else:
         # Only the part of the stay on or before onset belongs on this axis.
-        lower = max(r.since_last, 0)
-        a, b = axis_pos(lower), axis_pos(r.since_first)
+        lower, upper = span
+        a, b = axis_pos(lower), axis_pos(upper)
         bar = f"<span class='tt-tl-exp' style='left:{a}%;width:{max(b - a, 0)}%'></span>"
-        if lower == r.since_first:
+        if lower == upper:
             notes.append(t("timeline.exposure_one", d=_span(lower, t.lang)))
         else:
-            notes.append(
-                t("timeline.possible_interval", a=_span(lower, t.lang), b=_span(r.since_first, t.lang))
-            )
+            notes.append(t("timeline.possible_interval", a=_span(lower, t.lang), b=_span(upper, t.lang)))
         if r.since_last <= 0 and not r.single_date:
             notes.append(t("timeline.onset_during"))
     if r.single_date:
@@ -199,9 +205,30 @@ def _exposure_display(r: TimelineRow | ExposureWindow, t) -> tuple[list[str], st
     return notes, bar
 
 
-def _track_html(screen: float, reference_track: str, exposure_bar: str) -> str:
+def _overlap_html(r: TimelineRow | ExposureWindow, inc_min: float, inc_max_margin: float) -> str:
+    """A band where the exposure interval and the incubation period (with margin) overlap.
+
+    The engine calls the timing compatible exactly when these two intervals overlap,
+    so the band shows the reason for "timing fits" on the chart itself.
+    """
+    span = _exposure_range(r)
+    if span is None:
+        return ""
+    lower, upper = max(span[0], inc_min), min(span[1], inc_max_margin)
+    if lower > upper:
+        return ""
+    a, b = axis_pos(lower), axis_pos(upper)
+    return f"<span class='tt-tl-overlap' style='left:{a}%;width:{max(b - a, 0.6)}%'></span>"
+
+
+def _verdict_html(timing: str, t, esc) -> str:
+    kind = timing if timing in ("compatible", "too_early", "too_late") else "unknown"
+    return f"<span class='tt-tl-verdict {kind}'>{esc(t('timeline.verdict_' + kind))}</span>"
+
+
+def _track_html(screen: float, reference_track: str, exposure_bar: str, overlap: str = "") -> str:
     return (
-        f"<div class='tt-tl-track' aria-hidden='true'>"
+        f"<div class='tt-tl-track' aria-hidden='true'>{overlap}"
         f"<span class='tt-tl-screen' style='left:{screen}%'></span>{reference_track}{exposure_bar}</div>"
     )
 
@@ -234,23 +261,24 @@ def _references_html(disease: Disease | None, t, esc) -> str:
     return f"<div class='tt-tl-ref'>{''.join(items)}</div>" if items else ""
 
 
-def _other_stops_html(windows: tuple[ExposureWindow, ...], screen: float, track: str, t, esc) -> str:
+def _other_stops_html(
+    windows: tuple[ExposureWindow, ...], screen: float, track: str, row: TimelineRow, t, esc
+) -> str:
     if not windows:
         return ""
     rows = []
     for window in windows:
         notes, bar = _exposure_display(window, t)
-        timing = t("timing." + window.timing)
         label = esc(window.stop)
         if window.stop_number is not None:
             label = f"<bdi>{window.stop_number}</bdi> · {label}"
-        notes.append(timing)
         if window.level == Level.NOT_FLAGGED:
             notes.append(t("level.not_flagged"))
         description = " · ".join(notes)
+        overlap = _overlap_html(window, row.inc_min, row.inc_max + row.margin)
         rows.append(
-            f"<li><b><bdi>{label}</bdi></b><div>{esc(description)}</div>"
-            f"{_track_html(screen, track, bar)}</li>"
+            f"<li><b><bdi>{label}</bdi></b> {_verdict_html(window.timing, t, esc)}<div>{esc(description)}</div>"
+            f"{_track_html(screen, track, bar, overlap)}</li>"
         )
     return (
         f"<details class='tt-tl-other'><summary>{esc(t('timeline.other_stops', n=len(windows)))}</summary>"
@@ -258,8 +286,26 @@ def _other_stops_html(windows: tuple[ExposureWindow, ...], screen: float, track:
     )
 
 
+def _legend_html(margin: int, t, esc) -> str:
+    keys = (
+        ("exp", t("timeline.key_exp")),
+        ("inc", t("timeline.key_inc")),
+        ("margin", t("timeline.key_margin", n=margin)),
+        ("overlap", t("timeline.key_overlap")),
+        ("screen", t("timeline.key_screen")),
+    )
+    items = "".join(f"<span><i class='tt-tl-key {k}'></i>{esc(label)}</span>" for k, label in keys)
+    return f"<div class='tt-tl-legend'>{items}</div>"
+
+
 def timeline_html(rows: list[TimelineRow], t, esc) -> str:
-    """The chart as HTML (percent positions, so it fits any column width)."""
+    """The chart as HTML (percent positions, so it fits any column width).
+
+    Each row reads in three steps: a verdict chip (does the timing fit?), two labelled
+    facts in the same colours as the bars (exposure to onset, incubation period), and
+    the bars themselves on two lanes with the overlap shaded. The legend sits above the
+    rows so the colours are explained before they are used.
+    """
     if not rows:
         return ""
     screen = axis_pos(SCREEN_DAYS)
@@ -276,25 +322,25 @@ def timeline_html(rows: list[TimelineRow], t, esc) -> str:
             f"<span class='tt-tl-margin' style='left:{hi}%;width:{max(hi_m - hi, 0)}%'></span>"
         )
         notes, bar = _exposure_display(r, t)
-        inc = t("timeline.incubation", a=_span(r.inc_min, t.lang), b=_span(r.inc_max, t.lang))
-        description = " · ".join(filter(None, [r.stop, *notes, inc, t("timing." + r.timing)]))
+        overlap = _overlap_html(r, r.inc_min, r.inc_max + r.margin)
+        exposure = " · ".join(filter(None, [*notes, r.stop]))
+        inc = t("timeline.incubation_range", a=_span(r.inc_min, t.lang), b=_span(r.inc_max, t.lang))
         body.append(
             f"<div class='tt-tl-row'><div class='tt-tl-label'><span class='tt-tl-tier'>T{r.tier}</span>"
             f"<span class='tt-tl-name'>{esc(t.disease(r.disease_id, r.name))}</span>"
-            f"<span class='tt-tl-sub'>{esc(description)}</span></div>"
-            f"{_track_html(screen, track, bar)}{_references_html(r.reference, t, esc)}"
-            f"{_other_stops_html(r.other_stops, screen, track, t, esc)}</div>"
+            f"{_verdict_html(r.timing, t, esc)}</div>"
+            f"<div class='tt-tl-facts'>"
+            f"<span class='tt-tl-fact'><i class='tt-tl-key exp'></i><b>{esc(t('timeline.fact_exp'))}</b>"
+            f" <span class='tt-tl-sub'>{esc(exposure)}</span></span>"
+            f"<span class='tt-tl-fact'><i class='tt-tl-key inc'></i><b>{esc(t('timeline.fact_inc'))}</b>"
+            f" <span class='tt-tl-sub'>{esc(inc)}</span></span></div>"
+            f"{_track_html(screen, track, bar, overlap)}{_references_html(r.reference, t, esc)}"
+            f"{_other_stops_html(r.other_stops, screen, track, r, t, esc)}</div>"
         )
-    legend = (
-        f"<div class='tt-tl-legend'><span><i class='tt-tl-key inc'></i>{esc(t('timeline.key_inc'))}</span>"
-        f"<span><i class='tt-tl-key margin'></i>{esc(t('timeline.key_margin', n=rows[0].margin))}</span>"
-        f"<span><i class='tt-tl-key exp'></i>{esc(t('timeline.key_exp'))}</span>"
-        f"<span><i class='tt-tl-key screen'></i>{esc(t('timeline.key_screen'))}</span></div>"
-    )
     return (
         "<div class='tt-tl'>"
-        f"<div class='tt-tl-row tt-tl-axis'><div class='tt-tl-label'></div><div class='tt-tl-scale'>{ticks}</div></div>"
+        + _legend_html(rows[0].margin, t, esc)
+        + f"<div class='tt-tl-row tt-tl-axis'><div class='tt-tl-label'></div><div class='tt-tl-scale'>{ticks}</div></div>"
         + "".join(body)
-        + legend
         + "</div>"
     )

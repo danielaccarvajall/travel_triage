@@ -131,3 +131,37 @@ def test_timeline_shows_typical_period_and_reference_links_where_available():
     rendered = timeline_html([strongy], Translator("en"), html.escape)
     assert "Typical incubation: years" in rendered
     assert "Typical incubation (days)" not in rendered
+
+
+def test_each_row_states_the_verdict_and_both_intervals_in_words():
+    dengue = next(r for r in rows_for("brief_2_thailand_dengue") if r.disease_id == "dengue")
+    out = timeline_html([dengue], Translator("en"), html.escape)
+    assert "class='tt-tl-verdict compatible'>Timing fits<" in out
+    assert "<b>Exposure:</b>" in out and "before onset" in out
+    assert "<b>Incubation:</b>" in out
+    # The legend is read before the rows.
+    assert out.index("tt-tl-legend") < out.index("class='tt-tl-row'")
+
+
+def test_overlap_band_appears_only_when_the_timing_fits():
+    dengue = next(r for r in rows_for("brief_2_thailand_dengue") if r.disease_id == "dengue")
+    assert dengue.timing == "compatible"
+    assert "class='tt-tl-overlap'" in timeline_html([dengue], Translator("en"), html.escape)
+
+    too_late = replace(dengue, since_last=200, since_first=220, timing="too_late")
+    out = timeline_html([too_late], Translator("en"), html.escape)
+    assert "class='tt-tl-overlap'" not in out
+    assert "class='tt-tl-verdict too_late'>Longer ago than incubation<" in out
+
+    too_early = replace(dengue, since_last=0, since_first=1, timing="too_early")
+    out = timeline_html([too_early], Translator("en"), html.escape)
+    assert "class='tt-tl-overlap'" not in out
+    assert "Too soon for incubation" in out
+
+
+def test_overlap_band_matches_the_engine_for_every_brief_scenario():
+    for case_id in CASES:
+        for row in rows_for(case_id):
+            rendered = timeline_html([replace(row, other_stops=())], Translator("en"), html.escape)
+            has_band = "class='tt-tl-overlap'" in rendered
+            assert has_band == (row.timing == "compatible"), (case_id, row.disease_id)
