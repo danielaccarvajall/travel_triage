@@ -705,11 +705,11 @@
   "amr.status.suspected": "sospechada",
   "amr.status.intrinsic": "intrínseca (cualquier país)",
   "amr.where": "estancia que coincide: {places}",
-  "amr.data": "{source}, datos de {year}. Referencia a nivel de país, actualizada aproximadamente una vez al año: no es en tiempo real.",
+  "amr.data": "{source}, datos de {year}. Datos de referencia por país, actualizados cuando publica la fuente: no en tiempo real.",
   "amr.signal_title": "Informes recientes que mencionan resistencia",
   "amr.signal_hint": "Informes de brotes vinculados cuyo título menciona resistencia a fármacos. Léalos antes de elegir antibióticos.",
   "amr.signal": "{source}, {date} · {authority}",
-  "amr.map_note": "Datos de referencia a nivel de país, con fuente y año; no en tiempo real.",
+  "amr.map_note": "Datos de referencia: cada nota muestra el año de su fuente. No en tiempo real.",
   "followup.ask_hospital_abroad": "Pregunte si el paciente estuvo ingresado en un hospital en el extranjero en los últimos 12 meses (incluida cirugía o diálisis). Si es así, márquelo en exposiciones: UKHSA recomienda cribado de CPE al ingreso.",
   "host.cpe_screen": "Ingreso hospitalario en el extranjero en los últimos 12 meses (viaje: {places}). Si va a ingresar, tome un frotis rectal para cribado de enterobacterias productoras de carbapenemasas (CPE), use una habitación individual si hay una libre (si no, precauciones de contacto) hasta el resultado, e informe a microbiología del ingreso en el extranjero antes de elegir antibióticos empíricos.",
   "host.kind.triage": "Triaje",
@@ -744,6 +744,6 @@
   "assess.isolation_not_needed": "No es necesario para las infecciones de abajo: no se transmiten de persona a persona en el Reino Unido. Precauciones estándar.",
   "assess.isolation_why": "Motivo: {criteria}.",
   "amr.layer": "Resistencia antimicrobiana conocida",
-  "amr.legend": "Contorno violeta discontinuo: país de la tabla de referencia de resistencias. Haga clic para ver las notas, la fuente y el año. Datos anuales por país: no en tiempo real.",
-  "amr.legend_short": "Resistencia conocida (referencia anual, no en tiempo real)"
+  "amr.legend": "Rayado violeta: país de la tabla de referencia de resistencias. Haga clic para ver las notas, cada una con el año de su fuente. Datos de referencia, no en tiempo real. Los informes de brotes se dibujan encima.",
+  "amr.legend_short": "Resistencia conocida (datos de referencia, con el año de la fuente; no en tiempo real)"
 }

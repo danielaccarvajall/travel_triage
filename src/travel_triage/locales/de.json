@@ -705,11 +705,11 @@
   "amr.status.suspected": "vermutet",
   "amr.status.intrinsic": "intrinsisch (jedes Land)",
   "amr.where": "zutreffender Aufenthalt: {places}",
-  "amr.data": "{source}, Daten von {year}. Referenz auf Länderebene, etwa einmal jährlich aktualisiert: keine Echtzeitdaten.",
+  "amr.data": "{source}, Daten von {year}. Referenzdaten auf Länderebene, aktualisiert, wenn die Quelle veröffentlicht: keine Echtzeitdaten.",
   "amr.signal_title": "Aktuelle Berichte, die Resistenz erwähnen",
   "amr.signal_hint": "Zugeordnete Ausbruchsberichte, deren Titel eine Arzneimittelresistenz erwähnt. Vor der Wahl der Antibiotika lesen.",
   "amr.signal": "{source}, {date} · {authority}",
-  "amr.map_note": "Referenzdaten auf Länderebene mit Quelle und Jahr; keine Echtzeitdaten.",
+  "amr.map_note": "Referenzdaten: Jeder Hinweis zeigt das Jahr seiner Quelle. Keine Echtzeit.",
   "followup.ask_hospital_abroad": "Fragen Sie, ob der Patient in den letzten 12 Monaten im Ausland stationär behandelt wurde (einschließlich Operation oder Dialyse). Falls ja, unter Expositionen ankreuzen: Die UKHSA empfiehlt ein CPE-Screening bei Aufnahme.",
   "host.cpe_screen": "Krankenhausaufenthalt im Ausland in den letzten 12 Monaten (Reise: {places}). Bei Aufnahme einen Rektalabstrich zum Screening auf Carbapenemase-bildende Enterobacterales (CPE) abnehmen, bis zum Ergebnis ein Einzelzimmer nutzen, falls frei (sonst Kontaktschutzmaßnahmen), und die Mikrobiologie vor der Wahl der empirischen Antibiotika über den Auslandsaufenthalt informieren.",
   "host.kind.triage": "Triage",
@@ -744,6 +744,6 @@
   "assess.isolation_not_needed": "Für die unten aufgeführten Infektionen nicht nötig: Sie werden im Vereinigten Königreich nicht von Mensch zu Mensch übertragen. Standardhygiene.",
   "assess.isolation_why": "Grund: {criteria}.",
   "amr.layer": "Bekannte antimikrobielle Resistenz",
-  "amr.legend": "Violette gestrichelte Umrandung: Land in der Resistenz-Referenztabelle. Klicken für Hinweise, Quelle und Jahr. Jährliche Daten auf Länderebene: keine Echtzeitdaten.",
-  "amr.legend_short": "Bekannte Resistenz (jährliche Referenz, keine Echtzeit)"
+  "amr.legend": "Violette Schraffur: Land in der Resistenz-Referenztabelle. Klicken für die Hinweise, jeweils mit dem Jahr der Quelle. Referenzdaten, keine Echtzeit. Ausbruchsberichte liegen darüber.",
+  "amr.legend_short": "Bekannte Resistenz (Referenzdaten mit Quelljahr; keine Echtzeit)"
 }

@@ -705,11 +705,11 @@
   "amr.status.suspected": "sospetta",
   "amr.status.intrinsic": "intrinseca (qualsiasi paese)",
   "amr.where": "soggiorno corrispondente: {places}",
-  "amr.data": "{source}, dati del {year}. Riferimento a livello di paese, aggiornato circa una volta l’anno: non in tempo reale.",
+  "amr.data": "{source}, dati del {year}. Dati di riferimento per paese, aggiornati quando la fonte pubblica: non in tempo reale.",
   "amr.signal_title": "Rapporti recenti che citano resistenza",
   "amr.signal_hint": "Rapporti di focolai associati il cui titolo cita una resistenza ai farmaci. Leggerli prima di scegliere gli antibiotici.",
   "amr.signal": "{source}, {date} · {authority}",
-  "amr.map_note": "Dati di riferimento a livello di paese, con fonte e anno; non in tempo reale.",
+  "amr.map_note": "Dati di riferimento: ogni nota mostra l’anno della sua fonte. Non in tempo reale.",
   "followup.ask_hospital_abroad": "Chiedere se il paziente è stato ricoverato in ospedale all’estero negli ultimi 12 mesi (inclusi chirurgia o dialisi). In caso affermativo, selezionarlo tra le esposizioni: l’UKHSA raccomanda lo screening CPE al ricovero.",
   "host.cpe_screen": "Ricovero in ospedale all’estero negli ultimi 12 mesi (viaggio: {places}). In caso di ricovero, eseguire un tampone rettale per lo screening degli enterobatteri produttori di carbapenemasi (CPE), usare una stanza singola se disponibile (altrimenti precauzioni da contatto) fino al risultato e informare la microbiologia del ricovero all’estero prima di scegliere gli antibiotici empirici.",
   "host.kind.triage": "Triage",
@@ -744,6 +744,6 @@
   "assess.isolation_not_needed": "Non necessario per le infezioni elencate sotto: nel Regno Unito non si trasmettono da persona a persona. Precauzioni standard.",
   "assess.isolation_why": "Perché: {criteria}.",
   "amr.layer": "Resistenza antimicrobica nota",
-  "amr.legend": "Contorno viola tratteggiato: paese della tabella di riferimento delle resistenze. Fare clic per note, fonte e anno. Dati annuali per paese: non in tempo reale.",
-  "amr.legend_short": "Resistenza nota (riferimento annuale, non in tempo reale)"
+  "amr.legend": "Tratteggio viola: paese della tabella di riferimento delle resistenze. Fare clic per le note, ciascuna con l’anno della sua fonte. Dati di riferimento, non in tempo reale. I rapporti sui focolai sono disegnati sopra.",
+  "amr.legend_short": "Resistenza nota (dati di riferimento, con l’anno della fonte; non in tempo reale)"
 }
