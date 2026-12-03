@@ -127,6 +127,9 @@ class Translator:
                 return self.label("vaccine", self._vaccine_ids.get(item, item), item)
 
             return ", ".join(map(vaccine, value)) if isinstance(value, (list, tuple, set)) else vaccine(value)
+        if name == "criteria":  # possible-VHF criteria met (rules.HcidScreen.met)
+            items = value if isinstance(value, (list, tuple, set)) else [value]
+            return "; ".join(self._strings.get(f"vhf.criterion.{c}", str(c)) for c in items)
         if isinstance(value, (list, tuple, set)):
             kind = {"symptoms": "symptom", "exposures": "exposure"}.get(name)
             items = [self._label(kind, v) if kind else str(v) for v in value]

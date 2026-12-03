@@ -46,6 +46,7 @@ DEMO_ALERTS = [
     alert("mers", "SA", alert_id=3),
 ]
 EXPECTED_HIGH = {
+    "sierra_leone_malaria_lassa": "lassa",
     "dengue_delayed": "dengue",
     "nigeria_egypt": "malaria_pf",
     "ebola_hcw": "ebola",

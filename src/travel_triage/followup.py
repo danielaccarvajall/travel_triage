@@ -43,7 +43,7 @@ def follow_ups(
     active_ids = {d.disease.id for d in active}
 
     # -- viral haemorrhagic fever screen (UKHSA/ACDP) ---------------------------
-    # Always first, whatever the season: the three questions are what reveal the exposure.
+    # Always first, whatever the season: the questions are what reveal the exposure.
     hs = assessment.hcid_screen
     if hs is not None:
         params = {
@@ -51,7 +51,10 @@ def follow_ups(
             "diseases": ", ".join(hs.diseases),
             "window": ref.settings.get("hcid_screen", {}).get("window_days", 21),
         }
-        if hs.off_season:
+        if hs.isolate_now:
+            # The record already meets a possible-VHF criterion: act, do not ask again.
+            out.append(FollowUp("hcid_isolate", "urgent", {**params, "criteria": list(hs.met)}))
+        elif hs.off_season:
             out.append(
                 FollowUp(
                     "hcid_screen_off_season", "urgent", {**params, "off_season": ", ".join(hs.off_season)}

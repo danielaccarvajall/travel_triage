@@ -270,6 +270,18 @@ button:focus-visible { box-shadow: var(--tt-ring) !important; outline: none !imp
   border: 1px solid #BFE6DF; }
 .tt-act { display: inline-flex; align-items: center; background: var(--tt-red); color: #fff; font-weight: 700; font-size: .74rem; border-radius: 999px;
   padding: .18rem .65rem; letter-spacing: .02em; box-shadow: 0 2px 8px rgba(194,65,45,.30); }
+/* isolation: a separate question from "act today" (dark crimson = infection control) */
+.tt-iso { display: inline-flex; align-items: center; gap: .3rem; background: #7A1626; color: #fff; font-weight: 700; font-size: .74rem;
+  border-radius: 999px; padding: .18rem .65rem; letter-spacing: .02em; border: 2px solid #7A1626; }
+.tt-iso .tt-i { margin-right: 0; }
+.tt-iso .tt-i svg { width: .95rem; height: .95rem; }
+.tt-noiso { display: inline-flex; align-items: center; background: #fff; color: #334155; font-weight: 600; font-size: .74rem;
+  border-radius: 999px; padding: .16rem .6rem; border: 1px solid #94A3B8; }
+.tt-redflags li .tt-iso, .tt-redflags li .tt-noiso { margin-right: .3rem; vertical-align: middle; }
+.tt-remind { display: grid; gap: .35rem; margin: .4rem 0 .8rem; padding: .6rem .9rem; background: #fff; border: 1px solid var(--tt-line);
+  border-left: 4px solid #4B5B70; border-radius: var(--tt-radius-s); color: #253446; }
+.tt-remind div { display: flex; align-items: flex-start; gap: .45rem; }
+.tt-remind .tt-i svg { width: 1.05rem; height: 1.05rem; color: #4B5B70; margin-top: .15rem; }
 .tt-card-body { padding: .7rem 1.1rem .9rem 1.1rem; display: grid; gap: .5rem; }
 /* evidence blocks: where, when, symptoms, exposure */
 .tt-block { margin: 0; padding: .55rem .75rem .5rem; border-radius: var(--tt-radius-s); background: #F8FAFC; border: 1px solid #EEF2F6; }
@@ -635,7 +647,7 @@ p, li, .stMarkdown { line-height: 1.6; }
 .tt-checks li, .tt-facts dd, .tt-timeline li b { font-size: 1rem; }
 .tt-facts dt, .tt-timeline li span, .tt-case-row span, .tt-card-src, .tt-legend, .tt-legend-src, .tt-kpi-foot { font-size: .88rem; }
 .tt-panel-h, .tt-block-h, .tt-case-h, .tt-tests b, .tt-sources th { font-size: .8rem; color: #334155; }
-.tt-tag, .tt-case-chip, .tt-act, .tt-pill { font-size: .82rem; }
+.tt-tag, .tt-case-chip, .tt-act, .tt-iso, .tt-noiso, .tt-pill { font-size: .82rem; }
 
 /* step bar: a solid toolbar, so the form never shows through it */
 .tt-stepper { background: #fff; backdrop-filter: none; box-shadow: 0 1px 2px rgba(16,42,67,.06), 0 8px 20px rgba(16,42,67,.10); }
@@ -963,7 +975,7 @@ table.tt-gp-labs { width: 100%; border-collapse: collapse; font-size: .93rem; li
 .tt-case + div, .st-key-edit_case { margin-top: .6rem; }
 
 /* Readability: no clinical text under 15 px. */
-.tt-tag, .tt-case-chip, .tt-act, .tt-pill { font-size: .9rem; }
+.tt-tag, .tt-case-chip, .tt-act, .tt-iso, .tt-noiso, .tt-pill { font-size: .9rem; }
 .tt-case-row span { font-size: .92rem; }
 .tt-case-h { font-size: .82rem; }
 .tt-tl-sub { font-size: .9rem; }

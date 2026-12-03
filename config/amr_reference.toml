@@ -21,7 +21,10 @@
 #   precision    "country" (all rows today): the data are country-level
 #   finding      what is known (English; translations in locales/clinical/*.json,
 #                key amr.<id>.finding)
-#   action       what to do differently (key amr.<id>.action)
+#   action       what to do differently (key amr.<id>.action). Who to tell and
+#                which samples to take, never a drug regimen or severity
+#                criteria: treatment is agreed with Infectious Diseases or
+#                microbiology (clinical advice, 3 Dec 2026).
 #   source       short name shown on the card; source_url = the page checked
 #   year         year of the data or of the publication that states it
 #
@@ -36,7 +39,7 @@ countries = ["ER", "RW", "UG", "TZ"]
 status = "confirmed"
 precision = "country"
 finding = "Artemisinin partial resistance (PfKelch13 mutations) is confirmed here: parasites clear more slowly after artemisinin treatment."
-action = "Treat as usual (IV artesunate if severe, otherwise an artemisinin combination), but repeat blood films daily and tell infectious diseases if parasites are still seen on day 3."
+action = "Repeat blood films daily and tell Infectious Diseases about this travel; report if parasites are still seen on day 3."
 source = "WHO"
 source_url = "https://www.who.int/news-room/q-a-detail/artemisinin-resistance"
 year = 2025
@@ -49,7 +52,7 @@ countries = ["ET", "NA", "SD", "ZM"]
 status = "suspected"
 precision = "country"
 finding = "Artemisinin partial resistance is suspected here (not yet confirmed): parasites may clear more slowly after artemisinin treatment."
-action = "Treat as usual, but repeat blood films daily and tell infectious diseases if parasites are still seen on day 3."
+action = "Repeat blood films daily and tell Infectious Diseases if parasites are still seen on day 3."
 source = "WHO"
 source_url = "https://www.who.int/news-room/q-a-detail/artemisinin-resistance"
 year = 2025
@@ -62,7 +65,7 @@ countries = ["KH", "LA", "MM", "TH", "VN"]
 status = "confirmed"
 precision = "country"
 finding = "Artemisinin partial resistance is confirmed in the Greater Mekong subregion, with failures of some partner drugs."
-action = "Treat as usual (IV artesunate if severe), repeat blood films daily and ask infectious diseases which artemisinin combination to use."
+action = "Tell Infectious Diseases about this travel before treatment is chosen, and repeat blood films daily."
 source = "WHO"
 source_url = "https://www.who.int/news-room/q-a-detail/artemisinin-resistance"
 year = 2025
@@ -88,7 +91,7 @@ countries = ["AF", "BO", "BR", "KH", "CN", "CO", "ET", "GY", "IN", "ID", "MG", "
 status = "confirmed"
 precision = "country"
 finding = "Chloroquine resistance or treatment failure of P. vivax has been reported here (focal)."
-action = "WHO advises an artemisinin combination instead of chloroquine for chloroquine-resistant vivax, plus primaquine after G6PD testing."
+action = "Tell Infectious Diseases about this travel before treatment is chosen."
 source = "WHO International Travel and Health"
 source_url = "https://www.who.int/docs/default-source/travel-and-health/2017-ith-chapter7.pdf"
 year = 2017
@@ -101,7 +104,7 @@ countries = ["PK"]
 status = "confirmed"
 precision = "country"
 finding = "Outbreak of extensively drug-resistant (XDR) S. Typhi since 2016: resistant to ciprofloxacin and to ceftriaxone."
-action = "Blood cultures before antibiotics. Empirical ceftriaxone may fail: agree the antibiotic with microbiology today (usually a carbapenem if severe, azithromycin if uncomplicated)."
+action = "Take blood cultures before antibiotics and agree the antibiotic with microbiology today: usual empirical choices may fail."
 source = "UKHSA"
 source_url = "https://www.gov.uk/government/publications/typhoid-and-paratyphoid-public-health-operational-guidelines/public-health-operational-guidelines-for-typhoid-and-paratyphoid-enteric-fever"
 year = 2024
@@ -114,7 +117,7 @@ countries = ["IN"]
 status = "confirmed"
 precision = "country"
 finding = "Typhoid and paratyphoid A acquired in India are generally resistant to ciprofloxacin."
-action = "Do not use ciprofloxacin empirically: IV ceftriaxone until susceptibilities are known (oral azithromycin may be an alternative)."
+action = "Take blood cultures and agree the antibiotic with microbiology: fluoroquinolones are likely to fail."
 source = "UKHSA"
 source_url = "https://www.gov.uk/guidance/enteric-fevers-migrant-health-guide"
 year = 2025
@@ -127,7 +130,7 @@ countries = ["*"]
 status = "intrinsic"
 precision = "country"
 finding = "Burkholderia pseudomallei is intrinsically resistant to many common antibiotics, including gentamicin."
-action = "Usual sepsis regimens may not cover it: if suspected, give IV ceftazidime or meropenem as advised by microbiology, and warn the laboratory."
+action = "Usual sepsis antibiotics may not cover it: if suspected, agree the antibiotic with microbiology and warn the laboratory."
 source = "CDC"
 source_url = "https://www.cdc.gov/melioidosis/treatment"
 # The page carries no data year: this is the year it was checked (3 Dec 2026).

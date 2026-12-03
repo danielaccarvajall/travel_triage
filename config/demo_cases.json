@@ -2,6 +2,24 @@
   "_comment": "SYNTHETIC patients for demonstration only. Dates are days before the assessment date, so the cases stay current as the alert database updates.",
   "cases": [
     {
+      "id": "sierra_leone_malaria_lassa",
+      "title": "Malaria test positive after a funeral in Sierra Leone (malaria and Lassa fever)",
+      "summary": "41-year-old woman back from her mother's funeral in a village near Kenema. The malaria rapid test is positive, but Lassa fever must still be considered and the patient isolated.",
+      "patient": {
+        "age": 41, "sex": "female", "pregnant": false,
+        "medical_history": "Born in Sierra Leone, lives in the UK. Malaria rapid test positive in A&E today (P. falciparum). Stayed in her family's village for the funeral.",
+        "symptoms": ["fever", "headache", "myalgia", "fatigue", "sore_throat"],
+        "onset_days_ago": 2,
+        "route": [
+          {"country": "SL", "place": "Kenema", "kind": "stay", "arrived_days_ago": 23, "left_days_ago": 9}
+        ],
+        "transits_asked": true,
+        "vaccines": ["yellow_fever"], "vaccines_asked": true,
+        "malaria_prophylaxis": "no",
+        "exposures": ["vfr", "rural", "sick_contacts", "mosquito"], "exposures_asked": true
+      }
+    },
+    {
       "id": "dengue_delayed",
       "title": "Fever and rash after Thailand and Bali (missed dengue)",
       "summary": "34-year-old seen in primary care as a 'viral illness' and advised ibuprofen; returns with abdominal pain.",
