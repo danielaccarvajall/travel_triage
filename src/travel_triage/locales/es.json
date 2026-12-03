@@ -101,7 +101,7 @@
   "reason.timing_unknown_dates": "Tiempos no comprobados para {stop}: faltan las fechas del viaje.",
   "reason.symptoms_match": "Síntomas compatibles: {symptoms}.",
   "reason.symptoms_none": "Ninguno de los síntomas registrados es típico de esta enfermedad.",
-  "reason.unspecific_only": "Solo síntomas inespecíficos (como fiebre aislada), sin exposición compatible ni informe de brote.",
+  "reason.unspecific_only": "Solo síntomas inespecíficos (como fiebre aislada), sin exposición compatible ni informe de brote: se mantiene a la vista como posible coincidencia.",
   "reason.exposure_match": "Exposición compatible: {exposures}.",
   "reason.exposure_required": "Se transmite por contacto estrecho: sin exposición registrada, se mantiene como posible coincidencia. Pregunte por contactos.",
   "reason.must_not_miss": "Enfermedad que no se debe pasar por alto: se aplica un umbral más bajo.",
@@ -745,5 +745,6 @@
   "assess.isolation_why": "Motivo: {criteria}.",
   "amr.layer": "Resistencia antimicrobiana conocida",
   "amr.legend": "Rayado violeta: país de la tabla de referencia de resistencias. Haga clic para ver las notas, cada una con el año de su fuente. Datos de referencia, no en tiempo real. Los informes de brotes se dibujan encima.",
-  "amr.legend_short": "Resistencia conocida (datos de referencia, con el año de la fuente; no en tiempo real)"
+  "amr.legend_short": "Resistencia conocida (datos de referencia, con el año de la fuente; no en tiempo real)",
+  "reason.exposure_needed": "Solo se contrae por una exposición concreta ({exposures}) y no se registró ninguna, así que se descarta. Pregunte por ella."
 }

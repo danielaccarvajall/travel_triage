@@ -101,7 +101,7 @@
   "reason.timing_unknown_dates": "Timing not checked for {stop}: travel dates missing.",
   "reason.symptoms_match": "Compatible symptoms: {symptoms}.",
   "reason.symptoms_none": "None of the recorded symptoms is typical of this disease.",
-  "reason.unspecific_only": "Only non-specific symptoms (such as fever alone) and no matching exposure, with no outbreak report.",
+  "reason.unspecific_only": "Only non-specific symptoms (such as fever alone) and no matching exposure, with no outbreak report: kept in view as a possible match.",
   "reason.exposure_match": "Matching exposure: {exposures}.",
   "reason.exposure_required": "Spread by close contact: no matching exposure recorded, so kept as a possible match. Ask about contacts.",
   "reason.must_not_miss": "Must-not-miss disease: a lower threshold applies.",
@@ -676,5 +676,6 @@
   "assess.isolation_why": "Why: {criteria}.",
   "amr.layer": "Known antimicrobial resistance",
   "amr.legend": "Violet hatching: a country in the resistance reference table. Click it for the notes, each with the year of its source. Reference data, not real time. Outbreak reports are drawn on top.",
-  "amr.legend_short": "Known resistance (reference data, source year shown; not real time)"
+  "amr.legend_short": "Known resistance (reference data, source year shown; not real time)",
+  "reason.exposure_needed": "Caught only through a specific exposure ({exposures}), and none was recorded, so set aside. Ask about it."
 }

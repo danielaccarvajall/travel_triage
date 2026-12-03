@@ -67,11 +67,27 @@ def test_falciparum_fever_alone_is_high(ref):
     assert "prophylaxis_no" in codes(r, "malaria_pf")
 
 
-def test_endemic_with_fever_only_is_not_flagged(ref):
-    # Dengue endemic in Thailand, but fever alone and no exposure: set aside
+def test_endemic_with_fever_only_stays_in_view(ref):
+    # Dengue endemic in Thailand, fever alone and no exposure: symptoms are a modifier,
+    # not a filter, so it stays listed as a possible match (Tier 3) with the reason.
     r = assess(patient([stop("TH", 20, 8)]), [], ref)
-    assert level_of(r, "dengue") == Level.NOT_FLAGGED
+    assert level_of(r, "dengue") == Level.LOW
     assert "unspecific_only" in codes(r, "dengue")
+
+
+def test_route_specific_disease_needs_its_exposure(ref):
+    # Schistosomiasis is caught only in fresh water: without it, set aside with the reason.
+    r = assess(patient([stop("MW", 40, 20)]), [], ref)
+    assert level_of(r, "schisto") == Level.NOT_FLAGGED
+    assert "exposure_needed" in codes(r, "schisto")
+    r = assess(patient([stop("MW", 40, 20)], exposures=["freshwater"]), [], ref)
+    assert level_of(r, "schisto") != Level.NOT_FLAGGED
+
+
+def test_no_matching_symptom_at_all_is_set_aside(ref):
+    # Cholera in a patient with fever only: no recorded symptom is a feature of it.
+    r = assess(patient([stop("NG", 20, 8)]), [], ref)
+    assert level_of(r, "cholera") == Level.NOT_FLAGGED
 
 
 def test_two_specific_symptoms_make_endemic_high(ref):

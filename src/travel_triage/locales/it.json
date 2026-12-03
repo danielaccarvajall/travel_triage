@@ -357,7 +357,7 @@
   "reason.timing_too_late": "{stop}: inizio {last} giorni dopo la partenza, più lungo della massima incubazione ({max} giorni + {margin} giorni di margine).",
   "reason.timing_unknown_dates": "Timing non verificato per {stop}: date del viaggio mancanti.",
   "reason.timing_unknown_onset": "Tempo non verificato: data di inizio mancante.",
-  "reason.unspecific_only": "Solo sintomi non specifici (come la febbre sola) e nessuna esposizione corrispondente, senza segnalazione di focolai.",
+  "reason.unspecific_only": "Solo sintomi non specifici (come la sola febbre), nessuna esposizione corrispondente e nessuna segnalazione di focolaio: tenuta presente come possibile corrispondenza.",
   "reason.vaccinated_downgrade": "Vaccinato ({vaccine}): vaccino efficace, quindi ridotto a una possibile corrispondenza. Non esclude completamente l'infezione.",
   "reason.vaccinated_note": "Vaccinati ({vaccine}): protezione solo parziale, non esclude.",
   "route.arrived": "Arrivato",
@@ -745,5 +745,6 @@
   "assess.isolation_why": "Perché: {criteria}.",
   "amr.layer": "Resistenza antimicrobica nota",
   "amr.legend": "Tratteggio viola: paese della tabella di riferimento delle resistenze. Fare clic per le note, ciascuna con l’anno della sua fonte. Dati di riferimento, non in tempo reale. I rapporti sui focolai sono disegnati sopra.",
-  "amr.legend_short": "Resistenza nota (dati di riferimento, con l’anno della fonte; non in tempo reale)"
+  "amr.legend_short": "Resistenza nota (dati di riferimento, con l’anno della fonte; non in tempo reale)",
+  "reason.exposure_needed": "Si contrae solo con un’esposizione specifica ({exposures}) e nessuna è stata registrata, quindi messa da parte. Chiedere."
 }
