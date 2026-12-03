@@ -119,6 +119,15 @@ button:focus-visible { box-shadow: var(--tt-ring) !important; outline: none !imp
   background: linear-gradient(180deg, #0A8C9A, var(--tt-teal)) !important; box-shadow: 0 6px 18px rgba(8,127,140,.30) !important; }
 [data-testid="stFormSubmitButton"] button:hover { background: linear-gradient(180deg, var(--tt-teal), var(--tt-teal-d)) !important; }
 [data-testid="stFormSubmitButton"] button p { white-space: nowrap; overflow: visible; font-size: 1.1rem !important; font-weight: 700; }
+.st-key-inline_transit_followup [data-testid="stFormSubmitButton"] button {
+  background: var(--tt-teal-d) !important; color: #fff !important; padding: .55rem 1rem !important; min-height: 2.6rem; max-width: 100%;
+}
+.st-key-inline_transit_followup [data-testid="stFormSubmitButton"] button:hover {
+  background: var(--tt-navy) !important; border-color: var(--tt-navy) !important;
+}
+.st-key-inline_transit_followup [data-testid="stFormSubmitButton"] button p {
+  color: #fff !important; white-space: normal; overflow-wrap: anywhere;
+}
 [data-testid="stForm"] { padding: 0 !important; border: none !important; }
 
 /* ---------- header (hero) ---------- */

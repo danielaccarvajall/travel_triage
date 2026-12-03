@@ -417,7 +417,9 @@ def test_inline_transit_answer_reassesses_and_persists_in_the_intake():
     assert not at.exception
     assert at.session_state.submitted is None
 
-    question = next(r for r in at.radio if "Cairo" in r.label and "leave the airport" in r.label)
+    assert any("Required information still missing (1)" in item.value for item in at.markdown)
+    question = next(r for r in at.radio if r.label == "Did the patient leave the airport in Cairo?")
+    assert question.options == ["Yes", "No", "Unknown"]
     assert question.value == "unknown"
     at.button(key="apply_inline_transits").click().run()
     assert not at.exception

@@ -2015,26 +2015,35 @@ def inline_transit_form(table: pd.DataFrame, *, review: bool = False) -> None:
             continue
         value = row.get("left_airport")
         answer = value if isinstance(value, str) and value in ("yes", "no") else "unknown"
-        if review or answer == "unknown":
-            place = row.get("place")
-            label = place.strip() if isinstance(place, str) and place.strip() else localized_country(code)
-            stops.append((position, f"{position + 1}. {label}", answer))
+        place = row.get("place")
+        label = place.strip() if isinstance(place, str) and place.strip() else localized_country(code)
+        stops.append((position, label, answer))
+    names = Counter(label.casefold() for _, label, _ in stops)
+    stops = [
+        (
+            position,
+            t("transit.inline_stop", place=label, n=position + 1) if names[label.casefold()] > 1 else label,
+            answer,
+        )
+        for position, label, answer in stops
+        if review or answer == "unknown"
+    ]
     if not stops:
         return
 
-    with st.form("inline_transits", enter_to_submit=False):
+    with st.container(key="inline_transit_followup"), st.form("inline_transits", enter_to_submit=False):
         answers = {
             position: st.radio(
                 t("transit.inline_question", stop=label),
                 ["yes", "no", "unknown"],
                 index=["yes", "no", "unknown"].index(answer),
-                format_func=lambda v: t(f"yesno.{v}"),
+                format_func=lambda v: t("transit.inline_unknown" if v == "unknown" else f"yesno.{v}"),
                 horizontal=True,
                 key=f"inline_transit_{st.session_state.route_version}_{position}",
             )
             for position, label, answer in stops
         }
-        apply = st.form_submit_button(t("transit.inline_apply"), key="apply_inline_transits")
+        apply = st.form_submit_button(t("transit.inline_apply"), key="apply_inline_transits", type="primary")
     if not apply:
         return
 
@@ -2065,7 +2074,8 @@ def inline_transit_feedback() -> None:
         if answer == "no":
             st.caption(t("reason.airside_transit_note", stop=stop))
         else:
-            st.caption(t("transit.inline_answer", stop=stop, answer=t(f"yesno.{answer}")))
+            answer_label = t("transit.inline_unknown" if answer == "unknown" else f"yesno.{answer}")
+            st.caption(t("transit.inline_answer", stop=stop, answer=answer_label))
     changes = feedback["changes"]
     if changes is None:
         return
