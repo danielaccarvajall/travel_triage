@@ -719,7 +719,7 @@
   "host.audit.amr_reference_any": "Tabla de referencia de resistencias, fila {id}: se aplica dondequiera que se adquiriera la infección ({source}, {year}).",
   "tag.isolate": "Aislar si se sospecha",
   "tag.isolate_help": "Aislamiento inmediato si se sospecha esta infección (habitación individual, medidas de control de infecciones), como indican las guías hospitalarias del Reino Unido.",
-  "tag.no_isolation": "No requiere aislamiento",
+  "tag.no_isolation": "Esta infección no requiere aislamiento",
   "tag.no_isolation_help": "Puede agravarse rápido, pero no se transmite de persona a persona en el Reino Unido: precauciones estándar.",
   "assess.isolate_now": "Aislar ahora",
   "assess.call_id": "Contacte ya con Enfermedades Infecciosas.",
@@ -734,5 +734,13 @@
   "assess.positive_not_exclusive": "Un resultado positivo para una infección no descarta las demás de esta lista: manténgalas presentes hasta descartarlas.",
   "assess.common_causes": "Viajar no descarta las infecciones comunes: considere también gripe o COVID-19, tuberculosis, neumonía, infecciones urinarias y de piel, y sepsis.",
   "method.incubation": "**Periodos de incubación.** La app usa el periodo de incubación más largo publicado más un margen de {margin} días, como piden las guías hospitalarias del Reino Unido (calcular el periodo de incubación máximo). Es más prudente que el día en que cerca del 95% de los casos ya tienen síntomas: prefiere mostrar una infección de más que perder una. Las infecciones con incubación larga o variable se tratan aparte: rabia (una mordedura de animal cuenta sea cual sea la fecha), malaria por P. vivax y P. ovale (hasta 3 años) e infecciones que pueden aparecer meses o años después, como esquistosomiasis, leishmaniasis visceral y Strongyloides.",
-  "note.isolate": "AISLAR SI SE SOSPECHA"
+  "note.isolate": "AISLAR SI SE SOSPECHA",
+  "assess.isolation_label": "Aislamiento",
+  "assess.act_list": "Actuar hoy",
+  "assess.isolation_chip_pending": "Decidir ya",
+  "assess.isolation_chip_no": "No necesario",
+  "assess.isolate_diseases": "Aislar ahora en habitación individual. Requiere aislamiento si se sospecha: {diseases}.",
+  "assess.isolation_pending": "Haga las preguntas del cribado de fiebre hemorrágica viral antes de ingresar en planta (vea 'Preguntar al paciente'). Aísle ahora si alguna respuesta es sí.",
+  "assess.isolation_not_needed": "No es necesario para las infecciones de abajo: no se transmiten de persona a persona en el Reino Unido. Precauciones estándar.",
+  "assess.isolation_why": "Motivo: {criteria}."
 }

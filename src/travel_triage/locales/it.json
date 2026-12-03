@@ -719,7 +719,7 @@
   "host.audit.amr_reference_any": "Tabella di riferimento delle resistenze, riga {id}: vale ovunque sia stata contratta l’infezione ({source}, {year}).",
   "tag.isolate": "Isolare se sospetto",
   "tag.isolate_help": "Isolamento immediato se si sospetta questa infezione (stanza singola, misure di controllo delle infezioni), come nelle linee guida ospedaliere del Regno Unito.",
-  "tag.no_isolation": "Isolamento non necessario",
+  "tag.no_isolation": "Nessun isolamento per questa infezione",
   "tag.no_isolation_help": "Può aggravarsi rapidamente, ma nel Regno Unito non si trasmette da persona a persona: precauzioni standard.",
   "assess.isolate_now": "Isolare ora",
   "assess.call_id": "Contattare subito Malattie infettive.",
@@ -734,5 +734,13 @@
   "assess.positive_not_exclusive": "Un test positivo per un’infezione non esclude le altre di questo elenco: tenerle presenti finché non sono escluse.",
   "assess.common_causes": "Il viaggio non esclude le infezioni comuni: considerare anche influenza o COVID-19, tubercolosi, polmonite, infezioni urinarie e cutanee, e sepsi.",
   "method.incubation": "**Periodi di incubazione.** L’app usa il periodo di incubazione più lungo pubblicato più un margine di {margin} giorni, come chiedono le linee guida ospedaliere del Regno Unito (calcolare il periodo di incubazione massimo). È più prudente del giorno entro cui circa il 95% dei casi ha sintomi: meglio mostrare un’infezione in più che perderne una. Le infezioni con incubazione lunga o variabile sono trattate a parte: rabbia (un morso di animale conta qualunque sia la data), malaria da P. vivax e P. ovale (fino a 3 anni) e infezioni che possono comparire mesi o anni dopo, come schistosomiasi, leishmaniosi viscerale e Strongyloides.",
-  "note.isolate": "ISOLARE SE SOSPETTO"
+  "note.isolate": "ISOLARE SE SOSPETTO",
+  "assess.isolation_label": "Isolamento",
+  "assess.act_list": "Agire oggi",
+  "assess.isolation_chip_pending": "Decidere ora",
+  "assess.isolation_chip_no": "Non necessario",
+  "assess.isolate_diseases": "Isolare ora in stanza singola. Isolamento se sospetto: {diseases}.",
+  "assess.isolation_pending": "Porre le domande dello screening per febbre emorragica virale prima del ricovero in reparto (vedi 'Domande al paziente'). Isolare ora se una risposta è sì.",
+  "assess.isolation_not_needed": "Non necessario per le infezioni elencate sotto: nel Regno Unito non si trasmettono da persona a persona. Precauzioni standard.",
+  "assess.isolation_why": "Perché: {criteria}."
 }

@@ -719,7 +719,7 @@
   "host.audit.amr_reference_any": "Table de référence des résistances, ligne {id} : s’applique quel que soit le lieu d’acquisition de l’infection ({source}, {year}).",
   "tag.isolate": "Isoler si suspicion",
   "tag.isolate_help": "Isolement immédiat si cette infection est suspectée (chambre seule, mesures de contrôle des infections), selon les recommandations hospitalières britanniques.",
-  "tag.no_isolation": "Pas d’isolement nécessaire",
+  "tag.no_isolation": "Pas d’isolement pour cette infection",
   "tag.no_isolation_help": "Peut s’aggraver rapidement, mais ne se transmet pas de personne à personne au Royaume-Uni : précautions standard.",
   "assess.isolate_now": "Isoler maintenant",
   "assess.call_id": "Contactez maintenant les maladies infectieuses.",
@@ -734,5 +734,13 @@
   "assess.positive_not_exclusive": "Un test positif pour une infection n’exclut pas les autres de cette liste : gardez-les à l’esprit jusqu’à ce qu’elles soient exclues.",
   "assess.common_causes": "Un voyage n’exclut pas les infections courantes : pensez aussi à la grippe ou au COVID-19, à la tuberculose, à la pneumonie, aux infections urinaires et cutanées, et au sepsis.",
   "method.incubation": "**Périodes d’incubation.** L’application utilise la plus longue période d’incubation publiée plus une marge de {margin} jours, comme le demandent les recommandations hospitalières britanniques (calculer la période d’incubation maximale). C’est plus prudent que le jour où environ 95 % des cas ont des symptômes : mieux vaut afficher une infection de trop que d’en manquer une. Les infections à incubation longue ou variable sont traitées à part : rage (une morsure d’animal compte quelle que soit la date), paludisme à P. vivax et P. ovale (jusqu’à 3 ans), et infections pouvant apparaître des mois ou des années plus tard, comme la schistosomiase, la leishmaniose viscérale et Strongyloides.",
-  "note.isolate": "ISOLER SI SUSPICION"
+  "note.isolate": "ISOLER SI SUSPICION",
+  "assess.isolation_label": "Isolement",
+  "assess.act_list": "Agir aujourd’hui",
+  "assess.isolation_chip_pending": "À décider",
+  "assess.isolation_chip_no": "Non nécessaire",
+  "assess.isolate_diseases": "Isoler maintenant en chambre seule. Isolement si suspicion : {diseases}.",
+  "assess.isolation_pending": "Posez les questions du dépistage de fièvre hémorragique virale avant l’admission en service (voir 'Questions au patient'). Isolez maintenant si une réponse est oui.",
+  "assess.isolation_not_needed": "Non nécessaire pour les infections ci-dessous : elles ne se transmettent pas de personne à personne au Royaume-Uni. Précautions standard.",
+  "assess.isolation_why": "Pourquoi : {criteria}."
 }

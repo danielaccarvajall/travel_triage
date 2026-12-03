@@ -650,7 +650,7 @@
   "host.audit.amr_reference_any": "Resistance reference table, row {id}: applies wherever the infection was acquired ({source}, {year}).",
   "tag.isolate": "Isolate if suspected",
   "tag.isolate_help": "Immediate isolation if this infection is suspected (side room, infection-control precautions), as in UK hospital guidance.",
-  "tag.no_isolation": "No isolation needed",
+  "tag.no_isolation": "No isolation for this infection",
   "tag.no_isolation_help": "Can become serious quickly, but does not spread from person to person in the UK: standard precautions.",
   "assess.isolate_now": "Isolate now",
   "assess.call_id": "Contact Infectious Diseases now.",
@@ -665,5 +665,13 @@
   "assess.positive_not_exclusive": "A positive test for one infection does not rule out the others listed here: keep them in view until they are excluded.",
   "assess.common_causes": "Travel does not rule out common infections: also consider flu or COVID-19, tuberculosis, pneumonia, urinary and skin infections, and sepsis.",
   "method.incubation": "**Incubation periods.** The app uses the longest published incubation period plus a {margin}-day margin, as UK hospital guidance asks (calculate the maximum incubation period). This is more cautious than the day by which about 95% of cases have symptoms: it would rather show one infection too many than miss one. Infections with long or variable incubation are handled on their own: rabies (an animal bite counts whatever the date), P. vivax and P. ovale malaria (up to 3 years), and infections that can appear months or years later, such as schistosomiasis, visceral leishmaniasis and Strongyloides.",
-  "note.isolate": "ISOLATE IF SUSPECTED"
+  "note.isolate": "ISOLATE IF SUSPECTED",
+  "assess.isolation_label": "Isolation",
+  "assess.act_list": "Act today",
+  "assess.isolation_chip_pending": "Decide now",
+  "assess.isolation_chip_no": "Not needed",
+  "assess.isolate_diseases": "Isolate now in a side room. Needs isolation if suspected: {diseases}.",
+  "assess.isolation_pending": "Ask the viral haemorrhagic fever screen questions before ward placement (see 'Ask the patient'). Isolate now if any answer is yes.",
+  "assess.isolation_not_needed": "Not needed for the infections listed below: they do not spread from person to person in the UK. Standard precautions.",
+  "assess.isolation_why": "Why: {criteria}."
 }

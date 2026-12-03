@@ -719,7 +719,7 @@
   "host.audit.amr_reference_any": "Resistenz-Referenztabelle, Zeile {id}: gilt unabhängig vom Ort der Ansteckung ({source}, {year}).",
   "tag.isolate": "Bei Verdacht isolieren",
   "tag.isolate_help": "Sofortige Isolierung bei Verdacht auf diese Infektion (Einzelzimmer, Hygienemaßnahmen), wie in britischen Klinikleitlinien.",
-  "tag.no_isolation": "Keine Isolierung nötig",
+  "tag.no_isolation": "Keine Isolierung bei dieser Infektion",
   "tag.no_isolation_help": "Kann rasch schwer verlaufen, wird im Vereinigten Königreich aber nicht von Mensch zu Mensch übertragen: Standardhygiene.",
   "assess.isolate_now": "Jetzt isolieren",
   "assess.call_id": "Jetzt die Infektiologie kontaktieren.",
@@ -734,5 +734,13 @@
   "assess.positive_not_exclusive": "Ein positiver Test auf eine Infektion schließt die anderen hier aufgeführten nicht aus: behalten Sie sie im Blick, bis sie ausgeschlossen sind.",
   "assess.common_causes": "Eine Reise schließt häufige Infektionen nicht aus: denken Sie auch an Grippe oder COVID-19, Tuberkulose, Pneumonie, Harnwegs- und Hautinfektionen sowie Sepsis.",
   "method.incubation": "**Inkubationszeiten.** Die App verwendet die längste veröffentlichte Inkubationszeit plus {margin} Tage Spielraum, wie britische Klinikleitlinien es verlangen (maximale Inkubationszeit berechnen). Das ist vorsichtiger als der Tag, an dem etwa 95 % der Fälle Symptome haben: lieber eine Infektion zu viel zeigen als eine übersehen. Infektionen mit langer oder variabler Inkubation werden gesondert behandelt: Tollwut (ein Tierbiss zählt unabhängig vom Datum), Malaria durch P. vivax und P. ovale (bis zu 3 Jahre) und Infektionen, die Monate oder Jahre später auftreten können, etwa Schistosomiasis, viszerale Leishmaniose und Strongyloides.",
-  "note.isolate": "BEI VERDACHT ISOLIEREN"
+  "note.isolate": "BEI VERDACHT ISOLIEREN",
+  "assess.isolation_label": "Isolierung",
+  "assess.act_list": "Heute handeln",
+  "assess.isolation_chip_pending": "Jetzt entscheiden",
+  "assess.isolation_chip_no": "Nicht nötig",
+  "assess.isolate_diseases": "Jetzt im Einzelzimmer isolieren. Isolierung bei Verdacht nötig: {diseases}.",
+  "assess.isolation_pending": "Vor der Aufnahme auf Station die Screeningfragen zu viralem hämorrhagischem Fieber stellen (siehe 'Patienten fragen'). Bei einem Ja jetzt isolieren.",
+  "assess.isolation_not_needed": "Für die unten aufgeführten Infektionen nicht nötig: Sie werden im Vereinigten Königreich nicht von Mensch zu Mensch übertragen. Standardhygiene.",
+  "assess.isolation_why": "Grund: {criteria}."
 }
