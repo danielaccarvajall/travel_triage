@@ -219,6 +219,19 @@ def build_note(
             sec.lines += [t("safety." + code) for code in d.safety]
             if d.disease.suggested_tests:
                 sec.lines.append(f"{t('assess.tests')}: {t.disease_field(d.disease, 'suggested_tests')}")
+            for r in d.resistance:
+                n = r.note
+                sec.lines.append(
+                    f"{t('amr.title')} ({t('amr.kind.' + n.kind)}, {t('amr.status.' + n.status)}; "
+                    f"{t('amr.where', places=', '.join(r.places))}): {t.amr_field(n, 'finding')} "
+                    f"{t.amr_field(n, 'action')} [{n.source}, {n.year}: {n.source_url}]"
+                )
+            for sig in d.resistance_signals:
+                published = sig.published.isoformat() if sig.published else "—"
+                sec.lines.append(
+                    f'{t("amr.signal_title")}: "{sig.title}" '
+                    f"({t('amr.signal', source=sig.source, date=published, authority=t('authority.' + sig.authority))})"
+                )
             srcs = _sources(d, t, country_name)
             if srcs:
                 sec.lines.append(f"{t('note.sources')}:")

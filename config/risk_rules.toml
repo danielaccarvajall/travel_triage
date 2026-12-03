@@ -144,6 +144,8 @@ poultry = { label = "Live-bird markets, poultry or dairy cattle", diseases = ["h
 rodents = { label = "Rodents in accommodation", diseases = ["lassa", "lepto", "plague"] }
 bats_caves = { label = "Caves, mines or bats", diseases = ["marburg", "rabies", "nipah"] }
 sick_contacts = { label = "Contact with sick people / funerals", diseases = ["ebola", "marburg", "lassa", "measles", "mening", "mpox", "mers", "plague", "nipah", "diphtheria"] }
+# No disease link: it triggers the CPE screening check (amr.py, UKHSA), not a disease.
+hospital_abroad = { label = "Admitted to hospital abroad in the last 12 months (incl. surgery or dialysis)", diseases = [] }
 healthcare = { label = "Healthcare work or hospital visit abroad", diseases = ["ebola", "marburg", "lassa", "cchf", "mers", "nipah", "diphtheria"] }
 sexual = { label = "New sexual partner(s)", diseases = ["zika", "mpox"] }
 tsetse = { label = "Tsetse fly bites / game parks in Africa", diseases = ["hat_rhodesiense", "hat_gambiense"] }

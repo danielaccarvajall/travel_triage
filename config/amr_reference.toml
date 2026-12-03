@@ -1,0 +1,134 @@
+# Antimicrobial resistance (AMR) reference notes (src/travel_triage/amr.py).
+#
+# A note is shown inside a disease card on the Travel Triage Card when that
+# disease is flagged AND the patient stayed in one of the listed countries.
+# It never changes the category or the tier: it changes how the clinician
+# treats or tests, not how likely the disease is.
+#
+# THIS IS NOT REAL-TIME DATA. Resistance surveillance (WHO Malaria Threats Map,
+# WHO GLASS, national reports) is published about once a year, by country,
+# months or years after the samples were taken. Each row therefore carries the
+# source and the year of the data, and the card shows both. Recent reports that
+# mention resistance (XDR, MDR, "resistant") are flagged separately, from the
+# collected alerts, with the confidence of their source.
+#
+# Fields
+#   disease      id in disease_reference.csv
+#   kind         "drug" (a treatment may fail) or "diagnostic" (a test may miss it)
+#   countries    ISO 3166-1 alpha-2 codes; ["*"] = wherever the disease is flagged
+#                (intrinsic resistance of the organism, not geographic)
+#   status       "confirmed", "suspected" or "intrinsic"
+#   precision    "country" (all rows today): the data are country-level
+#   finding      what is known (English; translations in locales/clinical/*.json,
+#                key amr.<id>.finding)
+#   action       what to do differently (key amr.<id>.action)
+#   source       short name shown on the card; source_url = the page checked
+#   year         year of the data or of the publication that states it
+#
+# STATUS: PROVISIONAL. Curated for the demonstration on 3 Dec 2026 from the
+# pages linked below; needs review by a microbiologist before clinical use.
+
+[[note]]
+id = "pf_artemisinin_africa"
+disease = "malaria_pf"
+kind = "drug"
+countries = ["ER", "RW", "UG", "TZ"]
+status = "confirmed"
+precision = "country"
+finding = "Artemisinin partial resistance (PfKelch13 mutations) is confirmed here: parasites clear more slowly after artemisinin treatment."
+action = "Treat as usual (IV artesunate if severe, otherwise an artemisinin combination), but repeat blood films daily and tell infectious diseases if parasites are still seen on day 3."
+source = "WHO"
+source_url = "https://www.who.int/news-room/q-a-detail/artemisinin-resistance"
+year = 2025
+
+[[note]]
+id = "pf_artemisinin_africa_suspected"
+disease = "malaria_pf"
+kind = "drug"
+countries = ["ET", "NA", "SD", "ZM"]
+status = "suspected"
+precision = "country"
+finding = "Artemisinin partial resistance is suspected here (not yet confirmed): parasites may clear more slowly after artemisinin treatment."
+action = "Treat as usual, but repeat blood films daily and tell infectious diseases if parasites are still seen on day 3."
+source = "WHO"
+source_url = "https://www.who.int/news-room/q-a-detail/artemisinin-resistance"
+year = 2025
+
+[[note]]
+id = "pf_artemisinin_mekong"
+disease = "malaria_pf"
+kind = "drug"
+countries = ["KH", "LA", "MM", "TH", "VN"]
+status = "confirmed"
+precision = "country"
+finding = "Artemisinin partial resistance is confirmed in the Greater Mekong subregion, with failures of some partner drugs."
+action = "Treat as usual (IV artesunate if severe), repeat blood films daily and ask infectious diseases which artemisinin combination to use."
+source = "WHO"
+source_url = "https://www.who.int/news-room/q-a-detail/artemisinin-resistance"
+year = 2025
+
+[[note]]
+id = "pf_hrp2_deletion_horn"
+disease = "malaria_pf"
+kind = "diagnostic"
+countries = ["ER", "ET", "DJ", "SD", "SS"]
+status = "confirmed"
+precision = "country"
+finding = "Parasites with pfhrp2/3 gene deletions are common here: HRP2-based rapid tests missed more than half of falciparum cases in some surveys."
+action = "A negative rapid test does not rule out malaria: rely on thick and thin blood films, repeated if negative."
+source = "WHO MPAG"
+source_url = "https://www.who.int/news/item/28-05-2021-statement-by-the-malaria-policy-advisory-group-on-the-urgent-need-to-address-the-high-prevalence-of-pfhrp2-3-gene-deletions-in-the-horn-of-africa-and-beyond"
+year = 2021
+
+[[note]]
+id = "pv_chloroquine"
+disease = "malaria_pv"
+kind = "drug"
+countries = ["AF", "BO", "BR", "KH", "CN", "CO", "ET", "GY", "IN", "ID", "MG", "MY", "MM", "PK", "PG", "PE", "KR", "SB", "LK", "TH", "TR", "VU", "VN"]
+status = "confirmed"
+precision = "country"
+finding = "Chloroquine resistance or treatment failure of P. vivax has been reported here (focal)."
+action = "WHO advises an artemisinin combination instead of chloroquine for chloroquine-resistant vivax, plus primaquine after G6PD testing."
+source = "WHO International Travel and Health"
+source_url = "https://www.who.int/docs/default-source/travel-and-health/2017-ith-chapter7.pdf"
+year = 2017
+
+[[note]]
+id = "typhoid_xdr_pakistan"
+disease = "typhoid"
+kind = "drug"
+countries = ["PK"]
+status = "confirmed"
+precision = "country"
+finding = "Outbreak of extensively drug-resistant (XDR) S. Typhi since 2016: resistant to ciprofloxacin and to ceftriaxone."
+action = "Blood cultures before antibiotics. Empirical ceftriaxone may fail: agree the antibiotic with microbiology today (usually a carbapenem if severe, azithromycin if uncomplicated)."
+source = "UKHSA"
+source_url = "https://www.gov.uk/government/publications/typhoid-and-paratyphoid-public-health-operational-guidelines/public-health-operational-guidelines-for-typhoid-and-paratyphoid-enteric-fever"
+year = 2024
+
+[[note]]
+id = "typhoid_fq_india"
+disease = "typhoid"
+kind = "drug"
+countries = ["IN"]
+status = "confirmed"
+precision = "country"
+finding = "Typhoid and paratyphoid A acquired in India are generally resistant to ciprofloxacin."
+action = "Do not use ciprofloxacin empirically: IV ceftriaxone until susceptibilities are known (oral azithromycin may be an alternative)."
+source = "UKHSA"
+source_url = "https://www.gov.uk/guidance/enteric-fevers-migrant-health-guide"
+year = 2025
+
+[[note]]
+id = "melioidosis_intrinsic"
+disease = "melioidosis"
+kind = "drug"
+countries = ["*"]
+status = "intrinsic"
+precision = "country"
+finding = "Burkholderia pseudomallei is intrinsically resistant to many common antibiotics, including gentamicin."
+action = "Usual sepsis regimens may not cover it: if suspected, give IV ceftazidime or meropenem as advised by microbiology, and warn the laboratory."
+source = "CDC"
+source_url = "https://www.cdc.gov/melioidosis/treatment"
+# The page carries no data year: this is the year it was checked (3 Dec 2026).
+year = 2026

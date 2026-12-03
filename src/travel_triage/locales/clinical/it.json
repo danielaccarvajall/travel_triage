@@ -353,5 +353,21 @@
   "disease.zika.seasonality": "stagione delle piogge",
   "disease.zika.suggested_tests": "RT-PCR sul siero (e sul CSF); urina è un campione aggiuntivo; IgM reazioni incrociate con dengue/YF",
   "disease.zika.transmission": "Moschito di Aedes; sessuale; congenito",
-  "disease.zika.verification_notes": "Incubazione solo dall'OMS (3-14 d); il CDC non ne dà alcuna."
+  "disease.zika.verification_notes": "Incubazione solo dall'OMS (3-14 d); il CDC non ne dà alcuna.",
+  "amr.pf_artemisinin_africa.finding": "Resistenza parziale all’artemisinina (mutazioni PfKelch13) confermata qui: i parassiti vengono eliminati più lentamente dopo il trattamento con artemisinina.",
+  "amr.pf_artemisinin_africa.action": "Trattare come di consueto (artesunato EV se grave, altrimenti una combinazione con artemisinina), ma ripetere gli strisci di sangue ogni giorno e avvisare le malattie infettive se al giorno 3 si vedono ancora parassiti.",
+  "amr.pf_artemisinin_africa_suspected.finding": "Si sospetta qui una resistenza parziale all’artemisinina (non ancora confermata): i parassiti potrebbero essere eliminati più lentamente dopo il trattamento con artemisinina.",
+  "amr.pf_artemisinin_africa_suspected.action": "Trattare come di consueto, ma ripetere gli strisci di sangue ogni giorno e avvisare le malattie infettive se al giorno 3 si vedono ancora parassiti.",
+  "amr.pf_artemisinin_mekong.finding": "Resistenza parziale all’artemisinina confermata nella subregione del Grande Mekong, con fallimenti di alcuni farmaci partner.",
+  "amr.pf_artemisinin_mekong.action": "Trattare come di consueto (artesunato EV se grave), ripetere gli strisci di sangue ogni giorno e chiedere alle malattie infettive quale combinazione con artemisinina usare.",
+  "amr.pf_hrp2_deletion_horn.finding": "I parassiti con delezioni dei geni pfhrp2/3 sono comuni qui: in alcune indagini i test rapidi basati su HRP2 hanno mancato più della metà dei casi di falciparum.",
+  "amr.pf_hrp2_deletion_horn.action": "Un test rapido negativo non esclude la malaria: basarsi su goccia spessa e striscio sottile, ripetuti se negativi.",
+  "amr.pv_chloroquine.finding": "Qui è stata segnalata resistenza alla clorochina o fallimento terapeutico di P. vivax (focale).",
+  "amr.pv_chloroquine.action": "L’OMS raccomanda una combinazione con artemisinina invece della clorochina per il vivax resistente alla clorochina, più primachina dopo il test della G6PD.",
+  "amr.typhoid_xdr_pakistan.finding": "Focolaio di S. Typhi estensivamente resistente (XDR) dal 2016: resistente a ciprofloxacina e ceftriaxone.",
+  "amr.typhoid_xdr_pakistan.action": "Emocolture prima degli antibiotici. Il ceftriaxone empirico può fallire: concordare oggi l’antibiotico con la microbiologia (di solito un carbapenemico se grave, azitromicina se non complicata).",
+  "amr.typhoid_fq_india.finding": "La febbre tifoide e la paratifoide A contratte in India sono generalmente resistenti alla ciprofloxacina.",
+  "amr.typhoid_fq_india.action": "Non usare la ciprofloxacina in modo empirico: ceftriaxone EV fino all’antibiogramma (l’azitromicina orale può essere un’alternativa).",
+  "amr.melioidosis_intrinsic.finding": "Burkholderia pseudomallei è intrinsecamente resistente a molti antibiotici comuni, tra cui la gentamicina.",
+  "amr.melioidosis_intrinsic.action": "I consueti schemi per la sepsi potrebbero non coprirla: se sospetta, somministrare ceftazidima o meropenem EV su indicazione della microbiologia e avvisare il laboratorio."
 }

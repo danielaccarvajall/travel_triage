@@ -191,6 +191,8 @@ def test_clinical_translation_covers_every_disease_and_display_field():
         expected = {
             f"disease.{d.id}.{field}" for d in ref.diseases.values() for field in fields if getattr(d, field)
         }
+        # Resistance notes (config/amr_reference.toml): what is known and what to do.
+        expected |= {f"amr.{n.id}.{field}" for n in ref.amr_notes for field in ("finding", "action")}
         assert expected == _load_clinical(lang).keys()
         assert all(_load_clinical(lang)[key].strip() for key in expected)
 

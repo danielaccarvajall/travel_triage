@@ -1009,3 +1009,26 @@ table.tt-gp-labs { table-layout: auto; overflow-wrap: break-word; }
 .st-key-ft_keep button, .st-key-ft_keep button:hover { background: transparent !important; border: none !important;
   box-shadow: none !important; }
 .st-key-ft_keep button p { color: var(--tt-navy) !important; font-weight: 600 !important; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Antimicrobial resistance on a disease card (amr.py). Violet = drug resistance, its own domain colour. */
+.tt-amr { display: flex; align-items: flex-start; gap: .1rem; background: #F4EFFB; border: 1px solid #DCCDF2;
+  border-left: 4px solid #6D3FB5; border-radius: var(--tt-radius-s); padding: .55rem .75rem; font-size: .95rem; }
+.tt-amr > .tt-i { color: #6D3FB5; margin-top: .12rem; }
+.tt-amr-body { flex: 1; min-width: 0; }
+.tt-amr-h { display: block; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: #4B2585; }
+.tt-amr-note + .tt-amr-note, .tt-amr-signals { border-top: 1px dashed #DCCDF2; margin-top: .5rem; padding-top: .5rem; }
+.tt-amr-head { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .25rem 0 .2rem; }
+.tt-amr-kind { font-weight: 700; font-size: .85rem; border-radius: 6px; padding: .05rem .45rem; background: #6D3FB5; color: #fff; }
+.tt-amr-kind.diagnostic { background: #fff; color: #4B2585; border: 1px solid #6D3FB5; }
+.tt-amr-status { font-weight: 700; font-size: .85rem; color: #4B2585; }
+.tt-amr-where { font-size: .9rem; color: #334155; }
+.tt-amr-finding { color: #1F2937; line-height: 1.45; }
+.tt-amr-action { font-weight: 650; color: #2E1858; line-height: 1.45; margin-top: .15rem; }
+.tt-amr-data { font-size: .88rem; color: #4B5B70; margin-top: .2rem; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.tt-amr .tt-audit { margin: .35rem 0 .1rem; }
+.tt-amr-signals b { display: block; color: #4B2585; font-size: .9rem; }
+.tt-amr-hint { display: block; font-size: .88rem; color: #4B5B70; }
+.tt-amr-signals ul { margin: .25rem 0 0; padding-left: 1.1rem; }
+.tt-amr-signals li { margin: .15rem 0; line-height: 1.45; }
+.tt-amr-signals li span { color: #4B5B70; font-size: .9rem; }
+.tt-audit-k.triage { background: var(--tt-amber-50); color: var(--tt-amber-d); }

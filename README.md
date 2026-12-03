@@ -89,6 +89,8 @@ Each card shows its evidence in separate blocks (outbreak report or endemic area
 
 The medication classes, laboratory thresholds and rules are plain data in `config/host_rules.toml`.
 
+**Antimicrobial resistance.** When a flagged disease was matched to a country with known resistance, its card shows a *Resistance note*: what is known and what to do differently, for example artemisinin partial resistance after Rwanda (repeat blood films daily), rapid tests that miss falciparum in the Horn of Africa (rely on blood films) or XDR typhoid after Pakistan (agree the antibiotic with microbiology). Each note shows its source and year, because resistance data are published yearly by country, not in real time. Matched reports whose title mentions resistance (XDR, MDR) are listed with their publisher type, and a hospital stay abroad in the last 12 months adds a Tier 2 prompt for CPE screening (UKHSA). The table is plain data in `config/amr_reference.toml`. [Details](docs/risk-engine.md#antimicrobial-resistance-notes-and-cpe-screening)
+
 **Audit trail.** Every alert lists exactly why it fired, one line per piece of evidence:
 - **RECORD**: the field of the GP record, with its FHIR resource identifier (for example a MedicationStatement or a blood result coded in LOINC, Logical Observation Identifiers Names and Codes);
 - **TRAVEL**: the place and the time between leaving it and the first symptoms;
@@ -300,6 +302,7 @@ WHO and PAHO content is © the World Health Organization and the Pan American He
 - Pilot a daily check of one external feed for new signals, with human review before publication.
 - Sub-national endemic maps for more diseases.
 - Native-speaking clinical review of the draft translations.
+- Antimicrobial resistance: add MDR/RR-TB and gonorrhoea, sub-national malaria resistance from the WHO Malaria Threats Map study sites, and country resistance rates from WHO GLASS and ECDC EARS-Net, chosen with a microbiologist.
 
 **People the project needs.** The roles missing from the current team, and what each would own:
 - an **epidemiologist** to validate the endemic areas, incubation periods, seasons and the tier rules, and to define how alerts are weighted;

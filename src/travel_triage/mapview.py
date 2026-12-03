@@ -52,6 +52,7 @@ AUTHORITY_COLOURS = {
     "news": "#d4ac0d",
 }
 STAY_COLOUR, TRANSIT_COLOUR = "#1f5fa8", "#7b3fa0"
+AMR_COLOUR = "#6D3FB5"  # ring: a resistance note applies to this stop (amr.py)
 # Background: Esri "World Light Gray Canvas", a base layer plus a
 # separate reference layer with English labels. It needs no API key. (CARTO's
 # raster tiles have required a key since September 2026, and the standard
@@ -367,6 +368,20 @@ def build_map(
 
     # --- patient route -------------------------------------------------------------
     route_layer = folium.FeatureGroup(name=t("map.layer_route"))
+    # Resistance notes (amr.py) of the flagged diseases, by stop: a violet ring on the stop
+    # and the notes in its popup, so known resistance is seen where the patient was.
+    amr_by_stop: dict[int, list[str]] = {}
+    for d in assessment.diseases:
+        if d.level == Level.NOT_FLAGGED:
+            continue
+        name = t.disease(d.disease.id, d.disease.name)
+        for r in getattr(d, "resistance", []):
+            for idx in r.stop_indices:
+                amr_by_stop.setdefault(idx, []).append(
+                    f"<b>{html.escape(name)}</b> · {html.escape(t('amr.kind.' + r.note.kind))}: "
+                    f"{html.escape(t.amr_field(r.note, 'finding'))} "
+                    f"<i>({html.escape(r.note.source)}, {r.note.year})</i>"
+                )
     points = []
     for i, s in enumerate(patient.route, start=1):
         if s.lat is None:
@@ -375,14 +390,28 @@ def build_map(
         colour = TRANSIT_COLOUR if s.kind == StopKind.TRANSIT else STAY_COLOUR
         kind = t("route.transit") if s.kind == StopKind.TRANSIT else t("route.stay")
         dates = f"{s.arrived or '?'} → {s.left or '?'}"
+        label = html.escape(s.place or country_name(s.country_code))
+        notes = amr_by_stop.get(i - 1, [])
+        ring = f"0 0 0 4px {AMR_COLOUR}," if notes else ""
+        popup = (
+            folium.Popup(
+                f"<b>{i}. {label}</b><br><b style='color:{AMR_COLOUR}'>{html.escape(t('amr.title'))}</b><br>"
+                + "<br>".join(notes)
+                + f"<br><span style='color:#4B5B70'>{html.escape(t('amr.map_note'))}</span>",
+                max_width=360,
+            )
+            if notes
+            else None
+        )
         folium.Marker(
             [s.lat, s.lon],
-            tooltip=f"{i}. {html.escape(s.place or country_name(s.country_code))} ({kind}) {dates}",
+            tooltip=f"{i}. {label} ({kind}) {dates}" + (f" · {html.escape(t('amr.title'))}" if notes else ""),
+            popup=popup,
             icon=folium.DivIcon(
                 html=(
                     f"<div style='background:{colour};color:#fff;border:2px solid #fff;border-radius:50%;"
                     f"width:26px;height:26px;line-height:22px;text-align:center;font:bold 13px sans-serif;"
-                    f"box-shadow:0 1px 4px rgba(0,0,0,.5)'>{i}</div>"
+                    f"box-shadow:{ring}0 1px 4px rgba(0,0,0,.5)'>{i}</div>"
                 ),
                 icon_size=(26, 26),
                 icon_anchor=(13, 13),
