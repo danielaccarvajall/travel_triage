@@ -39,6 +39,7 @@ from travel_triage.fhir import load_record  # noqa: E402
 from travel_triage.followup import follow_ups  # noqa: E402
 from travel_triage.grids import LAYERS_FILE  # noqa: E402
 from travel_triage.i18n import Translator, available_languages  # noqa: E402
+from travel_triage.intelligence_view import render_intelligence  # noqa: E402
 from travel_triage.mapview import (  # noqa: E402
     AUTHORITY_COLOURS,
     STAY_COLOUR,
@@ -1557,6 +1558,22 @@ def render_overview() -> None:
                 f"<div class='tt-dark-note'>{esc(t('ov.publisher_note'))}</div></div>",
                 unsafe_allow_html=True,
             )
+
+    render_intelligence(
+        alerts,
+        {
+            code: localized_country(code)
+            for code in {
+                place.country_code.strip().upper()
+                for alert in alerts
+                for place in alert.places
+                if place.country_code and place.country_code.strip()
+            }
+        },
+        t,
+        disease_names={code: disease.name for code, disease in ref.diseases.items()},
+        alerts_ok=alerts_ok,
+    )
 
     # ---- latest reports and the way into a patient assessment ------------------------------
     c1, c2 = st.columns([2.1, 1], gap="medium")

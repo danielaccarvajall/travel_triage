@@ -28,6 +28,7 @@ A bar at the top switches between **Overview**, **Patient assessment** and **Wor
 
 - **Key figures:** reports published in the last 30 days, diseases and countries with reports in the last 90 days, each with a 12-week trend, and how many sources are up to date.
 - **An interactive surveillance map** of active reports and reports with unspecified status from the last 90 days, with report counts by disease and publisher.
+- **Outbreak Intelligence** groups potentially related reports by pathogen, geography and publication date. Use the filters and evidence details to inspect the candidate groups and original sources. The dashboard is available in all nine interface languages. Candidate groups still need review, and multiple publishers may be reporting the same underlying evidence.
 - **Latest reports** links to the original publications and shows localised country names. **Signals to verify** lists separately curated reports from local news and other sources, with publication dates, reported locations, links and review status.
 
 ![Overview map, reports by disease and by publisher](docs/images/overview-map.jpg)
