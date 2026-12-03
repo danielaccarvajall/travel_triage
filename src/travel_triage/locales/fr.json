@@ -357,7 +357,7 @@
   "reason.timing_too_late": "{stop}: démarrage {last} jours après le départ, plus long que l'incubation maximale ({max} jours + {margin} jours de marge).",
   "reason.timing_unknown_dates": "Temps non vérifié pour {stop}: dates de voyage manquantes.",
   "reason.timing_unknown_onset": "Timing non vérifié: date de début manquée.",
-  "reason.unspecific_only": "Seuls les symptômes non spécifiques (comme la fièvre seule) et aucune exposition correspondante, sans rapport d'épidémie.",
+  "reason.unspecific_only": "Seulement des symptômes non spécifiques (comme la fièvre seule), sans exposition correspondante ni rapport d’épidémie : gardée à l’esprit comme correspondance possible.",
   "reason.vaccinated_downgrade": "Vacciné ({vaccine}): vaccin efficace, donc réduit à une correspondance possible. Il n'exclut pas complètement l'infection.",
   "reason.vaccinated_note": "Vaccinés ({vaccine}): protection seulement partielle, ne excluant pas.",
   "route.arrived": "Ils sont arrivés.",
@@ -745,5 +745,6 @@
   "assess.isolation_why": "Pourquoi : {criteria}.",
   "amr.layer": "Résistance antimicrobienne connue",
   "amr.legend": "Hachures violettes : pays de la table de référence des résistances. Cliquez pour voir les notes, chacune avec l’année de sa source. Données de référence, pas en temps réel. Les rapports d’épidémie sont dessinés par-dessus.",
-  "amr.legend_short": "Résistance connue (données de référence, année de la source indiquée ; pas en temps réel)"
+  "amr.legend_short": "Résistance connue (données de référence, année de la source indiquée ; pas en temps réel)",
+  "reason.exposure_needed": "Ne s’attrape que par une exposition précise ({exposures}) et aucune n’a été enregistrée, donc écartée. Posez la question."
 }

@@ -71,6 +71,15 @@ isolate = ["ebola", "marburg", "lassa", "cchf", "mers", "h5n1", "rabies", "typho
 # country is not enough for HIGH without a matching exposure (UK ACDP viral
 # haemorrhagic fever risk assessment works the same way).
 exposure_required = ["ebola", "marburg", "lassa", "cchf", "mpox", "h5n1", "mers", "hat_rhodesiense", "hat_gambiense", "plague", "nipah", "rvf", "brucellosis"]
+# Symptoms are a modifier, not a filter: a disease possible from the place, dates
+# and incubation is listed (at least as a possible match, Tier 3) even when the
+# symptoms are non-specific. The exception is a disease caught only through a
+# specific route that the patient did not report: these, and the close-contact
+# diseases in `exposure_required`, stay set aside (with the reason) unless the
+# exposure is recorded or the symptoms fit well. Rabies needs a bite or scratch,
+# schistosomiasis fresh water, tick-borne infections a tick bite or bush walking,
+# Strongyloides skin contact with soil.
+route_required = ["rabies", "schisto", "tbe", "rickettsia", "strongy"]
 # Diseases where fever alone after exposure must trigger same-day testing
 # (UK and CDC guidance for malaria).
 fever_alone_enough = ["malaria_pf"]

@@ -357,7 +357,7 @@
   "reason.timing_too_late": "{stop}: Beginn {last} Tage nach der Abreise, länger als die maximale Inkubationsdauer ({max} Tage + {margin} Tage Marge).",
   "reason.timing_unknown_dates": "Zeit nicht geprüft für {stop}: Reisedaten fehlen.",
   "reason.timing_unknown_onset": "Zeit nicht geprüft: Startdatum fehlt.",
-  "reason.unspecific_only": "Nur nicht spezifische Symptome (z. B. Fieber allein) und keine entsprechende Exposition, ohne Ausbruchmeldung.",
+  "reason.unspecific_only": "Nur unspezifische Symptome (z. B. Fieber allein), keine passende Exposition und keine Ausbruchsmeldung: als mögliche Übereinstimmung im Blick behalten.",
   "reason.vaccinated_downgrade": "Impfungen ({vaccine}): wirksame Impfstoffe, die auf eine mögliche Übereinstimmung gesenkt werden.",
   "reason.vaccinated_note": "Geimpft ({vaccine}): nur teilweise Schutz, nicht ausgeschlossen.",
   "route.arrived": "Ich bin da .",
@@ -745,5 +745,6 @@
   "assess.isolation_why": "Grund: {criteria}.",
   "amr.layer": "Bekannte antimikrobielle Resistenz",
   "amr.legend": "Violette Schraffur: Land in der Resistenz-Referenztabelle. Klicken für die Hinweise, jeweils mit dem Jahr der Quelle. Referenzdaten, keine Echtzeit. Ausbruchsberichte liegen darüber.",
-  "amr.legend_short": "Bekannte Resistenz (Referenzdaten mit Quelljahr; keine Echtzeit)"
+  "amr.legend_short": "Bekannte Resistenz (Referenzdaten mit Quelljahr; keine Echtzeit)",
+  "reason.exposure_needed": "Wird nur über eine bestimmte Exposition übertragen ({exposures}), und keine wurde erfasst, daher zurückgestellt. Danach fragen."
 }

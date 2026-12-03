@@ -166,6 +166,11 @@ class Reference:
         return set(self.settings["classification"].get("exposure_required", []))
 
     @property
+    def route_required(self) -> set[str]:
+        """Diseases caught only through a specific exposure ([classification] route_required)."""
+        return set(self.settings["classification"].get("route_required", []))
+
+    @property
     def fever_alone_enough(self) -> set[str]:
         return set(self.settings["classification"].get("fever_alone_enough", []))
 

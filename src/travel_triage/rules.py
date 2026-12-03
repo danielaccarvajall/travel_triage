@@ -22,8 +22,12 @@ Classification (deliberately simple, so it can be explained in one line).
 pain, fatigue and vomiting, which fit almost every infection.
 
 * **NOT FLAGGED** (shown, with the reason, under "considered") if timing is
-  impossible, no symptom fits, or the only link is endemicity and the only
-  fitting symptoms are non-specific with no matching exposure.
+  impossible, not one recorded symptom is a feature of the disease, or the
+  disease is caught only through a specific route (a bite, fresh water, ticks,
+  close contact) that the patient did not report.
+* Symptoms are a modifier, not a filter: a disease that the place, dates and
+  incubation make possible stays listed (at least **LOW**) even when the only
+  fitting symptoms are non-specific (clinical advice, 3 Dec 2026).
 * **HIGH** if any of:
   - an outbreak near a visited place + a specific symptom, a matching
     exposure, or a *must-not-miss* disease (e.g. Ebola);
@@ -419,6 +423,8 @@ def assess(
         very_specific = len(specific) >= 2
         exposures = [e for e in patient.exposures if e in ref.exposures_for(did)]
         mnm = did in ref.must_not_miss
+        # The minimum for a higher tier when nothing more specific fits: fever (or chills).
+        febrile = bool({"fever", "chills"} & set(patient.symptoms))
         bite_rabies = did == "rabies" and "animal_bite" in patient.exposures
 
         findings = []
@@ -577,23 +583,42 @@ def assess(
                 reasons.append(Reason("exposure_match", "for", {"exposures": exposures}))
 
             # --- classification -------------------------------------------
-            fever_enough = did in ref.fever_alone_enough
+            # Whether a disease is listed depends on place, dates and incubation only
+            # (clinical advice, 3 Dec 2026: early symptoms are non-specific). Symptoms
+            # are a modifier: they raise a card to a higher tier and are explained on it,
+            # but they never remove a disease that the travel history makes possible.
+            fever_enough = did in ref.fever_alone_enough and febrile
+            weak_symptoms = not symptoms or (not specific and not exposures and not fever_enough)
             if timing in (Timing.TOO_EARLY, Timing.TOO_LATE) and not bite_rabies:
                 level = Level.NOT_FLAGGED
-            elif not symptoms and not bite_rabies:
+            elif not symptoms and not bite_rabies and not exposures and not (link == "outbreak" and mnm):
+                # Not one recorded symptom is among this disease's features (e.g. cholera in a
+                # patient with fever but no diarrhoea): set aside, with the reason shown.
                 level = Level.NOT_FLAGGED
             elif (
-                link == "endemic" and not specific and not exposures and not fever_enough and not bite_rabies
+                weak_symptoms
+                and not bite_rabies
+                and not exposures
+                and (did in ref.route_required or did in ref.exposure_required)
             ):
+                # Caught only through a specific route the patient did not report.
                 level = Level.NOT_FLAGGED
-                reasons.append(Reason("unspecific_only", "against", {}))
+                reasons.append(
+                    Reason("exposure_needed", "against", {"exposures": sorted(ref.exposures_for(did))})
+                )
+            elif weak_symptoms and not bite_rabies and not (link == "outbreak" and mnm and febrile):
+                # Possible from the travel history, but nothing else points to it: keep it
+                # in view as a possible match (Tier 3), with the reason.
+                level = Level.LOW
+                if symptoms:
+                    reasons.append(Reason("unspecific_only", "against", {}))
             else:
                 out_of_season = any(r.code == "out_of_season" for r in reasons)
                 high = False
                 if bite_rabies and endemic:
                     high = True
                     reasons.append(Reason("rabies_bite", "for", {}))
-                elif link == "outbreak" and (specific or exposures or mnm):
+                elif link == "outbreak" and (specific or exposures or (mnm and febrile)):
                     high = True
                     if mnm and not (specific or exposures):
                         reasons.append(Reason("must_not_miss", "for", {}))

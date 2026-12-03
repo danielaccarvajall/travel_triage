@@ -357,7 +357,7 @@
   "reason.timing_too_late": "{stop}:离开后开始 {last}天,超过最大  化时间 ({max}天+{margin}天差距).",
   "reason.timing_unknown_dates": "时间未检查{stop}:旅行日期缺失.",
   "reason.timing_unknown_onset": "时间未检查:开始日期失踪.",
-  "reason.unspecific_only": "只有非具体的症状 (如单独发烧),没有相匹配的暴露,没有爆发报告.",
+  "reason.unspecific_only": "仅有非特异性症状（如单纯发热），无相应暴露，也无疫情报告：作为可能匹配继续考虑。",
   "reason.vaccinated_downgrade": "接种疫苗 ({vaccine}):有效的疫苗,因此降低到可能匹配.它并不完全排除感染.",
   "reason.vaccinated_note": "接种疫苗 ({vaccine}):只有部分保护,不排除.",
   "route.arrived": "到了",
@@ -745,5 +745,6 @@
   "assess.isolation_why": "原因：{criteria}。",
   "amr.layer": "已知抗菌药物耐药",
   "amr.legend": "紫色斜线：耐药参考表中的国家。点击查看提示，每条都标注其来源年份。参考数据，并非实时。疫情报告绘制在其上方。",
-  "amr.legend_short": "已知耐药（参考数据，标注来源年份；并非实时）"
+  "amr.legend_short": "已知耐药（参考数据，标注来源年份；并非实时）",
+  "reason.exposure_needed": "仅通过特定暴露感染（{exposures}），但未记录任何此类暴露，因此暂不考虑。请询问。"
 }

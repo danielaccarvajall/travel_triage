@@ -357,7 +357,7 @@
   "reason.timing_too_late": "{stop}: początek {last} dni po wyjściu, dłuższy niż maksymalna inkubacja ({max} dni + {margin} dni margines).",
   "reason.timing_unknown_dates": "Czas nie sprawdzony dla {stop}: nie ma dat podróży.",
   "reason.timing_unknown_onset": "Czas nie sprawdzony: nie ma daty rozpoczęcia.",
-  "reason.unspecific_only": "Tylko niewspecyficzne objawy (takie jak tylko gorączka) i brak dopasowanej ekspozycji, bez zgłoszenia epidemii.",
+  "reason.unspecific_only": "Tylko niespecyficzne objawy (np. sama gorączka), brak pasującej ekspozycji i zgłoszenia ogniska: pozostaje w polu widzenia jako możliwe dopasowanie.",
   "reason.vaccinated_downgrade": "Szczepionka ({vaccine}): skuteczna szczepionka, zredukowana do możliwego dopasowania.",
   "reason.vaccinated_note": "Szczepione ({vaccine}): tylko częściowa ochrona, nie wyklucza.",
   "route.arrived": "Przybyłem",
@@ -745,5 +745,6 @@
   "assess.isolation_why": "Powód: {criteria}.",
   "amr.layer": "Znana oporność na środki przeciwdrobnoustrojowe",
   "amr.legend": "Fioletowe kreskowanie: kraj z tabeli referencyjnej oporności. Kliknij, aby zobaczyć uwagi, każdą z rokiem jej źródła. Dane referencyjne, nie w czasie rzeczywistym. Raporty o ogniskach są rysowane na wierzchu.",
-  "amr.legend_short": "Znana oporność (dane referencyjne z rokiem źródła; nie w czasie rzeczywistym)"
+  "amr.legend_short": "Znana oporność (dane referencyjne z rokiem źródła; nie w czasie rzeczywistym)",
+  "reason.exposure_needed": "Zakażenie tylko przez określoną ekspozycję ({exposures}), a żadnej nie odnotowano, więc odłożono. Zapytaj o nią."
 }
