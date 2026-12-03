@@ -8,11 +8,13 @@ from datetime import date, timedelta
 from urllib.parse import urlsplit
 
 import streamlit as st
+from babel.dates import format_date
 
 from travel_triage.alerts import OutbreakAlert
 from travel_triage.corroboration import summarize_evidence
 from travel_triage.event_clusters import cluster_reports
 from travel_triage.evidence_roles import classify_evidence
+from travel_triage.i18n import Translator
 
 SOURCE_NAMES = {
     "who_don": "WHO",
@@ -24,35 +26,38 @@ SOURCE_NAMES = {
     "paho": "PAHO",
 }
 
-STATUS_NAMES = {
-    "single_publisher": "Single publisher",
-    "multi_publisher_context": "Multi-publisher context",
-    "cross_publisher_candidate_association": "Cross-publisher candidate association",
-    "multi_publisher_candidate_cluster": "Multi-publisher candidate group",
-}
-
-PATHOGEN_NAMES = {
-    "ebola_bundibugyo": "Bundibugyo Ebola",
-    "ebola_sudan": "Sudan Ebola",
-    "ebola_zaire": "Zaire Ebola",
-    "influenza_a_h5n1": "Influenza A(H5N1)",
-    "influenza_a_h9n2": "Influenza A(H9N2)",
-    "influenza_a_h5n5": "Influenza A(H5N5)",
-    "influenza_a_h1n1v": "Influenza A(H1N1)v",
-    "mers": "MERS-CoV",
-    "wnv": "West Nile virus",
-    "polio": "Poliovirus",
-}
+EVIDENCE_STATUSES = (
+    "single_publisher",
+    "multi_publisher_context",
+    "cross_publisher_candidate_association",
+    "multi_publisher_candidate_cluster",
+)
+EBOLA_PATHOGENS = {"ebola_bundibugyo", "ebola_sudan", "ebola_zaire"}
 
 
 def publisher_name(source: str) -> str:
     return SOURCE_NAMES.get(source, source)
 
 
-def pathogen_name(pathogen: str) -> str:
-    return PATHOGEN_NAMES.get(
+def pathogen_name(pathogen: str, t: Translator, disease_names: dict[str, str]) -> str:
+    if pathogen in EBOLA_PATHOGENS:
+        return t(f"intel.{pathogen}")
+    prefix = "influenza_a_"
+    if pathogen.startswith(prefix):
+        subtype = pathogen.removeprefix(prefix)
+        return t(
+            "intel.influenza_subtype",
+            subtype=subtype.upper().removesuffix("V"),
+            variant="v" if subtype.endswith("v") else "",
+        )
+    fallback = {
+        "mers": "MERS-CoV",
+        "wnv": "West Nile virus",
+        "polio": t("intel.poliovirus"),
+    }
+    return t.disease(
         pathogen,
-        pathogen.replace("_", " ").capitalize(),
+        fallback.get(pathogen, disease_names.get(pathogen, pathogen.replace("_", " ").capitalize())),
     )
 
 
@@ -83,34 +88,42 @@ def build_intelligence(
     ]
 
 
-def render_report(report: OutbreakAlert, country: str):
-    """Render original report and country-specific location evidence."""
+def displayed_date(value: date | None, t: Translator) -> str:
+    return format_date(value, locale=t.lang) if value and value != date.min else t("intel.unknown_date")
+
+
+def render_report(report: OutbreakAlert, country: str, country_names: dict[str, str], t: Translator):
+    """Render the original title and localised location evidence."""
 
     role = classify_evidence(report)
-
     st.text(report.title)
-
-    published = report.published.isoformat() if report.published else "Unknown date"
-
     st.caption(
-        f"{publisher_name(report.source)} | "
-        f"{published} | "
-        f"{role.role.replace('_', ' ')} | "
-        f"Source status: {report.status}"
+        t(
+            "intel.report_info",
+            publisher=publisher_name(report.source),
+            published=displayed_date(report.published, t),
+            role=t(f"intel.role.{role.role}"),
+            status=t(f"status.{report.status}"),
+        )
     )
-
-    locations = []
-
-    for place in report.places:
-        if (place.country_code or "").upper() != country:
-            continue
-
-        basis = place.location_basis.replace("_", " ") or "unknown attribution"
-
-        locations.append(f"{place.label} ({basis})")
-
+    locations = {
+        t(
+            "intel.place_with_basis",
+            place=place.display_label(
+                lambda code: country_names.get(code, code),
+                compact=place.precision == "country",
+            ),
+            basis=t(
+                f"intel.basis.{place.location_basis}"
+                if place.location_basis in {"stated_by_source", "found_in_text"}
+                else "intel.basis.none"
+            ),
+        )
+        for place in report.places
+        if (place.country_code or "").upper() == country
+    }
     if locations:
-        st.caption("Location evidence: " + "; ".join(sorted(set(locations))))
+        st.caption(t("intel.location_evidence", places=" · ".join(sorted(locations))))
 
     try:
         parsed = urlsplit(report.url or "")
@@ -120,7 +133,7 @@ def render_report(report: OutbreakAlert, country: str):
 
     if safe_url:
         st.link_button(
-            "Open original source",
+            t("signals.open_source"),
             report.url,
         )
 
@@ -130,111 +143,111 @@ def render_report(report: OutbreakAlert, country: str):
 def render_intelligence(
     alerts: list[OutbreakAlert],
     country_names: dict[str, str],
+    t: Translator,
     *,
+    disease_names: dict[str, str],
     alerts_ok: bool = True,
 ):
     """Display experimental event groups independently of triage."""
 
-    st.subheader("Outbreak Intelligence")
+    st.subheader(t("intel.title"))
 
-    st.caption("Related surveillance reports grouped by pathogen, geography and publication date.")
+    st.caption(t("intel.subtitle"))
 
     if not alerts_ok:
-        st.warning("The surveillance database could not be read. Outbreak intelligence is unavailable.")
+        st.warning(t("intel.unavailable"))
         return
 
     if not alerts:
-        st.info("No surveillance records are available.")
+        st.info(t("intel.empty"))
         return
 
     with st.expander(
-        "Explore candidate outbreak groups",
+        t("intel.explore"),
         expanded=True,
     ):
-        st.caption(
-            "Experimental surveillance analysis. Candidate groups "
-            "are not confirmed outbreaks. Multiple publishers do "
-            "not establish independent confirmation."
-        )
+        st.caption(t("intel.disclaimer"))
 
-        with st.spinner("Analysing surveillance reports..."):
+        with st.spinner(t("intel.analysing")):
             intelligence = build_intelligence(alerts)
 
         if not intelligence:
-            st.info("No eligible candidate groups were identified.")
+            st.info(t("intel.no_candidates"))
             return
 
-        countries = sorted({c.country_code for c, _ in intelligence})
+        countries = sorted(
+            {c.country_code for c, _ in intelligence},
+            key=lambda code: country_names.get(code, code).casefold(),
+        )
 
-        pathogens = sorted({c.pathogen_id for c, _ in intelligence})
+        pathogens = sorted(
+            {c.pathogen_id for c, _ in intelligence},
+            key=lambda value: pathogen_name(value, t, disease_names).casefold(),
+        )
 
         a, b, c = st.columns(3)
 
         a.metric(
-            "Candidate groups",
+            t("intel.groups"),
             len(intelligence),
         )
 
         b.metric(
-            "Multi-publisher groups",
+            t("intel.multi_groups"),
             sum(len(s.all_publishers) > 1 for _, s in intelligence),
         )
 
         c.metric(
-            "Unique candidate reports",
+            t("intel.unique_reports"),
             len({report.alert_id for cluster, _ in intelligence for report in cluster.reports}),
         )
 
-        st.caption(
-            "Counts cover all available records. A multi-country "
-            "report can contribute to several country-specific "
-            "groups. Historical reports may be included."
-        )
+        st.caption(t("intel.counts"))
 
         st.divider()
 
         f1, f2 = st.columns(2)
 
         country = f1.selectbox(
-            "Country",
+            t("intel.country"),
             [None, *countries],
-            format_func=lambda value: "All countries" if value is None else country_names.get(value, value),
+            format_func=lambda value: (
+                t("intel.all_countries") if value is None else country_names.get(value, value)
+            ),
             key="intel_country",
         )
 
         pathogen = f2.selectbox(
-            "Pathogen",
+            t("intel.pathogen"),
             [None, *pathogens],
-            format_func=lambda value: "All pathogens" if value is None else pathogen_name(value),
+            format_func=lambda value: (
+                t("intel.all_pathogens") if value is None else pathogen_name(value, t, disease_names)
+            ),
             key="intel_pathogen",
         )
 
         f3, f4 = st.columns(2)
 
         evidence = f3.selectbox(
-            "Evidence type",
-            [None, *STATUS_NAMES],
-            format_func=lambda value: "All evidence types" if value is None else STATUS_NAMES[value],
+            t("intel.evidence_type"),
+            [None, *EVIDENCE_STATUSES],
+            format_func=lambda value: (
+                t("intel.all_evidence") if value is None else t(f"intel.status.{value}")
+            ),
             key="intel_evidence",
         )
 
-        periods = {
-            "Last 30 days": 30,
-            "Last 90 days": 90,
-            "Last 180 days": 180,
-            "All available dates": None,
-        }
-
         period = f4.selectbox(
-            "Latest candidate publication",
-            list(periods),
+            t("intel.publication_filter"),
+            [30, 90, 180, "all"],
             index=1,
+            format_func=lambda value: (
+                t("intel.all_dates") if value == "all" else t("intel.last_days", n=value)
+            ),
             key="intel_period",
         )
 
-        days = periods[period]
-
-        cutoff = date.today() - timedelta(days=days) if days is not None else None
+        cutoff = date.today() - timedelta(days=period) if isinstance(period, int) else None
 
         selected = []
 
@@ -266,14 +279,10 @@ def render_intelligence(
             )
         )
 
-        st.caption(
-            f"{len(selected)} matching candidate groups. "
-            "Matching window: 30 days. "
-            "Geography: tiered attribution."
-        )
+        st.caption(t("intel.matches", n=len(selected)))
 
         if not selected:
-            st.info("No candidate groups match these filters. This does not rule out infection risk.")
+            st.info(t("intel.no_matches"))
             return
 
         alert_lookup = {alert.alert_id: alert for alert in alerts}
@@ -282,7 +291,7 @@ def render_intelligence(
         page_count = (len(selected) + page_size - 1) // page_size
 
         page = st.selectbox(
-            "Results page",
+            t("intel.page"),
             list(range(1, page_count + 1)),
             key="intel_page",
         )
@@ -296,64 +305,75 @@ def render_intelligence(
             )
 
             with st.container(border=True):
-                st.markdown(f"**{pathogen_name(cluster.pathogen_id)} — {country_label}**")
+                st.markdown(f"**{pathogen_name(cluster.pathogen_id, t, disease_names)} — {country_label}**")
 
                 st.caption(
-                    STATUS_NAMES[summary.evidence_status] + f" | Latest candidate: {latest.isoformat()}"
+                    t(
+                        "intel.latest",
+                        status=t(f"intel.status.{summary.evidence_status}"),
+                        published=displayed_date(latest, t),
+                    )
                 )
 
                 m1, m2, m3 = st.columns(3)
 
                 m1.metric(
-                    "Candidate reports",
+                    t("intel.candidate_reports"),
                     summary.candidate_report_count,
                 )
 
                 m2.metric(
-                    "Contextual reports",
+                    t("intel.contextual_reports"),
                     summary.contextual_report_count,
                 )
 
                 m3.metric(
-                    "Publishers",
+                    t("intel.publishers"),
                     len(summary.all_publishers),
                 )
 
                 st.caption(
-                    "Publishers: " + ", ".join(publisher_name(source) for source in summary.all_publishers)
+                    t(
+                        "intel.publisher_list",
+                        names=", ".join(publisher_name(source) for source in summary.all_publishers),
+                    )
                 )
 
-                st.caption("Independent confirmation not established.")
+                st.caption(t("intel.independent"))
 
                 show_details = st.checkbox(
-                    "Inspect evidence and original reports",
+                    t("intel.inspect"),
                     key=f"intel_details_{cluster.cluster_id}",
                 )
 
                 if not show_details:
                     continue
 
-                st.markdown("**Candidate reports**")
+                st.markdown(f"**{t('intel.candidate_reports')}**")
 
                 for report in cluster.reports:
                     render_report(
                         report,
                         cluster.country_code,
+                        country_names,
+                        t,
                     )
 
                 if cluster.contextual_reports:
-                    st.markdown("**Contextual evidence**")
+                    st.markdown(f"**{t('intel.contextual_evidence')}**")
 
                     for report in cluster.contextual_reports:
                         render_report(
                             report,
                             cluster.country_code,
+                            country_names,
+                            t,
                         )
 
                 if summary.related_candidate_ids:
-                    st.markdown("**Related cross-publisher reports**")
+                    st.markdown(f"**{t('intel.related_reports')}**")
 
-                    st.caption("Compatible pairwise associations outside this candidate group.")
+                    st.caption(t("intel.outside"))
 
                     for report_id in summary.related_candidate_ids:
                         related = alert_lookup.get(report_id)
@@ -362,9 +382,11 @@ def render_intelligence(
                             render_report(
                                 related,
                                 cluster.country_code,
+                                country_names,
+                                t,
                             )
 
-                    st.markdown("**Geographical matching evidence**")
+                    st.markdown(f"**{t('intel.geo_evidence')}**")
 
                     for match in summary.related_matches:
                         for geo in match.geography:
@@ -372,22 +394,20 @@ def render_intelligence(
                                 continue
 
                             st.caption(
-                                f"Reports {match.first_id} and "
-                                f"{match.second_id} | "
-                                f"{match.day_gap} days apart | "
-                                f"{geo.tier} | "
-                                f"{geo.spatial_relation.replace('_', ' ')}"
+                                t(
+                                    "intel.geo_match",
+                                    first=match.first_id,
+                                    second=match.second_id,
+                                    gap=match.day_gap,
+                                    tier=geo.tier,
+                                    relation=t(f"intel.geo.{geo.spatial_relation}"),
+                                )
                             )
 
                             if geo.shared_regions:
-                                st.caption("Shared regions: " + ", ".join(geo.shared_regions))
+                                st.caption(t("intel.shared_regions", places=", ".join(geo.shared_regions)))
 
                             if geo.shared_cities:
-                                st.caption("Shared cities: " + ", ".join(geo.shared_cities))
+                                st.caption(t("intel.shared_cities", places=", ".join(geo.shared_cities)))
 
-                    st.caption(
-                        "G1: both source-attributed; "
-                        "G2: mixed attribution; "
-                        "G3: text-extracted geography. "
-                        "All associations require review."
-                    )
+                    st.caption(t("intel.geo_help"))

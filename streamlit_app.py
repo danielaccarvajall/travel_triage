@@ -1590,6 +1590,8 @@ def render_overview() -> None:
                 if p.country_code and p.country_code.strip()
             }
         },
+        t,
+        disease_names={code: disease.name for code, disease in ref.diseases.items()},
         alerts_ok=alerts_ok,
     )
 

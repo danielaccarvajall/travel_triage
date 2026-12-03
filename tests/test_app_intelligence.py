@@ -7,10 +7,14 @@ pytest.importorskip("streamlit")
 from streamlit.testing.v1 import AppTest
 
 
-def dashboard(scenario="populated"):
+def dashboard(scenario="populated", switch_language=False):
     from datetime import date, timedelta
 
+    import streamlit as st
+    from babel import Locale
+
     from travel_triage.alerts import AlertPlace, OutbreakAlert
+    from travel_triage.i18n import Translator
     from travel_triage.intelligence_view import render_intelligence
 
     def report(
@@ -127,13 +131,12 @@ def dashboard(scenario="populated"):
             for i in range(12)
         ]
 
+    language = st.selectbox("Language", ["en", "fr", "ar"], key="language") if switch_language else "en"
     render_intelligence(
         alerts,
-        {
-            "FR": "France",
-            "BR": "Brazil",
-            "CA": "Canada",
-        },
+        dict(Locale.parse(language).territories),
+        Translator(language),
+        disease_names={"dengue": "Dengue", "measles": "Measles"},
         alerts_ok=scenario != "unavailable",
     )
 
@@ -212,7 +215,7 @@ def test_country_filter():
     assert not at.exception
     assert "West Nile virus — France" in markdown(at)
     assert "Dengue — Brazil" not in markdown(at)
-    assert "1 matching candidate groups" in captions(at)
+    assert "Matching candidate groups: 1." in captions(at)
 
 
 def test_pathogen_filter():
@@ -252,7 +255,7 @@ def test_publication_filter():
 
     assert "Measles — Canada" not in markdown(at)
 
-    at.selectbox(key="intel_period").set_value("All available dates").run()
+    at.selectbox(key="intel_period").set_value("all").run()
 
     assert not at.exception
     assert "Measles — Canada" in markdown(at)
@@ -312,13 +315,38 @@ def test_unsafe_source_url_is_not_rendered():
 def test_pagination():
     at = app("pagination")
 
-    at.selectbox(key="intel_period").set_value("All available dates").run()
+    at.selectbox(key="intel_period").set_value("all").run()
 
     assert not at.exception
-    assert "12 matching candidate groups" in captions(at)
+    assert "Matching candidate groups: 12." in captions(at)
     assert len(at.checkbox) == 10
 
     at.selectbox(key="intel_page").set_value(2).run()
 
     assert not at.exception
     assert len(at.checkbox) == 2
+
+
+@pytest.mark.parametrize(
+    ("language", "title", "pathogen", "source_button"),
+    [
+        ("fr", "Veille épidémiologique", "Virus du Nil occidental — France", "Ouvrir le rapport d’origine"),
+        ("ar", "رصد التفشيات", "فيروس غرب النيل — فرنسا", "فتح التقرير الأصلي"),
+    ],
+)
+def test_language_switch_preserves_filters_and_original_reports(language, title, pathogen, source_button):
+    at = AppTest.from_function(dashboard, args=("populated", True)).run()
+    at.selectbox(key="intel_country").set_value("FR")
+    at.selectbox(key="intel_period").set_value(30)
+    at.run()
+    at.selectbox(key="language").set_value(language).run()
+    assert not at.exception
+    assert at.selectbox(key="intel_country").value == "FR"
+    assert at.selectbox(key="intel_period").value == 30
+    assert at.subheader[0].value == title
+    assert pathogen in markdown(at)
+
+    at.checkbox[0].check().run()
+    assert not at.exception
+    assert "West Nile virus infections in France" in [item.value for item in at.text]
+    assert {link.proto.label for link in at.get("link_button")} == {source_button}

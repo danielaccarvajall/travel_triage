@@ -20,6 +20,7 @@ The new locale files include draft translations generated offline and targeted h
 - Place lookups and disease alias searches run locally. They do not call a geocoder, translation service or language model at runtime. Name matches keep the original coordinates and elevation. Country-only fallbacks and the app’s place-match confirmation still apply.
 - Arabic uses right-to-left text layout in the app and the report. The PDF uses embedded Noto fonts from Google Fonts, bundled with their SIL Open Font Licenses, and HarfBuzz shaping through fpdf2. Text exports use UTF-8. PDFs and text are generated in memory in the existing session.
 - The worldwide reports filter accepts disease names and common aliases in the active language. The matcher also accepts an explicit language in its Python API. Existing surveillance connectors keep their English matching defaults.
+- The **Outbreak Intelligence** panel on Overview localises filters, totals, pathogen labels, dates, evidence roles, geographic attribution and uncertainty notices. It retains the same candidate grouping and filters across languages. Publisher names, original report titles and source links remain as published. Review the translated evidence and uncertainty wording before clinical-facing use.
 
 ## Coverage and limitations
 
