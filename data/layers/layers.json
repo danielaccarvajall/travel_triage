@@ -7,7 +7,7 @@
     "version": "Malaria__202608_Global_Pf_Parasite_Rate",
     "unit": "fraction",
     "colour": "#b91c1c",
-    "downloaded": "2026-12-02",
+    "downloaded": "2026-12-03",
     "bounds": [
       [
         -60.0,
@@ -27,7 +27,7 @@
     "version": "Malaria__202608_Global_Pv_Parasite_Rate",
     "unit": "fraction",
     "colour": "#7c3aed",
-    "downloaded": "2026-12-02",
+    "downloaded": "2026-12-03",
     "bounds": [
       [
         -60.0,
