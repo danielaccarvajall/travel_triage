@@ -705,11 +705,11 @@
   "amr.status.suspected": "suspectée",
   "amr.status.intrinsic": "intrinsèque (tout pays)",
   "amr.where": "séjour concerné : {places}",
-  "amr.data": "{source}, données de {year}. Référence au niveau du pays, mise à jour environ une fois par an : pas en temps réel.",
+  "amr.data": "{source}, données de {year}. Données de référence par pays, mises à jour quand la source publie : pas en temps réel.",
   "amr.signal_title": "Rapports récents mentionnant une résistance",
   "amr.signal_hint": "Rapports d’épidémie associés dont le titre mentionne une résistance aux médicaments. À lire avant de choisir les antibiotiques.",
   "amr.signal": "{source}, {date} · {authority}",
-  "amr.map_note": "Données de référence au niveau du pays, avec source et année ; pas en temps réel.",
+  "amr.map_note": "Données de référence : chaque note indique l’année de sa source. Pas en temps réel.",
   "followup.ask_hospital_abroad": "Demandez si le patient a été hospitalisé à l’étranger au cours des 12 derniers mois (y compris chirurgie ou dialyse). Si oui, cochez-le dans les expositions : l’UKHSA recommande un dépistage des CPE à l’admission.",
   "host.cpe_screen": "Hospitalisation à l’étranger au cours des 12 derniers mois (voyage : {places}). En cas d’admission, faites un écouvillon rectal pour le dépistage des entérobactéries productrices de carbapénémases (CPE), utilisez une chambre individuelle si possible (sinon précautions contact) jusqu’au résultat, et informez la microbiologie du séjour à l’étranger avant de choisir une antibiothérapie empirique.",
   "host.kind.triage": "Triage",
@@ -744,6 +744,6 @@
   "assess.isolation_not_needed": "Non nécessaire pour les infections ci-dessous : elles ne se transmettent pas de personne à personne au Royaume-Uni. Précautions standard.",
   "assess.isolation_why": "Pourquoi : {criteria}.",
   "amr.layer": "Résistance antimicrobienne connue",
-  "amr.legend": "Contour violet en pointillés : pays de la table de référence des résistances. Cliquez pour voir les notes, la source et l’année. Données annuelles par pays : pas en temps réel.",
-  "amr.legend_short": "Résistance connue (référence annuelle, pas en temps réel)"
+  "amr.legend": "Hachures violettes : pays de la table de référence des résistances. Cliquez pour voir les notes, chacune avec l’année de sa source. Données de référence, pas en temps réel. Les rapports d’épidémie sont dessinés par-dessus.",
+  "amr.legend_short": "Résistance connue (données de référence, année de la source indiquée ; pas en temps réel)"
 }

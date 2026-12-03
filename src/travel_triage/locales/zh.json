@@ -705,11 +705,11 @@
   "amr.status.suspected": "疑似",
   "amr.status.intrinsic": "固有耐药（任何国家）",
   "amr.where": "匹配的停留地：{places}",
-  "amr.data": "{source}，{year} 年数据。国家层面的参考数据，约每年更新一次：并非实时。",
+  "amr.data": "{source}，{year} 年数据。按国家的参考数据，随来源发布而更新：并非实时。",
   "amr.signal_title": "近期提及耐药的报告",
   "amr.signal_hint": "已匹配的疫情报告，其标题提及药物耐药。选择抗生素前请先阅读。",
   "amr.signal": "{source}，{date} · {authority}",
-  "amr.map_note": "国家层面的参考数据，附来源和年份；并非实时。",
+  "amr.map_note": "参考数据：每条提示均显示其来源年份。并非实时。",
   "followup.ask_hospital_abroad": "询问患者过去 12 个月内是否曾在境外住院（包括手术或透析）。如是，请在暴露项中勾选：UKHSA 建议入院时进行 CPE 筛查。",
   "host.cpe_screen": "过去 12 个月内在境外住院（行程：{places}）。如需收治入院，请采集直肠拭子进行产碳青霉烯酶肠杆菌目细菌（CPE）筛查，在结果出来前如有空置单间则使用单间（否则采取接触预防措施），并在选择经验性抗生素前告知微生物科该境外住院史。",
   "host.kind.triage": "分诊",
@@ -744,6 +744,6 @@
   "assess.isolation_not_needed": "下列感染无需隔离：在英国不会人传人。采取标准预防措施。",
   "assess.isolation_why": "原因：{criteria}。",
   "amr.layer": "已知抗菌药物耐药",
-  "amr.legend": "紫色虚线轮廓：耐药参考表中的国家。点击查看提示、来源和年份。按国家的年度数据：并非实时。",
-  "amr.legend_short": "已知耐药（年度参考，并非实时）"
+  "amr.legend": "紫色斜线：耐药参考表中的国家。点击查看提示，每条都标注其来源年份。参考数据，并非实时。疫情报告绘制在其上方。",
+  "amr.legend_short": "已知耐药（参考数据，标注来源年份；并非实时）"
 }

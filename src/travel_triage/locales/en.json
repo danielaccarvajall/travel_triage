@@ -636,11 +636,11 @@
   "amr.status.suspected": "suspected",
   "amr.status.intrinsic": "intrinsic (any country)",
   "amr.where": "matched stay: {places}",
-  "amr.data": "{source}, data from {year}. Country-level reference, updated about once a year: not real time.",
+  "amr.data": "{source}, data from {year}. Country-level reference data, updated when the source publishes: not real time.",
   "amr.signal_title": "Recent reports mentioning resistance",
   "amr.signal_hint": "Matched outbreak reports whose title mentions drug resistance. Read them before choosing antibiotics.",
   "amr.signal": "{source}, {date} · {authority}",
-  "amr.map_note": "Country-level reference data with source and year; not real time.",
+  "amr.map_note": "Reference data: each note shows the year of its source. Not real time.",
   "followup.ask_hospital_abroad": "Ask whether the patient was admitted to hospital abroad in the last 12 months (including surgery or dialysis). If yes, tick it under exposures: UKHSA advises CPE screening on admission.",
   "host.cpe_screen": "Admitted to hospital abroad in the last 12 months (trip: {places}). If admitting, take a rectal swab for carbapenemase-producing Enterobacterales (CPE) screening, use a side room if one is free (otherwise contact precautions) until the result, and tell microbiology about the overseas stay before choosing empirical antibiotics.",
   "host.kind.triage": "Triage",
@@ -675,6 +675,6 @@
   "assess.isolation_not_needed": "Not needed for the infections listed below: they do not spread from person to person in the UK. Standard precautions.",
   "assess.isolation_why": "Why: {criteria}.",
   "amr.layer": "Known antimicrobial resistance",
-  "amr.legend": "Violet dashed outline: a country in the resistance reference table. Click for the notes, source and year. Yearly, country-level data: not real time.",
-  "amr.legend_short": "Known resistance (yearly reference, not real time)"
+  "amr.legend": "Violet hatching: a country in the resistance reference table. Click it for the notes, each with the year of its source. Reference data, not real time. Outbreak reports are drawn on top.",
+  "amr.legend_short": "Known resistance (reference data, source year shown; not real time)"
 }

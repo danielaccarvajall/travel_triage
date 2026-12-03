@@ -705,11 +705,11 @@
   "amr.status.suspected": "podejrzewana",
   "amr.status.intrinsic": "naturalna (każdy kraj)",
   "amr.where": "pasujący pobyt: {places}",
-  "amr.data": "{source}, dane z {year}. Dane referencyjne na poziomie kraju, aktualizowane mniej więcej raz w roku: nie w czasie rzeczywistym.",
+  "amr.data": "{source}, dane z {year}. Dane referencyjne na poziomie kraju, aktualizowane, gdy źródło publikuje: nie w czasie rzeczywistym.",
   "amr.signal_title": "Najnowsze raporty wspominające o oporności",
   "amr.signal_hint": "Powiązane raporty o ogniskach, których tytuł wspomina o oporności na leki. Przeczytaj je przed wyborem antybiotyku.",
   "amr.signal": "{source}, {date} · {authority}",
-  "amr.map_note": "Dane referencyjne na poziomie kraju, ze źródłem i rokiem; nie w czasie rzeczywistym.",
+  "amr.map_note": "Dane referencyjne: każda uwaga podaje rok swojego źródła. Nie w czasie rzeczywistym.",
   "followup.ask_hospital_abroad": "Zapytaj, czy pacjent był hospitalizowany za granicą w ciągu ostatnich 12 miesięcy (w tym operacja lub dializa). Jeśli tak, zaznacz to w ekspozycjach: UKHSA zaleca badanie przesiewowe w kierunku CPE przy przyjęciu.",
   "host.cpe_screen": "Pobyt w szpitalu za granicą w ciągu ostatnich 12 miesięcy (podróż: {places}). Przy przyjęciu pobierz wymaz z odbytu w kierunku pałeczek jelitowych wytwarzających karbapenemazy (CPE), do czasu wyniku umieść pacjenta w izolatce, jeśli jest wolna (w przeciwnym razie środki ostrożności kontaktowe), i poinformuj mikrobiologię o pobycie za granicą przed wyborem antybiotyku empirycznego.",
   "host.kind.triage": "Triaż",
@@ -744,6 +744,6 @@
   "assess.isolation_not_needed": "Niepotrzebna przy infekcjach wymienionych poniżej: w Wielkiej Brytanii nie przenoszą się z człowieka na człowieka. Standardowe środki ostrożności.",
   "assess.isolation_why": "Powód: {criteria}.",
   "amr.layer": "Znana oporność na środki przeciwdrobnoustrojowe",
-  "amr.legend": "Fioletowy przerywany kontur: kraj z tabeli referencyjnej oporności. Kliknij, aby zobaczyć uwagi, źródło i rok. Dane roczne na poziomie kraju: nie w czasie rzeczywistym.",
-  "amr.legend_short": "Znana oporność (dane roczne, nie w czasie rzeczywistym)"
+  "amr.legend": "Fioletowe kreskowanie: kraj z tabeli referencyjnej oporności. Kliknij, aby zobaczyć uwagi, każdą z rokiem jej źródła. Dane referencyjne, nie w czasie rzeczywistym. Raporty o ogniskach są rysowane na wierzchu.",
+  "amr.legend_short": "Znana oporność (dane referencyjne z rokiem źródła; nie w czasie rzeczywistym)"
 }

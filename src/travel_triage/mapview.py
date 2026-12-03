@@ -35,6 +35,7 @@ from pathlib import Path
 
 import folium
 from branca.element import MacroElement
+from folium.plugins import StripePattern
 from jinja2 import Template
 
 from .alerts import OutbreakAlert
@@ -52,7 +53,8 @@ AUTHORITY_COLOURS = {
     "news": "#d4ac0d",
 }
 STAY_COLOUR, TRANSIT_COLOUR = "#1f5fa8", "#7b3fa0"
-AMR_COLOUR = "#6D3FB5"  # ring: a resistance note applies to this stop (amr.py)
+AMR_COLOUR = "#6D3FB5"  # resistance (amr.py): ring on a stop, hatching on the world maps
+AMR_COLOUR_DARK = "#B79AF0"  # the same on the night-time overview map
 # Background: Esri "World Light Gray Canvas", a base layer plus a
 # separate reference layer with English labels. It needs no API key. (CARTO's
 # raster tiles have required a key since September 2026, and the standard
@@ -324,6 +326,7 @@ def build_map(
                 popup=popup,
             ).add_to(precise_layer)
 
+    amr_countries = amr_by_country(ref.amr_notes) if amr_layer else {}
     country_layer = folium.FeatureGroup(name=t("map.layer_country"))
     polygons = {f["properties"]["iso2"]: f for f in world["features"]}
     for cc, items in by_country.items():
@@ -340,6 +343,11 @@ def build_map(
             for a in sorted(uniq, key=lambda a: a.published or date.min, reverse=True)[:6]
         )
         tooltip = f"{country_name(cc)}: {', '.join(diseases)}"
+        if cc in amr_countries:
+            # The report shading sits on top of the resistance hatching here, so its popup
+            # carries the resistance notes too: one click shows both.
+            body += "<hr style='margin:6px 0'>" + amr_popup_html(cc, amr_countries[cc], ref, t, country_name)
+            tooltip += f" · {t('amr.title')}"
         if cc in polygons:
             folium.GeoJson(
                 polygons[cc],
@@ -500,11 +508,36 @@ def amr_by_country(notes) -> dict[str, list]:
     return out
 
 
+def amr_popup_html(cc: str, notes, ref: Reference, t, country_name) -> str:
+    """The resistance notes of one country, for a popup: disease, kind, status, finding, source and year."""
+    items = "".join(
+        f"<li style='margin:.25rem 0'><b>{html.escape(t.disease(n.disease, ref.diseases[n.disease].name))}</b>"
+        f" · {html.escape(t('amr.kind.' + n.kind))} · {html.escape(t('amr.status.' + n.status))}<br>"
+        f"{html.escape(t.amr_field(n, 'finding'))} <i>({html.escape(n.source)}, {n.year})</i></li>"
+        for n in notes
+    )
+    return (
+        f"<b style='color:{AMR_COLOUR}'>{html.escape(t('amr.title'))}</b> · "
+        f"<b>{html.escape(country_name(cc))}</b><ul style='padding-left:1rem;margin:.3rem 0'>{items}</ul>"
+        f"<span style='color:#4B5B70'>{html.escape(t('amr.map_note'))}</span>"
+    )
+
+
 def add_amr_layer(fmap, world: dict, ref: Reference, t, country_name, dark: bool) -> None:
-    """Violet dashed outline on each country with a resistance note, the notes in its popup."""
+    """Thin violet hatching on each country with a resistance note, under everything else.
+
+    Outbreak reports use flat colour (country fill, dots), so hatching reads as a different
+    kind of information and both stay visible where they overlap: the reports are drawn on
+    top, and a country with both lists its resistance notes in the report popup as well.
+    """
     by_country = amr_by_country(ref.amr_notes)
     if not by_country:
         return
+    colour = AMR_COLOUR_DARK if dark else AMR_COLOUR
+    stripes = StripePattern(
+        angle=-45, weight=1.4, space_weight=5, color=colour, opacity=0.75 if dark else 0.55, space_opacity=0
+    )
+    stripes.add_to(fmap)
     folium.map.CustomPane("tt-amr", z_index=320, pointer_events=True).add_to(fmap)
     layer = folium.FeatureGroup(name=t("amr.layer"))
     for f in world["features"]:
@@ -512,30 +545,19 @@ def add_amr_layer(fmap, world: dict, ref: Reference, t, country_name, dark: bool
         notes = by_country.get(cc)
         if not notes:
             continue
-        items = "".join(
-            f"<li style='margin:.25rem 0'><b>{html.escape(t.disease(n.disease, ref.diseases[n.disease].name))}</b>"
-            f" · {html.escape(t('amr.kind.' + n.kind))} · {html.escape(t('amr.status.' + n.status))}<br>"
-            f"{html.escape(t.amr_field(n, 'finding'))} <i>({html.escape(n.source)}, {n.year})</i></li>"
-            for n in notes
-        )
-        body = (
-            f"<b style='color:{AMR_COLOUR}'>{html.escape(t('amr.title'))}</b> · "
-            f"<b>{html.escape(country_name(cc))}</b><ul style='padding-left:1rem;margin:.3rem 0'>{items}</ul>"
-            f"<span style='color:#4B5B70'>{html.escape(t('amr.map_note'))}</span>"
-        )
         folium.GeoJson(
             f,
             pane="tt-amr",
-            style_function=lambda _f: {
-                "fillColor": AMR_COLOUR,
-                "fillOpacity": 0.16 if dark else 0.1,
-                "color": "#B79AF0" if dark else AMR_COLOUR,
-                "weight": 1.6,
-                "dashArray": "5 4",
+            style_function=lambda _f, p=stripes: {
+                "fillPattern": p,
+                "fillOpacity": 1,
+                "color": colour,
+                "weight": 0.7,
+                "opacity": 0.6,
             },
-            highlight_function=lambda _f: {"weight": 2.6, "fillOpacity": 0.28},
+            highlight_function=lambda _f: {"weight": 1.6, "opacity": 1},
             tooltip=f"{html.escape(country_name(cc))} · {html.escape(t('amr.title'))}",
-            popup=folium.Popup(body, max_width=380),
+            popup=folium.Popup(amr_popup_html(cc, notes, ref, t, country_name), max_width=380),
         ).add_to(layer)
     layer.add_to(fmap)
 

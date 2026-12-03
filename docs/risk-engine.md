@@ -74,7 +74,7 @@ Every alert shows its audit trail: the exact record field (resource id, value, d
 
 **This is not real-time data.** Resistance surveillance (WHO Malaria Threats Map, WHO GLASS, national reports) is published about once a year, by country, months or years after the samples were taken, so the card always shows the source and the year. The data are country-level: a note does not mean resistance was found in the town the patient visited.
 
-**World maps.** The Overview map and the worldwide outbreak map outline every country in the table with a violet dashed border; its popup lists the notes with their source and year. Rows that apply to any country (intrinsic resistance) are not drawn. The legend says it is yearly reference data, not real time.
+**World maps.** The Overview map and the worldwide outbreak map draw thin violet hatching over every country in the table, under everything else. Outbreak reports use flat colour (country shading and dots) and are drawn on top, so both stay readable where they overlap; a country with both lists its resistance notes in the report popup too. Rows that apply to any country (intrinsic resistance) are not drawn. The legend says it is reference data, each note with the year of its source, not real time. The *P. vivax* chloroquine row stays on the 2017 WHO list: it is the latest WHO document that names the countries (see the comment in the table).
 
 **2. Recent reports that mention resistance.** A matched outbreak report whose title mentions resistance (XDR, MDR, "drug-resistant", carbapenemase...) is listed under the note, with its publisher type (official agency, travel advice or news), because news is less reliable. This is the only part that updates with the collector.
 

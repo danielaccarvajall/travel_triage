@@ -219,6 +219,12 @@ def test_world_map_outlines_resistance_countries(ref):
         t = Translator(lang)
         html = build_world_map([], ref, t, tiles=False, dark=dark).get_root().render()
         assert "tt-amr" in html and t("amr.map_note") in html
+    # Hatching, not a filled shape: reports keep their own colour on top.
+    assert "StripePattern" in html or "L.StripePattern" in html or "stripe" in html.lower()
+    # A country with both a report and a resistance note shows both in one popup.
+    report = alert("typhoid", "PK")
+    both = build_world_map([report], ref, Translator("en"), tiles=False).get_root().render()
+    assert "XDR" in both and "typhoid in PK" in both
     plain = build_world_map([], ref, Translator("en"), tiles=False, amr_layer=False).get_root().render()
     assert "tt-amr" not in plain
 

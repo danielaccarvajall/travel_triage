@@ -84,6 +84,11 @@ source_url = "https://www.who.int/news/item/28-05-2021-statement-by-the-malaria-
 year = 2021
 
 [[note]]
+# Why 2017: this is the most recent WHO document that lists the countries by name.
+# WHO's 2020 "Report on antimalarial drug efficacy, resistance and response (2010-2019)"
+# says chloroquine resistance of P. vivax "has been reported from all WHO regions" while
+# "chloroquine remains efficacious in most part of the world"; its country annex could not
+# be retrieved and checked on 3 Dec 2026, so the 2017 list is kept until it can be.
 id = "pv_chloroquine"
 disease = "malaria_pv"
 kind = "drug"
