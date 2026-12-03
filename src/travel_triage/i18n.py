@@ -96,6 +96,10 @@ class Translator:
         value = self._strings.get(f"disease.{disease.id}.{field}", getattr(disease, field))
         return cap(value) if isinstance(value, str) and field != "incubation_typical" else value
 
+    def amr_field(self, note, field: str) -> str:
+        """A resistance note's text (config/amr_reference.toml), translated where a draft exists."""
+        return cap(self._strings.get(f"amr.{note.id}.{field}", getattr(note, field)))
+
     def cap(self, key: str, **params) -> str:
         """``self(key)`` for a label shown on its own: first letter capitalised (see ``cap``)."""
         return cap(self(key, **params))

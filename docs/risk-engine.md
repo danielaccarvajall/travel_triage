@@ -55,6 +55,31 @@ Each brief scenario links a synthetic GP record: an HL7 FHIR R4 `Bundle` in `dat
 
 Every alert shows its audit trail: the exact record field (resource id, value, date), the time from leaving each place to symptom onset, and the rule with its source. An "act today" alert marks the disease it names as act today only when the engine already rates it a potential exposure; it never raises a category by itself. Medicines are matched by name (and route, so an inhaled steroid does not count); in production a dm+d / SNOMED CT code match would replace this.
 
+## Antimicrobial resistance notes and CPE screening
+
+`src/travel_triage/amr.py` adds three things. None of them changes a disease's category or tier: resistance changes how a disease is treated or tested, not how likely it is.
+
+**1. Resistance notes on the disease cards.** `config/amr_reference.toml` is a curated table: one row per known resistance problem, with the disease, the countries (ISO codes), whether it is confirmed, suspected or intrinsic, what is known, what to do differently, the source and the year of the data. A note is added to a flagged disease card for each stop where that disease matched and the country is listed (airport-only transits do not count). Each note shows its audit trail (the stay, and the table row with its source and year) and a link to the source.
+
+| Row | Disease | Countries | Source (year) |
+|---|---|---|---|
+| `pf_artemisinin_africa` | falciparum malaria | ER, RW, UG, TZ (confirmed) | WHO (2025) |
+| `pf_artemisinin_africa_suspected` | falciparum malaria | ET, NA, SD, ZM (suspected) | WHO (2025) |
+| `pf_artemisinin_mekong` | falciparum malaria | KH, LA, MM, TH, VN | WHO (2025) |
+| `pf_hrp2_deletion_horn` | falciparum malaria (rapid test may miss it) | ER, ET, DJ, SD, SS | WHO MPAG (2021) |
+| `pv_chloroquine` | vivax malaria | 23 countries with focal chloroquine resistance | WHO International Travel and Health (2017) |
+| `typhoid_xdr_pakistan` | typhoid | PK (XDR since 2016) | UKHSA (2024) |
+| `typhoid_fq_india` | typhoid | IN (ciprofloxacin resistance) | UKHSA (2025) |
+| `melioidosis_intrinsic` | melioidosis | any (intrinsic resistance, e.g. gentamicin) | CDC (page checked 2026) |
+
+**This is not real-time data.** Resistance surveillance (WHO Malaria Threats Map, WHO GLASS, national reports) is published about once a year, by country, months or years after the samples were taken, so the card always shows the source and the year. The data are country-level: a note does not mean resistance was found in the town the patient visited.
+
+**2. Recent reports that mention resistance.** A matched outbreak report whose title mentions resistance (XDR, MDR, "drug-resistant", carbapenemase...) is listed under the note, with its publisher type (official agency, travel advice or news), because news is less reliable. This is the only part that updates with the collector.
+
+**3. CPE screening after a hospital stay abroad.** The exposure "Admitted to hospital abroad in the last 12 months (incl. surgery or dialysis)" (also read from the free text) adds a Tier 2 record check, `cpe_screen`: if admitting, take a rectal swab for carbapenemase-producing Enterobacterales (CPE), use a side room if one is free (otherwise contact precautions) until the result, and tell microbiology before choosing empirical antibiotics. Source: UKHSA *Framework of actions to contain carbapenemase-producing Enterobacterales* (2022), which asks hospitals to consider screening on admission anyone who was an inpatient in a hospital abroad in the last 12 months. Until the exposures are confirmed as asked, the nurse prompts include the question.
+
+**Not covered yet (roadmap).** Tuberculosis and gonorrhoea are not diseases in the reference table, so MDR/RR-TB (WHO Global TB Report) and ceftriaxone-resistant gonorrhoea have no card to attach to. Bacterial resistance rates by country (WHO GLASS, ECDC EARS-Net) would need a microbiologist to choose which organism and antibiotic pairs matter for empirical treatment in the emergency department. A sub-national layer from the WHO Malaria Threats Map (study sites) would make the malaria notes more precise.
+
 ## Tiers on the Travel Triage Card
 
 Results are grouped in three tiers, so the most urgent actions are read first and low-value matches stay out of the way. The tier is derived from the category and the safety rules above; the category stays on each card as a label, and nothing here is a probability.

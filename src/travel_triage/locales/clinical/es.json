@@ -37,5 +37,21 @@
   "disease.vl.name": "Leishmaniasis visceral (kala-azar)",
   "disease.wnv.name": "Virus del Nilo Occidental",
   "disease.yellow_fever.name": "Fiebre amarilla",
-  "disease.zika.name": "Zika"
+  "disease.zika.name": "Zika",
+  "amr.pf_artemisinin_africa.finding": "Resistencia parcial a la artemisinina (mutaciones PfKelch13) confirmada aquí: los parásitos se eliminan más despacio tras el tratamiento con artemisinina.",
+  "amr.pf_artemisinin_africa.action": "Trate como de costumbre (artesunato IV si es grave; si no, una combinación con artemisinina), pero repita las gotas gruesas a diario y avise a enfermedades infecciosas si aún se ven parásitos el día 3.",
+  "amr.pf_artemisinin_africa_suspected.finding": "Se sospecha resistencia parcial a la artemisinina aquí (aún no confirmada): los parásitos pueden eliminarse más despacio tras el tratamiento con artemisinina.",
+  "amr.pf_artemisinin_africa_suspected.action": "Trate como de costumbre, pero repita las gotas gruesas a diario y avise a enfermedades infecciosas si aún se ven parásitos el día 3.",
+  "amr.pf_artemisinin_mekong.finding": "Resistencia parcial a la artemisinina confirmada en la subregión del Gran Mekong, con fallos de algunos fármacos asociados.",
+  "amr.pf_artemisinin_mekong.action": "Trate como de costumbre (artesunato IV si es grave), repita las gotas gruesas a diario y consulte a enfermedades infecciosas qué combinación con artemisinina usar.",
+  "amr.pf_hrp2_deletion_horn.finding": "Los parásitos con deleciones de los genes pfhrp2/3 son frecuentes aquí: en algunos estudios, los test rápidos basados en HRP2 no detectaron más de la mitad de los casos de falciparum.",
+  "amr.pf_hrp2_deletion_horn.action": "Un test rápido negativo no descarta la malaria: base el diagnóstico en gota gruesa y extensión, repetidas si son negativas.",
+  "amr.pv_chloroquine.finding": "Se ha descrito resistencia a la cloroquina o fallo terapéutico de P. vivax aquí (focal).",
+  "amr.pv_chloroquine.action": "La OMS recomienda una combinación con artemisinina en lugar de cloroquina para el vivax resistente a cloroquina, más primaquina tras determinar la G6PD.",
+  "amr.typhoid_xdr_pakistan.finding": "Brote de S. Typhi extremadamente resistente (XDR) desde 2016: resistente a ciprofloxacino y a ceftriaxona.",
+  "amr.typhoid_xdr_pakistan.action": "Hemocultivos antes de los antibióticos. La ceftriaxona empírica puede fallar: acuerde hoy el antibiótico con microbiología (habitualmente un carbapenémico si es grave, azitromicina si no es complicada).",
+  "amr.typhoid_fq_india.finding": "La fiebre tifoidea y paratifoidea A adquiridas en la India suelen ser resistentes al ciprofloxacino.",
+  "amr.typhoid_fq_india.action": "No use ciprofloxacino de forma empírica: ceftriaxona IV hasta conocer las sensibilidades (la azitromicina oral puede ser una alternativa).",
+  "amr.melioidosis_intrinsic.finding": "Burkholderia pseudomallei es intrínsecamente resistente a muchos antibióticos habituales, incluida la gentamicina.",
+  "amr.melioidosis_intrinsic.action": "Las pautas habituales de sepsis pueden no cubrirla: si se sospecha, administre ceftazidima o meropenem IV según indique microbiología y avise al laboratorio."
 }

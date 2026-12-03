@@ -49,7 +49,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from enum import Enum
 
-from . import host_rules
+from . import amr, host_rules
 from .alerts import AlertPlace, OutbreakAlert
 from .patient import Patient, Stop
 from .reference import Disease, LocalArea, Reference, months_between
@@ -131,6 +131,11 @@ class DiseaseAssessment:
     # Set by an "immediate" host / medication rule (host_rules.py), e.g. steroids
     # started after living in a Strongyloides area: same-day action.
     escalated_by: list[str] = field(default_factory=list)
+    # Antimicrobial resistance (amr.py): reference notes for the places this disease
+    # matched (amr.ResistanceNote) and matched reports that mention resistance
+    # (amr.ResistanceSignal). They change treatment and testing, never the level or tier.
+    resistance: list = field(default_factory=list)
+    resistance_signals: list = field(default_factory=list)
 
     @property
     def reasons(self) -> list[Reason]:
@@ -652,6 +657,8 @@ def assess(
         for d in results:
             if d.disease.id == h.disease_id and d.level == Level.HIGH:
                 d.escalated_by.append(h.rule)
+    # Resistance notes on the cards, and the CPE screening check (Tier 2).
+    amr.apply(out, patient, ref.amr_notes, country_name)
     results.sort(
         key=lambda d: (
             d.level.rank,

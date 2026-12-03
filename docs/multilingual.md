@@ -8,6 +8,7 @@ Treat the seven new locales and the translated disease reference text as **draft
 
 - `safety.*`, `followup.hcid_*`, `tag.act_today`, `host.*` and `reason.*`.
 - Disease reference fields for red flags, diagnostic tests, follow-up questions, incubation and transmission.
+- Resistance notes (`amr.*` in `locales/clinical/`, from `config/amr_reference.toml`): drug names, resistance terms and the action to take.
 - Symptom, vaccine and exposure labels, since these guide entry of structured clinical inputs.
 - Negation, thresholds, time windows, timing of tests or isolation, drug names and source citations.
 

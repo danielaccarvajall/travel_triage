@@ -552,6 +552,44 @@ def card_sources(d: DiseaseAssessment, t) -> str:
     )
 
 
+def resistance_html(d: DiseaseAssessment, t) -> str:
+    """Antimicrobial resistance on a disease card (amr.py): each reference note for the places
+    this disease matched, with what to do, its source and year and its audit trail; then any
+    matched report whose title mentions resistance. Always open: it changes treatment today."""
+    notes = []
+    for r in d.resistance:
+        n = r.note
+        audit = "".join(audit_html(a, t) for a in r.audit)
+        notes.append(
+            f"<div class='tt-amr-note'><div class='tt-amr-head'><span class='tt-amr-kind {n.kind}'>"
+            f"{esc(t.cap('amr.kind.' + n.kind))}</span><span class='tt-amr-status'>"
+            f"{esc(t.cap('amr.status.' + n.status))}</span><span class='tt-amr-where'>"
+            f"{esc(t.cap('amr.where', places=', '.join(r.places)))}</span></div>"
+            f"<div class='tt-amr-finding'>{esc(t.amr_field(n, 'finding'))}</div>"
+            f"<div class='tt-amr-action'>{esc(t.amr_field(n, 'action'))}</div>"
+            f"<ul class='tt-audit'>{audit}</ul>"
+            f"<div class='tt-amr-data'>{esc(t('amr.data', source=n.source, year=n.year))} "
+            f"<a class='tt-ref' href='{attr(n.source_url)}' target='_blank' rel='noopener'>"
+            f"{esc(t('host.source'))}</a></div></div>"
+        )
+    signals = "".join(
+        f"<li><a href='{attr(s.url)}' target='_blank' rel='noopener'>{esc(s.title)}</a> "
+        f"<span>{esc(t('amr.signal', source=s.source, date=s.published.isoformat() if s.published else '—', authority=t('authority.' + s.authority)))}</span></li>"
+        for s in d.resistance_signals
+    )
+    if signals:
+        signals = (
+            f"<div class='tt-amr-signals'><b>{esc(t('amr.signal_title'))}</b>"
+            f"<span class='tt-amr-hint'>{esc(t('amr.signal_hint'))}</span><ul>{signals}</ul></div>"
+        )
+    if not (notes or signals):
+        return ""
+    return (
+        f"<div class='tt-amr'>{icon('shield-check')}<div class='tt-amr-body'><b class='tt-amr-h'>"
+        f"{esc(t('amr.title'))}</b>{''.join(notes)}{signals}</div></div>"
+    )
+
+
 def render_disease(d: DiseaseAssessment, t, compact: bool = False) -> None:
     """One disease card. ``compact``: tighter spacing, for the two-column Tier 3 list."""
     dis = d.disease
@@ -583,12 +621,14 @@ def render_disease(d: DiseaseAssessment, t, compact: bool = False) -> None:
         if d.level != Level.NOT_FLAGGED and dis.suggested_tests
         else ""
     )
+    resistance = resistance_html(d, t) if d.level != Level.NOT_FLAGGED else ""
     st.markdown(
         f"<div class='tt-card {lvl}{' compact' if compact else ''}'><div class='tt-card-head'>"
         f"<div class='tt-card-title'><span class='tt-name'>{esc(t.disease_field(dis, 'name'))}</span></div>"
         f"<div class='tt-card-tags'>{act}"
         + "".join(f"<span class='tt-tag'>{esc(x)}</span>" for x in tags)
-        + f"</div></div><div class='tt-card-body'>{card_blocks(d, t)}{flag}{safety}{tests}{card_sources(d, t)}</div></div>",
+        + f"</div></div><div class='tt-card-body'>{card_blocks(d, t)}{flag}{safety}{tests}{resistance}"
+        f"{card_sources(d, t)}</div></div>",
         unsafe_allow_html=True,
     )
 

@@ -353,5 +353,21 @@
   "disease.zika.seasonality": "雨季",
   "disease.zika.suggested_tests": "RT-PCR在血清中 (和CSF);尿液是额外的样本;IgM与登革热/YF的交叉反应",
   "disease.zika.transmission": "艾德斯蚊子;性;天生的",
-  "disease.zika.verification_notes": "只有从世卫组织 (3-14 d) 进行  化;CDC没有提供任何信息."
+  "disease.zika.verification_notes": "只有从世卫组织 (3-14 d) 进行  化;CDC没有提供任何信息.",
+  "amr.pf_artemisinin_africa.finding": "此地已确认存在青蒿素部分耐药（PfKelch13 突变）：青蒿素治疗后寄生虫清除较慢。",
+  "amr.pf_artemisinin_africa.action": "按常规治疗（重症用静脉青蒿琥酯，否则用青蒿素联合疗法），但每天复查血涂片，若第 3 天仍见寄生虫请告知感染科。",
+  "amr.pf_artemisinin_africa_suspected.finding": "此地疑似存在青蒿素部分耐药（尚未确认）：青蒿素治疗后寄生虫可能清除较慢。",
+  "amr.pf_artemisinin_africa_suspected.action": "按常规治疗，但每天复查血涂片，若第 3 天仍见寄生虫请告知感染科。",
+  "amr.pf_artemisinin_mekong.finding": "大湄公河次区域已确认存在青蒿素部分耐药，部分配伍药物也出现治疗失败。",
+  "amr.pf_artemisinin_mekong.action": "按常规治疗（重症用静脉青蒿琥酯），每天复查血涂片，并向感染科咨询应使用哪种青蒿素联合疗法。",
+  "amr.pf_hrp2_deletion_horn.finding": "此地常见 pfhrp2/3 基因缺失的寄生虫：在部分调查中，基于 HRP2 的快速检测漏检了一半以上的恶性疟病例。",
+  "amr.pf_hrp2_deletion_horn.action": "快速检测阴性不能排除疟疾：应依靠厚、薄血涂片，阴性时需复查。",
+  "amr.pv_chloroquine.finding": "此地已有间日疟原虫对氯喹耐药或治疗失败的报告（局灶性）。",
+  "amr.pv_chloroquine.action": "WHO 建议对氯喹耐药的间日疟使用青蒿素联合疗法代替氯喹，并在 G6PD 检测后加用伯氨喹。",
+  "amr.typhoid_xdr_pakistan.finding": "自 2016 年起暴发广泛耐药（XDR）伤寒沙门菌：对环丙沙星和头孢曲松耐药。",
+  "amr.typhoid_xdr_pakistan.action": "使用抗生素前先做血培养。经验性头孢曲松可能无效：今天与微生物科商定抗生素（重症通常用碳青霉烯类，非复杂病例用阿奇霉素）。",
+  "amr.typhoid_fq_india.finding": "在印度感染的伤寒和甲型副伤寒通常对环丙沙星耐药。",
+  "amr.typhoid_fq_india.action": "不要经验性使用环丙沙星：在药敏结果出来前静脉使用头孢曲松（口服阿奇霉素可作为替代）。",
+  "amr.melioidosis_intrinsic.finding": "类鼻疽伯克霍尔德菌对许多常用抗生素（包括庆大霉素）天然耐药。",
+  "amr.melioidosis_intrinsic.action": "常规脓毒症方案可能无法覆盖：如怀疑，按微生物科建议静脉使用头孢他啶或美罗培南，并提醒实验室。"
 }

@@ -353,5 +353,21 @@
   "disease.zika.seasonality": "saison des pluies",
   "disease.zika.suggested_tests": "RT-PCR sur sérum (et CSF); l'urine est un échantillon supplémentaire; réactions croisées IgM avec la dengue/YF",
   "disease.zika.transmission": "Mosquito d'Aedes; sexuel; congénital",
-  "disease.zika.verification_notes": "Incubation de l'OMS seulement (3-14 d); le CDC ne donne aucune."
+  "disease.zika.verification_notes": "Incubation de l'OMS seulement (3-14 d); le CDC ne donne aucune.",
+  "amr.pf_artemisinin_africa.finding": "Résistance partielle à l’artémisinine (mutations PfKelch13) confirmée ici : les parasites sont éliminés plus lentement après un traitement à base d’artémisinine.",
+  "amr.pf_artemisinin_africa.action": "Traitez comme d’habitude (artésunate IV si grave, sinon une combinaison à base d’artémisinine), mais répétez les frottis sanguins chaque jour et prévenez l’infectiologie si des parasites sont encore visibles au jour 3.",
+  "amr.pf_artemisinin_africa_suspected.finding": "Une résistance partielle à l’artémisinine est suspectée ici (non encore confirmée) : les parasites peuvent être éliminés plus lentement après un traitement à base d’artémisinine.",
+  "amr.pf_artemisinin_africa_suspected.action": "Traitez comme d’habitude, mais répétez les frottis sanguins chaque jour et prévenez l’infectiologie si des parasites sont encore visibles au jour 3.",
+  "amr.pf_artemisinin_mekong.finding": "Résistance partielle à l’artémisinine confirmée dans la sous-région du Grand Mékong, avec des échecs de certains médicaments partenaires.",
+  "amr.pf_artemisinin_mekong.action": "Traitez comme d’habitude (artésunate IV si grave), répétez les frottis sanguins chaque jour et demandez à l’infectiologie quelle combinaison à base d’artémisinine utiliser.",
+  "amr.pf_hrp2_deletion_horn.finding": "Les parasites porteurs de délétions des gènes pfhrp2/3 sont fréquents ici : dans certaines enquêtes, les tests rapides basés sur HRP2 ont manqué plus de la moitié des cas à falciparum.",
+  "amr.pf_hrp2_deletion_horn.action": "Un test rapide négatif n’exclut pas le paludisme : fiez-vous à la goutte épaisse et au frottis, répétés s’ils sont négatifs.",
+  "amr.pv_chloroquine.finding": "Une résistance à la chloroquine ou un échec thérapeutique de P. vivax a été signalé ici (focal).",
+  "amr.pv_chloroquine.action": "L’OMS recommande une combinaison à base d’artémisinine au lieu de la chloroquine pour le vivax résistant à la chloroquine, avec de la primaquine après dosage de la G6PD.",
+  "amr.typhoid_xdr_pakistan.finding": "Épidémie de S. Typhi ultrarésistante (XDR) depuis 2016 : résistante à la ciprofloxacine et à la ceftriaxone.",
+  "amr.typhoid_xdr_pakistan.action": "Hémocultures avant les antibiotiques. La ceftriaxone empirique peut échouer : convenez de l’antibiotique avec la microbiologie aujourd’hui (généralement un carbapénème si grave, l’azithromycine si non compliquée).",
+  "amr.typhoid_fq_india.finding": "La typhoïde et la paratyphoïde A contractées en Inde sont généralement résistantes à la ciprofloxacine.",
+  "amr.typhoid_fq_india.action": "N’utilisez pas la ciprofloxacine en empirique : ceftriaxone IV jusqu’à l’antibiogramme (l’azithromycine orale peut être une alternative).",
+  "amr.melioidosis_intrinsic.finding": "Burkholderia pseudomallei est naturellement résistante à de nombreux antibiotiques courants, dont la gentamicine.",
+  "amr.melioidosis_intrinsic.action": "Les schémas habituels du sepsis peuvent ne pas la couvrir : en cas de suspicion, donnez de la ceftazidime ou du méropénème IV selon l’avis de la microbiologie et prévenez le laboratoire."
 }

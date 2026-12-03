@@ -113,6 +113,12 @@ def follow_ups(
     if not patient.exposures_asked and relevant_exposures:
         out.append(FollowUp("ask_exposures", "important", {"exposures": relevant_exposures}))
 
+    # -- inpatient stay abroad (UKHSA CPE screening) ----------------------------------
+    # Asked of any traveller back within 12 months: a yes leads to the CPE check.
+    recent = any(s.left is None or 0 <= (patient.seen_on - s.left).days <= 365 for s in route)
+    if route and recent and not patient.exposures_asked and "hospital_abroad" not in patient.exposures:
+        out.append(FollowUp("ask_hospital_abroad", "important"))
+
     # -- pregnancy ----------------------------------------------------------------
     of_age = patient.age is None or 12 <= patient.age <= 55
     if patient.sex == "female" and of_age and patient.pregnant is None and active_ids & PREGNANCY_RELEVANT:

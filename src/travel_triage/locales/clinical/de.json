@@ -353,5 +353,21 @@
   "disease.zika.seasonality": "Regenzeit",
   "disease.zika.suggested_tests": "RT-PCR auf Serum (und CSF); Urin ist ein zusätzliches Exemplar; IgM-Kreuzreaktionen mit Dengue/YF",
   "disease.zika.transmission": "Aedes-Mücken; sexuelle; angeborene",
-  "disease.zika.verification_notes": "Inkubation nur von der WHO (3-14 d); CDC gibt keine."
+  "disease.zika.verification_notes": "Inkubation nur von der WHO (3-14 d); CDC gibt keine.",
+  "amr.pf_artemisinin_africa.finding": "Partielle Artemisinin-Resistenz (PfKelch13-Mutationen) ist hier bestätigt: Die Parasiten werden nach Artemisinin-Behandlung langsamer eliminiert.",
+  "amr.pf_artemisinin_africa.action": "Wie üblich behandeln (i.v. Artesunat bei schwerem Verlauf, sonst eine Artemisinin-Kombination), aber Blutausstriche täglich wiederholen und die Infektiologie informieren, wenn an Tag 3 noch Parasiten sichtbar sind.",
+  "amr.pf_artemisinin_africa_suspected.finding": "Partielle Artemisinin-Resistenz wird hier vermutet (noch nicht bestätigt): Die Parasiten werden nach Artemisinin-Behandlung möglicherweise langsamer eliminiert.",
+  "amr.pf_artemisinin_africa_suspected.action": "Wie üblich behandeln, aber Blutausstriche täglich wiederholen und die Infektiologie informieren, wenn an Tag 3 noch Parasiten sichtbar sind.",
+  "amr.pf_artemisinin_mekong.finding": "Partielle Artemisinin-Resistenz ist in der Greater-Mekong-Subregion bestätigt, mit Versagen einiger Partnermedikamente.",
+  "amr.pf_artemisinin_mekong.action": "Wie üblich behandeln (i.v. Artesunat bei schwerem Verlauf), Blutausstriche täglich wiederholen und die Infektiologie fragen, welche Artemisinin-Kombination zu verwenden ist.",
+  "amr.pf_hrp2_deletion_horn.finding": "Parasiten mit pfhrp2/3-Gendeletionen sind hier häufig: HRP2-basierte Schnelltests übersahen in einigen Erhebungen mehr als die Hälfte der Falciparum-Fälle.",
+  "amr.pf_hrp2_deletion_horn.action": "Ein negativer Schnelltest schließt Malaria nicht aus: Auf Dicken Tropfen und Blutausstrich stützen, bei negativem Ergebnis wiederholen.",
+  "amr.pv_chloroquine.finding": "Chloroquin-Resistenz oder Therapieversagen von P. vivax wurde hier gemeldet (fokal).",
+  "amr.pv_chloroquine.action": "Die WHO empfiehlt bei chloroquinresistentem Vivax eine Artemisinin-Kombination statt Chloroquin, plus Primaquin nach G6PD-Test.",
+  "amr.typhoid_xdr_pakistan.finding": "Ausbruch von extensiv resistentem (XDR) S. Typhi seit 2016: resistent gegen Ciprofloxacin und Ceftriaxon.",
+  "amr.typhoid_xdr_pakistan.action": "Blutkulturen vor Antibiotikagabe. Empirisches Ceftriaxon kann versagen: Antibiotikum heute mit der Mikrobiologie abstimmen (meist ein Carbapenem bei schwerem Verlauf, Azithromycin bei unkompliziertem Verlauf).",
+  "amr.typhoid_fq_india.finding": "In Indien erworbener Typhus und Paratyphus A sind in der Regel resistent gegen Ciprofloxacin.",
+  "amr.typhoid_fq_india.action": "Kein empirisches Ciprofloxacin: i.v. Ceftriaxon bis zum Antibiogramm (orales Azithromycin kann eine Alternative sein).",
+  "amr.melioidosis_intrinsic.finding": "Burkholderia pseudomallei ist intrinsisch resistent gegen viele gängige Antibiotika, darunter Gentamicin.",
+  "amr.melioidosis_intrinsic.action": "Übliche Sepsis-Schemata decken sie möglicherweise nicht ab: Bei Verdacht i.v. Ceftazidim oder Meropenem nach Rücksprache mit der Mikrobiologie geben und das Labor warnen."
 }

@@ -353,5 +353,21 @@
   "disease.zika.seasonality": "sezon deszczowy",
   "disease.zika.suggested_tests": "RT-PCR w surowicy (i w CSF); mocz jest dodatkowym próbkiem; reakcje krzyżowe IgM z dengem/YF",
   "disease.zika.transmission": "Komar Aedes; seksualny; wrodzony",
-  "disease.zika.verification_notes": "Inkubacja z WHO tylko (3-14 d); CDC nie daje żadnych."
+  "disease.zika.verification_notes": "Inkubacja z WHO tylko (3-14 d); CDC nie daje żadnych.",
+  "amr.pf_artemisinin_africa.finding": "Potwierdzono tu częściową oporność na artemizyninę (mutacje PfKelch13): pasożyty są eliminowane wolniej po leczeniu artemizyniną.",
+  "amr.pf_artemisinin_africa.action": "Lecz jak zwykle (artesunat dożylnie w ciężkim przebiegu, w innym razie terapia skojarzona z artemizyniną), ale codziennie powtarzaj rozmazy krwi i zawiadom specjalistę chorób zakaźnych, jeśli w 3. dniu nadal widać pasożyty.",
+  "amr.pf_artemisinin_africa_suspected.finding": "Podejrzewa się tu częściową oporność na artemizyninę (jeszcze niepotwierdzoną): pasożyty mogą być eliminowane wolniej po leczeniu artemizyniną.",
+  "amr.pf_artemisinin_africa_suspected.action": "Lecz jak zwykle, ale codziennie powtarzaj rozmazy krwi i zawiadom specjalistę chorób zakaźnych, jeśli w 3. dniu nadal widać pasożyty.",
+  "amr.pf_artemisinin_mekong.finding": "Potwierdzono częściową oporność na artemizyninę w subregionie Wielkiego Mekongu, z niepowodzeniami niektórych leków partnerskich.",
+  "amr.pf_artemisinin_mekong.action": "Lecz jak zwykle (artesunat dożylnie w ciężkim przebiegu), codziennie powtarzaj rozmazy krwi i zapytaj specjalistę chorób zakaźnych, której terapii skojarzonej z artemizyniną użyć.",
+  "amr.pf_hrp2_deletion_horn.finding": "Pasożyty z delecjami genów pfhrp2/3 są tu częste: w niektórych badaniach szybkie testy oparte na HRP2 nie wykryły ponad połowy przypadków falciparum.",
+  "amr.pf_hrp2_deletion_horn.action": "Ujemny szybki test nie wyklucza malarii: opieraj się na grubej kropli i cienkim rozmazie krwi, powtarzanych przy ujemnym wyniku.",
+  "amr.pv_chloroquine.finding": "Odnotowano tu oporność na chlorochinę lub niepowodzenie leczenia P. vivax (ogniskowo).",
+  "amr.pv_chloroquine.action": "WHO zaleca w przypadku vivax opornego na chlorochinę terapię skojarzoną z artemizyniną zamiast chlorochiny oraz prymachinę po oznaczeniu G6PD.",
+  "amr.typhoid_xdr_pakistan.finding": "Ognisko S. Typhi o rozszerzonej oporności (XDR) od 2016 r.: oporne na cyprofloksacynę i ceftriakson.",
+  "amr.typhoid_xdr_pakistan.action": "Posiewy krwi przed antybiotykiem. Empiryczny ceftriakson może zawieść: uzgodnij dziś antybiotyk z mikrobiologią (zwykle karbapenem w ciężkim przebiegu, azytromycyna w niepowikłanym).",
+  "amr.typhoid_fq_india.finding": "Dur brzuszny i dur rzekomy A nabyte w Indiach są zwykle oporne na cyprofloksacynę.",
+  "amr.typhoid_fq_india.action": "Nie stosuj empirycznie cyprofloksacyny: ceftriakson dożylnie do czasu antybiogramu (doustna azytromycyna może być alternatywą).",
+  "amr.melioidosis_intrinsic.finding": "Burkholderia pseudomallei jest naturalnie oporna na wiele popularnych antybiotyków, w tym gentamycynę.",
+  "amr.melioidosis_intrinsic.action": "Zwykłe schematy leczenia sepsy mogą jej nie obejmować: przy podejrzeniu podaj dożylnie ceftazydym lub meropenem zgodnie z zaleceniem mikrobiologii i uprzedź laboratorium."
 }

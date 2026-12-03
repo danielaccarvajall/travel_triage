@@ -6,6 +6,7 @@ without reading code:
 * ``disease_reference.csv``  incubation periods, symptoms, tests, red flags
 * ``endemic_areas.toml``     countries where each disease is always present
 * ``risk_rules.toml``        symptom/exposure/vaccine vocabularies and thresholds
+* ``amr_reference.toml``     known antimicrobial resistance by disease and country
 """
 
 from __future__ import annotations
@@ -111,6 +112,7 @@ class Reference:
     settings: dict
     local_areas: tuple[LocalArea, ...] = ()
     grid: object = None  # travel_triage.grids.LocalGrid: town-by-town values from world risk maps
+    amr_notes: tuple = ()  # amr.AmrNote rows of config/amr_reference.toml
 
     def grid_estimate(self, disease_id: str, country: str, lat, lon, place_found: bool):
         """What the world risk maps say about this disease at this stop (None if nothing).
@@ -265,6 +267,9 @@ def load_reference(config_dir: Path = CONFIG_DIR) -> Reference:
                 raise ValueError(
                     f"host_rules.toml [rules.{rid}]: unknown diseases {sorted(ids - set(diseases))}"
                 )
+    from .amr import load_notes
+
+    ref.amr_notes = load_notes(config_dir / "amr_reference.toml", set(diseases))
     hcid = set(ref.settings.get("hcid_screen", {}).get("diseases", []))
     for label, ids in (("hcid_screen", hcid), ("safety", set(ref.settings.get("safety", {})))):
         if ids - set(diseases):
