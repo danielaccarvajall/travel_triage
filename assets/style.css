@@ -1051,3 +1051,7 @@ table.tt-gp-labs { table-layout: auto; overflow-wrap: break-word; }
 .tt-amr-signals li { margin: .15rem 0; line-height: 1.45; }
 .tt-amr-signals li span { color: #4B5B70; font-size: .9rem; }
 .tt-audit-k.triage { background: var(--tt-amber-50); color: var(--tt-amber-d); }
+/* Key for the known-resistance outlines on the world maps (violet dashed border). */
+.tt-amr-key { display: inline-block; width: .9rem; height: .65rem; border: 1.6px dashed #6D3FB5; background: rgba(109,63,181,.12);
+  border-radius: 2px; vertical-align: middle; }
+.tt-dark-legend i.tt-amr-key { border-radius: 2px; border-color: #B79AF0; background: rgba(109,63,181,.3); width: .9rem; }

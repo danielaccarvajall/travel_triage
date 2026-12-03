@@ -14,7 +14,7 @@ from travel_triage.followup import follow_ups
 from travel_triage.i18n import Translator
 from travel_triage.mapview import build_map
 from travel_triage.reference import load_reference
-from travel_triage.report import build_note, to_text
+from travel_triage.report import audit_text, build_note, to_text
 from travel_triage.rules import Level, assess
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,6 +77,20 @@ def test_artemisinin_note_after_rwanda(ref):
     # Audit: the stay, then the table row with its source and year.
     assert [a.kind for a in note.audit] == ["travel", "rule"]
     assert note.audit[-1].params["source"] == "WHO" and note.audit[-1].params["year"] == 2025
+    # Readable at a glance: the matched country by name and how many the row lists, no ISO codes.
+    line = audit_text(note.audit[-1], Translator("en"))
+    assert line.startswith("Matched: RW (1 of 4 countries listed by WHO, 2025)")
+
+
+def test_audit_line_names_the_matched_country(ref):
+    from travel_triage.places import default_gazetteer
+
+    gaz = default_gazetteer()
+    p = patient([stop("TH", 30, 12)], exposures=["rural", "mosquito"])
+    r = assess(p, [], ref, country_name=gaz.country_name)
+    note = next(x for d in r.diseases for x in d.resistance if x.note.id == "pf_artemisinin_mekong")
+    line = audit_text(note.audit[-1], Translator("en"))
+    assert line.startswith("Matched: Thailand (1 of 5 countries listed by WHO") and "KH, LA" not in line
 
 
 def test_no_note_where_no_resistance_is_listed(ref):
@@ -193,6 +207,20 @@ def test_free_text_reads_hospital_abroad():
 
 
 # -- where it is shown: note export and map -------------------------------------------------------
+
+
+def test_world_map_outlines_resistance_countries(ref):
+    from travel_triage.mapview import amr_by_country, build_world_map
+
+    by = amr_by_country(ref.amr_notes)
+    assert {"RW", "PK", "TH"} <= set(by) and "*" not in by
+    assert [n.id for n in by["ER"]] == ["pf_artemisinin_africa", "pf_hrp2_deletion_horn"]
+    for lang, dark in (("en", False), ("es", True)):
+        t = Translator(lang)
+        html = build_world_map([], ref, t, tiles=False, dark=dark).get_root().render()
+        assert "tt-amr" in html and t("amr.map_note") in html
+    plain = build_world_map([], ref, Translator("en"), tiles=False, amr_layer=False).get_root().render()
+    assert "tt-amr" not in plain
 
 
 @pytest.mark.parametrize("lang", ["en", "es", "ar"])
