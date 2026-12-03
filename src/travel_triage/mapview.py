@@ -175,8 +175,12 @@ def build_map(
     recent_days: int = 120,
     risk_layer: tuple[str, dict, Path] | None = None,
     dark: bool = False,
+    amr_layer: bool = False,
 ) -> folium.Map:
     """``risk_layer``: (name, metadata, png) of a world risk map to draw under the reports.
+
+    ``amr_layer``: outline the countries with known antimicrobial resistance (amr.py reference
+    table), with the notes, source and year in a popup. Yearly reference data, never real time.
 
     ``dark``: the same map drawn in the night-time style of the overview page. Only
     colours change: the same reports, places and symbols are drawn.
@@ -427,6 +431,8 @@ def build_map(
             opacity=0.9,
         ).add_to(route_layer)
     route_layer.add_to(fmap)
+    if amr_layer:
+        add_amr_layer(fmap, canonical_world, ref, t, country_name, dark)
     folium.LayerControl(collapsed=True).add_to(fmap)
 
     if points:
@@ -484,6 +490,56 @@ def filter_alerts(
     return out
 
 
+def amr_by_country(notes) -> dict[str, list]:
+    """Reference notes (amr.AmrNote) by ISO country code. Notes for "any country" (intrinsic
+    resistance of the organism) are not geographic, so they are not drawn."""
+    out: dict[str, list] = {}
+    for n in notes:
+        for cc in sorted(n.countries - {"*"}):
+            out.setdefault(cc, []).append(n)
+    return out
+
+
+def add_amr_layer(fmap, world: dict, ref: Reference, t, country_name, dark: bool) -> None:
+    """Violet dashed outline on each country with a resistance note, the notes in its popup."""
+    by_country = amr_by_country(ref.amr_notes)
+    if not by_country:
+        return
+    folium.map.CustomPane("tt-amr", z_index=320, pointer_events=True).add_to(fmap)
+    layer = folium.FeatureGroup(name=t("amr.layer"))
+    for f in world["features"]:
+        cc = f["properties"].get("iso2")
+        notes = by_country.get(cc)
+        if not notes:
+            continue
+        items = "".join(
+            f"<li style='margin:.25rem 0'><b>{html.escape(t.disease(n.disease, ref.diseases[n.disease].name))}</b>"
+            f" · {html.escape(t('amr.kind.' + n.kind))} · {html.escape(t('amr.status.' + n.status))}<br>"
+            f"{html.escape(t.amr_field(n, 'finding'))} <i>({html.escape(n.source)}, {n.year})</i></li>"
+            for n in notes
+        )
+        body = (
+            f"<b style='color:{AMR_COLOUR}'>{html.escape(t('amr.title'))}</b> · "
+            f"<b>{html.escape(country_name(cc))}</b><ul style='padding-left:1rem;margin:.3rem 0'>{items}</ul>"
+            f"<span style='color:#4B5B70'>{html.escape(t('amr.map_note'))}</span>"
+        )
+        folium.GeoJson(
+            f,
+            pane="tt-amr",
+            style_function=lambda _f: {
+                "fillColor": AMR_COLOUR,
+                "fillOpacity": 0.16 if dark else 0.1,
+                "color": "#B79AF0" if dark else AMR_COLOUR,
+                "weight": 1.6,
+                "dashArray": "5 4",
+            },
+            highlight_function=lambda _f: {"weight": 2.6, "fillOpacity": 0.28},
+            tooltip=f"{html.escape(country_name(cc))} · {html.escape(t('amr.title'))}",
+            popup=folium.Popup(body, max_width=380),
+        ).add_to(layer)
+    layer.add_to(fmap)
+
+
 def build_world_map(
     alerts: list[OutbreakAlert],
     ref: Reference,
@@ -493,8 +549,10 @@ def build_world_map(
     today: date | None = None,
     risk_layer: tuple[str, dict, Path] | None = None,
     dark: bool = False,
+    amr_layer: bool = True,
 ) -> folium.Map:
-    """The same visual grammar as the patient map, for already-filtered reports."""
+    """The same visual grammar as the patient map, for already-filtered reports, plus the
+    known-resistance outlines (``amr_layer``)."""
     today = today or date.today()
     oldest = min((a.published for a in alerts if a.published), default=today)
     empty = Assessment(diseases=[], margin_days=0)
@@ -510,4 +568,5 @@ def build_world_map(
         recent_days=(today - oldest).days + 1,
         risk_layer=risk_layer,
         dark=dark,
+        amr_layer=amr_layer,
     )

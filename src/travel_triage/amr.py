@@ -148,7 +148,7 @@ def resistance_notes(d, patient: Patient, notes=None, country_name=lambda c: c) 
     for note in notes:
         if note.disease != d.disease.id:
             continue
-        places, idx, audit = [], [], []
+        places, idx, audit, matched = [], [], [], []
         for f in d.findings:
             if f.level.value == "not_flagged" or f.stop_index >= len(patient.route) or f.stop_index in idx:
                 continue
@@ -157,6 +157,8 @@ def resistance_notes(d, patient: Patient, notes=None, country_name=lambda c: c) 
             if stop.is_airside_transit or not note.applies_to(stop.country_code):
                 continue
             label = stop.place or country_name(stop.country_code)
+            if stop.country_code not in matched:
+                matched.append(stop.country_code)
             places.append(label)
             idx.append(f.stop_index)
             audit.append(travel_line(_stop_exposure(stop, label), when))
@@ -165,9 +167,13 @@ def resistance_notes(d, patient: Patient, notes=None, country_name=lambda c: c) 
                 AuditLine(
                     "rule",
                     "amr_reference_any" if "*" in note.countries else "amr_reference",
+                    # The countries of this trip that the row lists, by name, and how many it
+                    # lists in all: readable at a glance, unlike the full list of ISO codes.
                     {
                         "id": note.id,
-                        "countries": ", ".join(sorted(note.countries - {"*"})),
+                        "matched": ", ".join(country_name(c) for c in matched),
+                        "k": len(matched),
+                        "n": len(note.countries - {"*"}),
                         "source": note.source,
                         "year": note.year,
                     },

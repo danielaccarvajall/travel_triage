@@ -715,8 +715,8 @@
   "host.kind.triage": "Triaż",
   "host.audit.triage_hospital_abroad": "Ekspozycje: „pobyt w szpitalu za granicą w ciągu ostatnich 12 miesięcy” zaznaczony podczas triażu lub odczytany z notatek.",
   "host.audit.rule_cpe_screen": "Pobyt w dowolnym szpitalu za granicą w ciągu ostatnich 12 miesięcy + prawdopodobny pobyt przez noc = rozważ badanie przesiewowe w kierunku CPE przy przyjęciu (ramy działań UKHSA dotyczące CPE).",
-  "host.audit.amr_reference": "Tabela referencyjna oporności, wiersz {id}: kraje {countries} ({source}, {year}).",
-  "host.audit.amr_reference_any": "Tabela referencyjna oporności, wiersz {id}: dotyczy niezależnie od miejsca zakażenia ({source}, {year}).",
+  "host.audit.amr_reference": "Dopasowanie: {matched} ({k} z {n} krajów wymienionych przez {source}, {year}). Wiersz referencyjny: {id}.",
+  "host.audit.amr_reference_any": "Dotyczy niezależnie od miejsca zakażenia ({source}, {year}). Wiersz referencyjny: {id}.",
   "tag.isolate": "Izolować przy podejrzeniu",
   "tag.isolate_help": "Natychmiastowa izolacja przy podejrzeniu tej infekcji (izolatka, środki kontroli zakażeń), zgodnie z brytyjskimi wytycznymi szpitalnymi.",
   "tag.no_isolation": "Ta infekcja nie wymaga izolacji",
@@ -742,5 +742,8 @@
   "assess.isolate_diseases": "Izolować teraz w izolatce. Izolacja przy podejrzeniu: {diseases}.",
   "assess.isolation_pending": "Przed przyjęciem na oddział zadaj pytania przesiewowe w kierunku wirusowej gorączki krwotocznej (zob. 'Zapytaj pacjenta'). Izoluj teraz, jeśli choć jedna odpowiedź brzmi tak.",
   "assess.isolation_not_needed": "Niepotrzebna przy infekcjach wymienionych poniżej: w Wielkiej Brytanii nie przenoszą się z człowieka na człowieka. Standardowe środki ostrożności.",
-  "assess.isolation_why": "Powód: {criteria}."
+  "assess.isolation_why": "Powód: {criteria}.",
+  "amr.layer": "Znana oporność na środki przeciwdrobnoustrojowe",
+  "amr.legend": "Fioletowy przerywany kontur: kraj z tabeli referencyjnej oporności. Kliknij, aby zobaczyć uwagi, źródło i rok. Dane roczne na poziomie kraju: nie w czasie rzeczywistym.",
+  "amr.legend_short": "Znana oporność (dane roczne, nie w czasie rzeczywistym)"
 }

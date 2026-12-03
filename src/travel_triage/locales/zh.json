@@ -715,8 +715,8 @@
   "host.kind.triage": "分诊",
   "host.audit.triage_hospital_abroad": "暴露：分诊时勾选或从备注中读取“过去 12 个月内在境外住院”。",
   "host.audit.rule_cpe_screen": "过去 12 个月内曾在任何境外医院住院 + 可能留院过夜 = 考虑入院时进行 CPE 筛查（UKHSA 遏制 CPE 行动框架）。",
-  "host.audit.amr_reference": "耐药参考表，第 {id} 行：国家 {countries}（{source}，{year}）。",
-  "host.audit.amr_reference_any": "耐药参考表，第 {id} 行：无论在何处感染均适用（{source}，{year}）。",
+  "host.audit.amr_reference": "匹配：{matched}（{source} 列出的 {n} 个国家中的 {k} 个，{year}）。参考行：{id}。",
+  "host.audit.amr_reference_any": "无论在何处感染均适用（{source}，{year}）。参考行：{id}。",
   "tag.isolate": "疑似即隔离",
   "tag.isolate_help": "如怀疑此感染，应立即隔离（单人病房、感染控制措施），依据英国医院指南。",
   "tag.no_isolation": "此感染无需隔离",
@@ -742,5 +742,8 @@
   "assess.isolate_diseases": "立即在单人病房隔离。疑似时需隔离：{diseases}。",
   "assess.isolation_pending": "入院前请询问病毒性出血热筛查问题（见'询问患者'）。任一回答为是，立即隔离。",
   "assess.isolation_not_needed": "下列感染无需隔离：在英国不会人传人。采取标准预防措施。",
-  "assess.isolation_why": "原因：{criteria}。"
+  "assess.isolation_why": "原因：{criteria}。",
+  "amr.layer": "已知抗菌药物耐药",
+  "amr.legend": "紫色虚线轮廓：耐药参考表中的国家。点击查看提示、来源和年份。按国家的年度数据：并非实时。",
+  "amr.legend_short": "已知耐药（年度参考，并非实时）"
 }

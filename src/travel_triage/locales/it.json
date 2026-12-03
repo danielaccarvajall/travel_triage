@@ -715,8 +715,8 @@
   "host.kind.triage": "Triage",
   "host.audit.triage_hospital_abroad": "Esposizioni: «ricovero in ospedale all’estero negli ultimi 12 mesi» selezionato al triage o letto dalle note.",
   "host.audit.rule_cpe_screen": "Ricovero in qualsiasi ospedale all’estero negli ultimi 12 mesi + probabile permanenza notturna = considerare lo screening CPE al ricovero (quadro d’azione UKHSA per il contenimento dei CPE).",
-  "host.audit.amr_reference": "Tabella di riferimento delle resistenze, riga {id}: paesi {countries} ({source}, {year}).",
-  "host.audit.amr_reference_any": "Tabella di riferimento delle resistenze, riga {id}: vale ovunque sia stata contratta l’infezione ({source}, {year}).",
+  "host.audit.amr_reference": "Corrispondenza: {matched} ({k} dei {n} paesi elencati da {source}, {year}). Riga di riferimento: {id}.",
+  "host.audit.amr_reference_any": "Vale ovunque sia stata contratta l’infezione ({source}, {year}). Riga di riferimento: {id}.",
   "tag.isolate": "Isolare se sospetto",
   "tag.isolate_help": "Isolamento immediato se si sospetta questa infezione (stanza singola, misure di controllo delle infezioni), come nelle linee guida ospedaliere del Regno Unito.",
   "tag.no_isolation": "Nessun isolamento per questa infezione",
@@ -742,5 +742,8 @@
   "assess.isolate_diseases": "Isolare ora in stanza singola. Isolamento se sospetto: {diseases}.",
   "assess.isolation_pending": "Porre le domande dello screening per febbre emorragica virale prima del ricovero in reparto (vedi 'Domande al paziente'). Isolare ora se una risposta è sì.",
   "assess.isolation_not_needed": "Non necessario per le infezioni elencate sotto: nel Regno Unito non si trasmettono da persona a persona. Precauzioni standard.",
-  "assess.isolation_why": "Perché: {criteria}."
+  "assess.isolation_why": "Perché: {criteria}.",
+  "amr.layer": "Resistenza antimicrobica nota",
+  "amr.legend": "Contorno viola tratteggiato: paese della tabella di riferimento delle resistenze. Fare clic per note, fonte e anno. Dati annuali per paese: non in tempo reale.",
+  "amr.legend_short": "Resistenza nota (riferimento annuale, non in tempo reale)"
 }

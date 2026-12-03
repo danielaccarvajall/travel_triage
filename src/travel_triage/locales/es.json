@@ -715,8 +715,8 @@
   "host.kind.triage": "Triaje",
   "host.audit.triage_hospital_abroad": "Exposiciones: «ingreso hospitalario en el extranjero en los últimos 12 meses» marcado en el triaje o leído de las notas.",
   "host.audit.rule_cpe_screen": "Ingreso en cualquier hospital del extranjero en los últimos 12 meses + probable estancia de una noche = considerar cribado de CPE al ingreso (marco de actuación de UKHSA para contener las CPE).",
-  "host.audit.amr_reference": "Tabla de referencia de resistencias, fila {id}: países {countries} ({source}, {year}).",
-  "host.audit.amr_reference_any": "Tabla de referencia de resistencias, fila {id}: se aplica dondequiera que se adquiriera la infección ({source}, {year}).",
+  "host.audit.amr_reference": "Coincide: {matched} ({k} de los {n} países que recoge {source}, {year}). Fila de referencia: {id}.",
+  "host.audit.amr_reference_any": "Se aplica dondequiera que se adquiriera la infección ({source}, {year}). Fila de referencia: {id}.",
   "tag.isolate": "Aislar si se sospecha",
   "tag.isolate_help": "Aislamiento inmediato si se sospecha esta infección (habitación individual, medidas de control de infecciones), como indican las guías hospitalarias del Reino Unido.",
   "tag.no_isolation": "Esta infección no requiere aislamiento",
@@ -742,5 +742,8 @@
   "assess.isolate_diseases": "Aislar ahora en habitación individual. Requiere aislamiento si se sospecha: {diseases}.",
   "assess.isolation_pending": "Haga las preguntas del cribado de fiebre hemorrágica viral antes de ingresar en planta (vea 'Preguntar al paciente'). Aísle ahora si alguna respuesta es sí.",
   "assess.isolation_not_needed": "No es necesario para las infecciones de abajo: no se transmiten de persona a persona en el Reino Unido. Precauciones estándar.",
-  "assess.isolation_why": "Motivo: {criteria}."
+  "assess.isolation_why": "Motivo: {criteria}.",
+  "amr.layer": "Resistencia antimicrobiana conocida",
+  "amr.legend": "Contorno violeta discontinuo: país de la tabla de referencia de resistencias. Haga clic para ver las notas, la fuente y el año. Datos anuales por país: no en tiempo real.",
+  "amr.legend_short": "Resistencia conocida (referencia anual, no en tiempo real)"
 }

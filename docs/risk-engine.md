@@ -59,7 +59,7 @@ Every alert shows its audit trail: the exact record field (resource id, value, d
 
 `src/travel_triage/amr.py` adds three things. None of them changes a disease's category or tier: resistance changes how a disease is treated or tested, not how likely it is.
 
-**1. Resistance notes on the disease cards.** `config/amr_reference.toml` is a curated table: one row per known resistance problem, with the disease, the countries (ISO codes), whether it is confirmed, suspected or intrinsic, what is known, what to do differently, the source and the year of the data. A note is added to a flagged disease card for each stop where that disease matched and the country is listed (airport-only transits do not count). Each note shows its audit trail (the stay, and the table row with its source and year) and a link to the source.
+**1. Resistance notes on the disease cards.** `config/amr_reference.toml` is a curated table: one row per known resistance problem, with the disease, the countries (ISO codes), whether it is confirmed, suspected or intrinsic, what is known, what to do differently, the source and the year of the data. A note is added to a flagged disease card for each stop where that disease matched and the country is listed (airport-only transits do not count). Each note shows its audit trail: the stay, then the matched country by name with how many countries the row lists, its source and year (for example "Matched: Thailand (1 of 5 countries listed by WHO, 2025)") and a link to the source.
 
 | Row | Disease | Countries | Source (year) |
 |---|---|---|---|
@@ -73,6 +73,8 @@ Every alert shows its audit trail: the exact record field (resource id, value, d
 | `melioidosis_intrinsic` | melioidosis | any (intrinsic resistance, e.g. gentamicin) | CDC (page checked 2026) |
 
 **This is not real-time data.** Resistance surveillance (WHO Malaria Threats Map, WHO GLASS, national reports) is published about once a year, by country, months or years after the samples were taken, so the card always shows the source and the year. The data are country-level: a note does not mean resistance was found in the town the patient visited.
+
+**World maps.** The Overview map and the worldwide outbreak map outline every country in the table with a violet dashed border; its popup lists the notes with their source and year. Rows that apply to any country (intrinsic resistance) are not drawn. The legend says it is yearly reference data, not real time.
 
 **2. Recent reports that mention resistance.** A matched outbreak report whose title mentions resistance (XDR, MDR, "drug-resistant", carbapenemase...) is listed under the note, with its publisher type (official agency, travel advice or news), because news is less reliable. This is the only part that updates with the collector.
 

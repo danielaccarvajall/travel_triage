@@ -1198,8 +1198,9 @@ def risk_layer_picker(key: str, default: str | None):
     return (t(f"layer.{choice}"), layers[choice], LAYER_DIR / f"{choice}.png") if choice in layers else None
 
 
-def map_note(*, patient_route: bool = False) -> None:
-    """Show separate keys for report precision, publisher colour, and the patient route."""
+def map_note(*, patient_route: bool = False, amr: bool = False) -> None:
+    """Show separate keys for report precision, publisher colour, the patient route and, on the
+    world map, the known-resistance outlines."""
     precision = "".join(
         f"<span><i class='tt-map-symbol {shape}'></i>{esc(t('map.precision_' + shape))}</span>"
         for shape in ("city", "region", "country")
@@ -1208,6 +1209,12 @@ def map_note(*, patient_route: bool = False) -> None:
         f"<span><i class='tt-dot' style='background:{colour}'></i>{esc(t.cap('authority.' + publisher))}</span>"
         for publisher, colour in AUTHORITY_COLOURS.items()
         if publisher != "government_advisory"
+    )
+    amr_key = (
+        f"<div class='tt-map-key'><b>{esc(t('amr.layer'))}</b>"
+        f"<span><i class='tt-amr-key'></i>{esc(t('amr.legend'))}</span></div>"
+        if amr
+        else ""
     )
     route = ""
     if patient_route:
@@ -1221,7 +1228,7 @@ def map_note(*, patient_route: bool = False) -> None:
         f"<div class='tt-map-note'>{icon('info-circle')}<div>"
         f"<div class='tt-map-key'><b>{esc(t('map.precision'))}</b>{precision}</div>"
         f"<div class='tt-map-key'><b>{esc(t('map.publisher_colours'))}</b>{publishers}</div>"
-        f"{route}</div></div>",
+        f"{route}{amr_key}</div></div>",
         unsafe_allow_html=True,
     )
 
@@ -1395,7 +1402,7 @@ def render_world() -> None:
         returned_objects=[],
         key="world_map",
     )
-    map_note()
+    map_note(amr=True)
     ordered = sorted(shown, key=lambda a: a.published or date.min, reverse=True)
     rows = []
     for a in ordered:
@@ -1605,6 +1612,7 @@ def render_overview() -> None:
                 f"<span><i style='background:{AUTHORITY_COLOURS[k]}'></i>{esc(t.cap('authority.' + k))}</span>"
                 for k in ("official_agency", "secondary", "news")
             )
+            legend += f"<span><i class='tt-amr-key'></i>{esc(t('amr.legend_short'))}</span>"
             st.markdown(f"<div class='tt-dark-legend'>{legend}</div>", unsafe_allow_html=True)
         with side:
             counts: dict[str, int] = {}

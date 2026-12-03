@@ -715,8 +715,8 @@
   "host.kind.triage": "Triage",
   "host.audit.triage_hospital_abroad": "Expositionen: „Krankenhausaufenthalt im Ausland in den letzten 12 Monaten“ bei der Triage angekreuzt oder aus den Notizen gelesen.",
   "host.audit.rule_cpe_screen": "Stationär in einem Krankenhaus im Ausland in den letzten 12 Monaten + voraussichtlich Übernachtung = CPE-Screening bei Aufnahme erwägen (UKHSA-Rahmenplan zur Eindämmung von CPE).",
-  "host.audit.amr_reference": "Resistenz-Referenztabelle, Zeile {id}: Länder {countries} ({source}, {year}).",
-  "host.audit.amr_reference_any": "Resistenz-Referenztabelle, Zeile {id}: gilt unabhängig vom Ort der Ansteckung ({source}, {year}).",
+  "host.audit.amr_reference": "Treffer: {matched} ({k} von {n} Ländern, die {source} aufführt, {year}). Referenzzeile: {id}.",
+  "host.audit.amr_reference_any": "Gilt unabhängig vom Ort der Ansteckung ({source}, {year}). Referenzzeile: {id}.",
   "tag.isolate": "Bei Verdacht isolieren",
   "tag.isolate_help": "Sofortige Isolierung bei Verdacht auf diese Infektion (Einzelzimmer, Hygienemaßnahmen), wie in britischen Klinikleitlinien.",
   "tag.no_isolation": "Keine Isolierung bei dieser Infektion",
@@ -742,5 +742,8 @@
   "assess.isolate_diseases": "Jetzt im Einzelzimmer isolieren. Isolierung bei Verdacht nötig: {diseases}.",
   "assess.isolation_pending": "Vor der Aufnahme auf Station die Screeningfragen zu viralem hämorrhagischem Fieber stellen (siehe 'Patienten fragen'). Bei einem Ja jetzt isolieren.",
   "assess.isolation_not_needed": "Für die unten aufgeführten Infektionen nicht nötig: Sie werden im Vereinigten Königreich nicht von Mensch zu Mensch übertragen. Standardhygiene.",
-  "assess.isolation_why": "Grund: {criteria}."
+  "assess.isolation_why": "Grund: {criteria}.",
+  "amr.layer": "Bekannte antimikrobielle Resistenz",
+  "amr.legend": "Violette gestrichelte Umrandung: Land in der Resistenz-Referenztabelle. Klicken für Hinweise, Quelle und Jahr. Jährliche Daten auf Länderebene: keine Echtzeitdaten.",
+  "amr.legend_short": "Bekannte Resistenz (jährliche Referenz, keine Echtzeit)"
 }
