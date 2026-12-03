@@ -512,3 +512,16 @@ def test_free_text_can_be_kept_as_text_only():
     assert not [c for c in at.checkbox if c.key and c.key.startswith("ft_pick_")]
     text = " ".join(m.value for m in at.markdown)
     assert "Kept as text only" in text and "bleeding" not in at.session_state["symptoms"]
+
+
+def test_same_day_box_answers_isolation_once():
+    """Isolation is one answer for the patient (its own row), never conflicting chips per item."""
+    at = _app()
+    _load_demo(at, "sierra_leone_malaria_lassa")
+    at.button(key="assess").click().run()
+    assert not at.exception
+    box = next(m.value for m in at.markdown if m.value.startswith("<div class='tt-redflags'>"))
+    assert box.count("tt-iso-row") == 2  # isolation, then the act-today list
+    assert "Isolate now" in box and "tt-noiso" not in box
+    # Matched risks use the full page width, below both panes.
+    assert any("tt-card" in m.value for m in at.markdown)

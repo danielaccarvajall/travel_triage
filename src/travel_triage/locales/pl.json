@@ -719,7 +719,7 @@
   "host.audit.amr_reference_any": "Tabela referencyjna oporności, wiersz {id}: dotyczy niezależnie od miejsca zakażenia ({source}, {year}).",
   "tag.isolate": "Izolować przy podejrzeniu",
   "tag.isolate_help": "Natychmiastowa izolacja przy podejrzeniu tej infekcji (izolatka, środki kontroli zakażeń), zgodnie z brytyjskimi wytycznymi szpitalnymi.",
-  "tag.no_isolation": "Izolacja niepotrzebna",
+  "tag.no_isolation": "Ta infekcja nie wymaga izolacji",
   "tag.no_isolation_help": "Może szybko się pogorszyć, ale w Wielkiej Brytanii nie przenosi się z człowieka na człowieka: standardowe środki ostrożności.",
   "assess.isolate_now": "Izolować teraz",
   "assess.call_id": "Skontaktuj się teraz z oddziałem chorób zakaźnych.",
@@ -734,5 +734,13 @@
   "assess.positive_not_exclusive": "Dodatni wynik w kierunku jednej infekcji nie wyklucza pozostałych z tej listy: miej je na uwadze, dopóki nie zostaną wykluczone.",
   "assess.common_causes": "Podróż nie wyklucza częstych infekcji: rozważ też grypę lub COVID-19, gruźlicę, zapalenie płuc, zakażenia układu moczowego i skóry oraz sepsę.",
   "method.incubation": "**Okresy wylęgania.** Aplikacja stosuje najdłuższy opublikowany okres wylęgania plus {margin} dni zapasu, zgodnie z brytyjskimi wytycznymi szpitalnymi (obliczyć maksymalny okres wylęgania). To ostrożniej niż dzień, do którego około 95% przypadków ma objawy: lepiej pokazać o jedną infekcję za dużo niż jedną przeoczyć. Infekcje o długim lub zmiennym okresie wylęgania traktowane są osobno: wścieklizna (pogryzienie przez zwierzę liczy się bez względu na datę), malaria wywołana przez P. vivax i P. ovale (do 3 lat) oraz infekcje, które mogą pojawić się miesiące lub lata później, takie jak schistosomatoza, leiszmanioza trzewna i Strongyloides.",
-  "note.isolate": "IZOLOWAĆ PRZY PODEJRZENIU"
+  "note.isolate": "IZOLOWAĆ PRZY PODEJRZENIU",
+  "assess.isolation_label": "Izolacja",
+  "assess.act_list": "Działaj dziś",
+  "assess.isolation_chip_pending": "Zdecyduj teraz",
+  "assess.isolation_chip_no": "Niepotrzebna",
+  "assess.isolate_diseases": "Izolować teraz w izolatce. Izolacja przy podejrzeniu: {diseases}.",
+  "assess.isolation_pending": "Przed przyjęciem na oddział zadaj pytania przesiewowe w kierunku wirusowej gorączki krwotocznej (zob. 'Zapytaj pacjenta'). Izoluj teraz, jeśli choć jedna odpowiedź brzmi tak.",
+  "assess.isolation_not_needed": "Niepotrzebna przy infekcjach wymienionych poniżej: w Wielkiej Brytanii nie przenoszą się z człowieka na człowieka. Standardowe środki ostrożności.",
+  "assess.isolation_why": "Powód: {criteria}."
 }

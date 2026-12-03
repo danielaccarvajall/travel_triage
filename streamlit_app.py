@@ -2399,12 +2399,6 @@ if patient is not None:
         # haemorrhagic fever screen and fixed medication-safety notes (e.g. no NSAIDs).
         actions = []
         hs = assessment.hcid_screen
-        if hs is not None and hs.isolate_now:
-            actions.append(
-                f"<li>{isolation_chip(True, t, now=True)} <b>{esc(t('assess.hcid_isolate'))}</b></li>"
-            )
-        elif hs is not None:
-            actions.append(f"<li><b>{esc(t('assess.hcid_flag'))}</b></li>")
         for h in assessment.host_alerts:
             if h.priority == "immediate":
                 # Short form; the full text and its audit trail are in Tier 1 below.
@@ -2412,19 +2406,45 @@ if patient is not None:
         for code in dict.fromkeys(c for d in high for c in d.safety):
             names = ", ".join(t.disease_field(d.disease, "name") for d in high if code in d.safety)
             actions.append(f"<li><b>{esc(names)}</b>: {esc(t('safety.' + code))}</li>")
-        if flags or actions:
+        for d in flags:
+            # What to do for the patient's sake (test, call); isolation is answered once, above.
+            what = t.disease_field(d.disease, "red_flag") or (
+                t("assess.tests") + ": " + t.disease_field(d.disease, "suggested_tests")
+            )
+            call = f" <b>{esc(t('assess.call_id'))}</b>" if d.call_id_now else ""
+            actions.append(f"<li><b>{esc(t.disease_field(d.disease, 'name'))}</b>: {esc(what)}.{call}</li>")
+        if flags or actions or hs is not None:
+            # Two separate questions (clinical advice, 3 Dec 2026): could this kill the patient
+            # (the list), and must the patient be isolated (one answer for the patient, here).
+            isolating = [d for d in flags if d.isolate]
+            if hs is not None and hs.isolate_now:
+                chip = isolation_chip(True, t, now=True)
+                text = t("assess.hcid_isolate") + " " + t("assess.isolation_why", criteria=list(hs.met))
+            elif isolating:
+                names = ", ".join(t.disease_field(d.disease, "name") for d in isolating)
+                chip, text = isolation_chip(True, t, now=True), t("assess.isolate_diseases", diseases=names)
+            elif hs is not None:
+                chip = f"<span class='tt-iso-pending'>{esc(t('assess.isolation_chip_pending'))}</span>"
+                text = t("assess.isolation_pending")
+            else:
+                chip = f"<span class='tt-noiso'>{esc(t('assess.isolation_chip_no'))}</span>"
+                text = t("assess.isolation_not_needed")
+            iso_row = (
+                f"<div class='tt-iso-row'><div class='tt-iso-label'>{esc(t('assess.isolation_label'))}</div>"
+                f"<div class='tt-iso-body'>{chip}<span>{esc(text)}</span></div></div>"
+            )
+            act_row = (
+                f"<div class='tt-iso-row'><div class='tt-iso-label'>{esc(t('assess.act_list'))}</div>"
+                f"<div class='tt-iso-body'><ul>{''.join(actions)}</ul></div></div>"
+                if actions
+                else ""
+            )
             st.markdown(
                 f"<div class='tt-redflags'><div class='tt-errors-head'>{icon('alert-triangle')}"
-                f"{esc(t('assess.red_flags'))}</div><div class='tt-act-help'>{esc(t('act_today.help'))}</div><ul>"
-                + "".join(actions)
-                + "".join(
-                    f"<li>{isolation_chip(d.isolate, t, now=True)} <b>{esc(t.disease_field(d.disease, 'name'))}</b>: "
-                    + (f"<b>{esc(t('assess.call_id'))}</b> " if d.call_id_now else "")
-                    + f"{esc(t.disease_field(d.disease, 'red_flag') or t('assess.tests') + ': ' + t.disease_field(d.disease, 'suggested_tests'))}</li>"
-                    # Diseases that need isolation first: that decision comes before any test.
-                    for d in sorted(flags, key=lambda d: not d.isolate)
-                )
-                + "</ul></div>",
+                f"{esc(t('assess.red_flags'))}</div><div class='tt-act-help'>{esc(t('act_today.help'))}</div>"
+                + iso_row
+                + act_row
+                + "</div>",
                 unsafe_allow_html=True,
             )
         if not high:
@@ -2469,6 +2489,9 @@ if patient is not None:
         if read_as:
             st.caption(t("route.read_as", places="; ".join(read_as)))
 
+    # The tiers and the set-aside list use the full page width, below both panes: the
+    # case summary and GP record on the left end long before the Travel Triage Card does.
+    with st.container(key="tiers_full"):
         # ---- 7. tiers: every card open. Each keeps its category ("potential exposure identified",
         # "possible epidemiological match"...) as a label; record and medication checks show the
         # record field, the time since travel and the rule. -------------------------------------------
@@ -2479,8 +2502,14 @@ if patient is not None:
                 continue
             with st.container(key=f"tier_{n}"):
                 st.markdown(tier_head(n) + host_alerts_html(host_items, t), unsafe_allow_html=True)
-                for d in items:
-                    render_disease(d, t, compact=(n == 3))
+                # Cards side by side across the page width (2 per row; 3 for compact Tier 3), so
+                # no side of the page stays empty. Every card stays open.
+                per_row = 3 if n == 3 else 2
+                for start in range(0, len(items), per_row):
+                    cols = st.columns(per_row, gap="medium")
+                    for col, d in zip(cols, items[start : start + per_row], strict=False):
+                        with col:
+                            render_disease(d, t, compact=(n == 3))
         if not (high or low or assessment.host_alerts):
             st.markdown(
                 f"<div class='tt-group'>{esc(t('assess.none_flagged'))}</div>", unsafe_allow_html=True

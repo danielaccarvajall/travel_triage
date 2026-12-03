@@ -719,7 +719,7 @@
   "host.audit.amr_reference_any": "耐药参考表，第 {id} 行：无论在何处感染均适用（{source}，{year}）。",
   "tag.isolate": "疑似即隔离",
   "tag.isolate_help": "如怀疑此感染，应立即隔离（单人病房、感染控制措施），依据英国医院指南。",
-  "tag.no_isolation": "无需隔离",
+  "tag.no_isolation": "此感染无需隔离",
   "tag.no_isolation_help": "病情可迅速加重，但在英国不会人传人：采取标准预防措施。",
   "assess.isolate_now": "立即隔离",
   "assess.call_id": "立即联系感染科。",
@@ -734,5 +734,13 @@
   "assess.positive_not_exclusive": "一种感染检测阳性并不能排除此处列出的其他感染：在排除之前请继续考虑。",
   "assess.common_causes": "旅行并不能排除常见感染：还应考虑流感或新冠、结核病、肺炎、尿路和皮肤感染以及脓毒症。",
   "method.incubation": "**潜伏期。** 本应用采用已发表的最长潜伏期再加{margin}天余量，符合英国医院指南的要求（计算最长潜伏期）。这比约95%病例出现症状的时间更为谨慎：宁可多显示一种感染，也不要漏掉一种。潜伏期长或不固定的感染单独处理：狂犬病（无论日期，动物咬伤都计入）、间日疟和卵形疟（最长3年），以及可能在数月或数年后出现的感染，如血吸虫病、内脏利什曼病和类圆线虫病。",
-  "note.isolate": "疑似即隔离"
+  "note.isolate": "疑似即隔离",
+  "assess.isolation_label": "隔离",
+  "assess.act_list": "今天处理",
+  "assess.isolation_chip_pending": "立即决定",
+  "assess.isolation_chip_no": "无需隔离",
+  "assess.isolate_diseases": "立即在单人病房隔离。疑似时需隔离：{diseases}。",
+  "assess.isolation_pending": "入院前请询问病毒性出血热筛查问题（见'询问患者'）。任一回答为是，立即隔离。",
+  "assess.isolation_not_needed": "下列感染无需隔离：在英国不会人传人。采取标准预防措施。",
+  "assess.isolation_why": "原因：{criteria}。"
 }
