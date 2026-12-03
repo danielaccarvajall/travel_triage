@@ -152,6 +152,16 @@ class Reference:
         return set(self.settings["classification"]["must_not_miss"])
 
     @property
+    def isolate(self) -> set[str]:
+        """Diseases that need immediate isolation if suspected ([classification] isolate)."""
+        return set(self.settings["classification"].get("isolate", []))
+
+    @property
+    def call_id_now(self) -> set[str]:
+        """Diseases where Infectious Diseases is contacted without delay."""
+        return set(self.settings["classification"].get("call_id_now", []))
+
+    @property
     def exposure_required(self) -> set[str]:
         return set(self.settings["classification"].get("exposure_required", []))
 

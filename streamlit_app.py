@@ -590,6 +590,14 @@ def resistance_html(d: DiseaseAssessment, t) -> str:
     )
 
 
+def isolation_chip(isolate: bool, t, now: bool = False) -> str:
+    """'Isolate if suspected' (or 'Isolate now' in the same-day box), or 'No isolation needed'."""
+    if isolate:
+        label = t("assess.isolate_now") if now else t("tag.isolate")
+        return f"<span class='tt-iso' title='{attr(t('tag.isolate_help'))}'>{icon('door')}{esc(label)}</span>"
+    return f"<span class='tt-noiso' title='{attr(t('tag.no_isolation_help'))}'>{esc(t('tag.no_isolation'))}</span>"
+
+
 def render_disease(d: DiseaseAssessment, t, compact: bool = False) -> None:
     """One disease card. ``compact``: tighter spacing, for the two-column Tier 3 list."""
     dis = d.disease
@@ -606,6 +614,12 @@ def render_disease(d: DiseaseAssessment, t, compact: bool = False) -> None:
         if d.act_today
         else ""
     )
+    # Isolation is a separate question from "act today" (falciparum malaria is
+    # act-today but needs no isolation in the UK): its own chip, on every flagged card.
+    if d.level != Level.NOT_FLAGGED and d.isolate:
+        act += isolation_chip(True, t)
+    elif d.act_today:
+        act += isolation_chip(False, t)
     flag = (
         f"<div class='tt-flag'>{icon('alert-triangle')}<span>{esc(t.disease_field(dis, 'red_flag'))}</span></div>"
         if dis.red_flag and d.level != Level.NOT_FLAGGED
@@ -2367,13 +2381,29 @@ if patient is not None:
         )
         if not showing_card:  # while the form is open again, the case as assessed stays in view here
             st.markdown(case_summary_html(patient), unsafe_allow_html=True)
+        # Two standing reminders, always in view (clinical advice, 3 Dec 2026): one result
+        # does not end the search, and travel does not rule out common infections.
+        st.markdown(
+            "<div class='tt-remind'>"
+            + "".join(
+                f"<div>{icon('info-circle')}<span>{esc(t(k))}</span></div>"
+                for k in ("assess.positive_not_exclusive", "assess.common_causes")
+            )
+            + "</div>",
+            unsafe_allow_html=True,
+        )
 
         # ---- what to do today ------------------------------------------------------------------------
         flags = [d for d in high if d.act_today]
         # Same-day actions that are not a disease card of their own: the viral
         # haemorrhagic fever screen and fixed medication-safety notes (e.g. no NSAIDs).
         actions = []
-        if assessment.hcid_screen is not None:
+        hs = assessment.hcid_screen
+        if hs is not None and hs.isolate_now:
+            actions.append(
+                f"<li>{isolation_chip(True, t, now=True)} <b>{esc(t('assess.hcid_isolate'))}</b></li>"
+            )
+        elif hs is not None:
             actions.append(f"<li><b>{esc(t('assess.hcid_flag'))}</b></li>")
         for h in assessment.host_alerts:
             if h.priority == "immediate":
@@ -2388,8 +2418,11 @@ if patient is not None:
                 f"{esc(t('assess.red_flags'))}</div><div class='tt-act-help'>{esc(t('act_today.help'))}</div><ul>"
                 + "".join(actions)
                 + "".join(
-                    f"<li><b>{esc(t.disease_field(d.disease, 'name'))}</b>: {esc(t.disease_field(d.disease, 'red_flag') or t('assess.tests') + ': ' + t.disease_field(d.disease, 'suggested_tests'))}</li>"
-                    for d in flags
+                    f"<li>{isolation_chip(d.isolate, t, now=True)} <b>{esc(t.disease_field(d.disease, 'name'))}</b>: "
+                    + (f"<b>{esc(t('assess.call_id'))}</b> " if d.call_id_now else "")
+                    + f"{esc(t.disease_field(d.disease, 'red_flag') or t('assess.tests') + ': ' + t.disease_field(d.disease, 'suggested_tests'))}</li>"
+                    # Diseases that need isolation first: that decision comes before any test.
+                    for d in sorted(flags, key=lambda d: not d.isolate)
                 )
                 + "</ul></div>",
                 unsafe_allow_html=True,
@@ -2464,7 +2497,6 @@ if patient is not None:
                 anchor="tt-not-flagged",
             )
             st.markdown(not_flagged_html(nf, t), unsafe_allow_html=True)
-        st.info(t("assess.unrelated"), icon=":material/info:")
 
     # ---- 7. map --------------------------------------------------------------------------------------
     section("map-2", t("map.header"), "teal", "8", t("map.hint"), anchor="tt-map")
@@ -2541,6 +2573,7 @@ with st.expander(t("tab.method"), icon=":material/menu_book:"):
             margin=margin,
         )
     )
+    st.markdown(t("method.incubation", margin=margin))
 footer()
 
 if st.session_state.scroll_to:

@@ -212,6 +212,8 @@ def build_note(
                 head += f" ({t('level.insufficient')})"
             if d.act_today:
                 head += f" - {t('note.act_today')}"
+            if d.isolate:
+                head += f" - {t('note.isolate')}"
             sec.lines.append(f"## {head}")
             sec.lines += [f"- {r}" for r in _best_reasons(d, t)]
             if d.disease.red_flag:

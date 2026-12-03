@@ -136,6 +136,11 @@ class DiseaseAssessment:
     # (amr.ResistanceSignal). They change treatment and testing, never the level or tier.
     resistance: list = field(default_factory=list)
     resistance_signals: list = field(default_factory=list)
+    # Immediate isolation if suspected ([classification] isolate). A separate question
+    # from "act today": falciparum malaria is act-today but needs no isolation in the UK.
+    isolate: bool = False
+    # Contact Infectious Diseases without delay ([classification] call_id_now).
+    call_id_now: bool = False
 
     @property
     def reasons(self) -> list[Reason]:
@@ -233,6 +238,14 @@ class HcidScreen:
     days_since: int | None  # days from leaving the most recent of those stops to onset
     off_season: list[str] = field(default_factory=list)  # names of diseases out of their peak season
     source: str = ""
+    # Possible-VHF criteria the record already meets ("outbreak", "rural", "bats_caves",
+    # "tick", "livestock"): the app then says "isolate now" instead of asking.
+    met: list[str] = field(default_factory=list)
+    met_diseases: list[str] = field(default_factory=list)  # disease ids those criteria point at
+
+    @property
+    def isolate_now(self) -> bool:
+        return bool(self.met)
 
 
 @dataclass
@@ -638,7 +651,10 @@ def assess(
                 f.level = level
 
         safety = list(ref.settings.get("safety", {}).get(did, []))
-        results.append(DiseaseAssessment(disease, level, findings, symptoms, exposures, mnm, extra, safety))
+        d_out = DiseaseAssessment(disease, level, findings, symptoms, exposures, mnm, extra, safety)
+        d_out.isolate = did in ref.isolate
+        d_out.call_id_now = did in ref.call_id_now
+        results.append(d_out)
 
     # "Rule out malaria" only when the route also has a malaria link.
     malaria_link = any(d.disease.id.startswith("malaria") and d.findings for d in results)
@@ -647,6 +663,21 @@ def assess(
             d.safety.remove("rule_out_malaria")
 
     out = Assessment(results, margin, hcid_screen(patient, route, alerts, ref, country_name))
+    # A possible viral haemorrhagic fever (PHE criteria met by the record): the card of
+    # the disease the criterion points at moves to Tier 1 (isolate now), even when it
+    # was out of season or had only a weak link. It is never hidden.
+    hs = out.hcid_screen
+    if hs is not None and hs.met_diseases:
+        for d in results:
+            if d.disease.id not in hs.met_diseases:
+                continue
+            if d.level == Level.NOT_FLAGGED:
+                d.level = Level.LOW
+                for f in d.findings:
+                    if f.timing not in (Timing.TOO_EARLY, Timing.TOO_LATE):
+                        f.level = Level.LOW
+            d.escalated_by.append("vhf_criteria")
+            d.modifiers.append(Reason("vhf_criteria", "for", {"criteria": list(hs.met)}))
     # GP record (FHIR): medication, laboratory and host rules. An "immediate" alert
     # makes the disease it names "act today" when the engine already rates it a
     # potential exposure; it never raises the category itself.
@@ -690,6 +721,17 @@ def hcid_screen(
         return None
     window = cfg.get("window_days", 21)
     when = patient.onset or patient.seen_on
+    filo = set(cfg.get("filovirus_countries", []))
+    criteria = cfg.get("criteria", {})
+    met: list[str] = []
+    met_diseases: list[str] = []
+
+    def meet(code: str, did: str) -> None:
+        if code not in met:
+            met.append(code)
+        if did not in met_diseases:
+            met_diseases.append(did)
+
     stops, names, off_season, gaps = [], [], [], []
     for i, stop in enumerate(route):
         if stop.is_airside_transit:
@@ -704,10 +746,17 @@ def hcid_screen(
             if did not in ref.diseases:
                 continue
             area = ref.endemic.get(did)
-            endemic = bool(area and stop.country_code in area.countries)
+            endemic = bool(area and stop.country_code in area.countries) or (
+                did in ("ebola", "marburg") and stop.country_code in filo
+            )
             reported = any(e.counts_as_case_report for e in match_alerts(did, stop, i, alerts, ref))
             if endemic or reported:
                 found.append(did)
+                if reported:
+                    meet("outbreak", did)
+                for exposure, diseases in criteria.items():
+                    if did in diseases and exposure in patient.exposures:
+                        meet(exposure, did)
                 if (
                     endemic
                     and ref.in_season(did, stop.country_code, months_between(stop.arrived, stop.left))
@@ -727,4 +776,6 @@ def hcid_screen(
         min(gaps) if gaps else None,
         sorted(set(off_season)),
         cfg.get("source", ""),
+        met,
+        met_diseases,
     )

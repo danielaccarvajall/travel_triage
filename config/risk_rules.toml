@@ -55,7 +55,18 @@ yellow_fever = 2300
 [classification]
 # Diseases where missing the diagnosis can kill within days or needs
 # isolation: a lower bar for HIGH (see rules.py).
-must_not_miss = ["malaria_pf", "ebola", "marburg", "lassa", "cchf", "mening", "yellow_fever", "mers", "h5n1", "hat_rhodesiense", "plague", "nipah", "rvf", "diphtheria"]
+must_not_miss = ["malaria_pf", "lepto", "ebola", "marburg", "lassa", "cchf", "mening", "yellow_fever", "mers", "h5n1", "hat_rhodesiense", "plague", "nipah", "rvf", "diphtheria"]
+# "Do not delay contacting Infectious Diseases with suspected cases of" these
+# (UK hospital guideline "Fever in the returned traveller": falciparum malaria,
+# leptospirosis, viral haemorrhagic fevers). Shown in the same-day box.
+call_id_now = ["malaria_pf", "lepto", "ebola", "marburg", "lassa", "cchf"]
+# Immediate patient isolation if suspected. A separate question from "could this
+# kill the patient": falciparum malaria can, but it does not spread from person to
+# person in the UK (no Anopheles vectors), so it needs no isolation. From the
+# hospital guideline's red list (viral haemorrhagic fevers, MERS, influenza, rabies,
+# typhoid/paratyphoid, meningitis) plus diseases whose UKHSA guidance asks for
+# isolation (measles: airborne; mpox; diphtheria: droplet; Nipah; pneumonic plague).
+isolate = ["ebola", "marburg", "lassa", "cchf", "mers", "h5n1", "rabies", "typhoid", "mening", "measles", "mpox", "diphtheria", "nipah", "plague"]
 # Spread person-to-person or by a specific contact: an outbreak in the
 # country is not enough for HIGH without a matching exposure (UK ACDP viral
 # haemorrhagic fever risk assessment works the same way).
@@ -70,11 +81,26 @@ generic_symptoms = ["fever", "chills", "headache", "myalgia", "fatigue", "vomiti
 # fever risk assessment): fever within `window_days` of leaving a country where
 # one of these diseases is endemic or reported. The screen is always shown in
 # that case, whatever the season (Lassa peaks December-April in Nigeria but
-# occurs all year): the season only changes the wording. Answering yes to any
-# question means isolate and follow the UKHSA VHF algorithm.
+# occurs all year): the season only changes the wording.
+#
+# Possible VHF (PHE definition, as used in the UK hospital guideline "Fever in
+# the returned traveller"): fever within 21 days of leaving a VHF area AND at
+# least one of: a current VHF outbreak in the area; lived or worked in basic rural
+# conditions where Lassa is endemic; caves, mines, bats, primates or antelopes
+# where Marburg/Ebola is endemic; a tick bite (or crushed a tick) or close
+# involvement in animal slaughter where CCHF is endemic. When the record already
+# meets one (an outbreak report, or the matching exposure ticked), the app says
+# "isolate now" instead of asking. Contact with someone ill or dead with a
+# suspected VHF (for example at a funeral) is asked as well (UKHSA algorithm).
 [hcid_screen]
 diseases = ["lassa", "ebola", "marburg", "cchf"]
 window_days = 21
+# Countries treated as Marburg/Ebola areas for this screen only (no disease card
+# is made from this list). Marburg: WHO fact sheet (reference table). Ebola:
+# countries with past outbreaks in the WHO Ebola disease fact sheet. Provisional.
+filovirus_countries = ["AO", "CD", "CG", "CI", "GA", "GH", "GN", "GQ", "KE", "LR", "RW", "SL", "SS", "TZ", "UG"]
+# Exposure (risk_rules [exposures]) that meets a criterion, and where it counts.
+criteria = { rural = ["lassa"], bats_caves = ["ebola", "marburg"], tick = ["cchf"], livestock = ["cchf"] }
 trigger_symptoms = ["fever", "chills"]
 source = "https://www.gov.uk/government/publications/viral-haemorrhagic-fever-acdp-algorithm-and-guidance-on-management-of-patients"
 
