@@ -8,6 +8,7 @@
   "sidebar.demo": "Demo patients (synthetic)",
   "sidebar.demo_none": "— enter a new patient —",
   "sidebar.demo_group": "Which demo patients",
+  "sidebar.demo_group_showcase": "Main demo",
   "sidebar.demo_group_brief": "Brief ({n})",
   "sidebar.demo_group_more": "More cases ({n})",
   "sidebar.demo_load": "Load demo",

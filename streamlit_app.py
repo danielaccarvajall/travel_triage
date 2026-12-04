@@ -218,7 +218,7 @@ def init_state() -> None:
     st.session_state.setdefault("ft_kept", set())
     st.session_state.setdefault("problems", [])
     st.session_state.setdefault("editing", False)  # form shown again over the results ("Edit")
-    st.session_state.setdefault("demo_group", "brief")  # which demo patients the picker lists
+    st.session_state.setdefault("demo_group", "showcase")  # which demo patients the picker lists
     st.session_state.setdefault("tour_step", None)  # guided demo: current step, or None
     st.session_state.setdefault("scroll_to", None)
     st.session_state.setdefault("view", "overview")  # the surveillance overview is the home page
@@ -969,7 +969,14 @@ init_state()
 keep_form_state()
 # Demo patients in two groups: the brief's four scenarios and control first, then the
 # earlier cases (other diseases, the stopover prompt, the guided demo patient).
-demo_groups = {"brief": load_brief_scenarios(), "more": load_demo_cases()}
+# The showcase case (marked `showcase` in demo_cases.json) comes first, in its own group,
+# and is selected when the app opens: one patient that shows the main features for a demo.
+_more_cases = load_demo_cases()
+demo_groups = {
+    "showcase": [c for c in _more_cases if c.get("showcase")],
+    "brief": load_brief_scenarios(),
+    "more": [c for c in _more_cases if not c.get("showcase")],
+}
 demo_cases = {c["id"]: c for cases in demo_groups.values() for c in cases}
 st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
@@ -1046,9 +1053,12 @@ with st.sidebar:
         label_visibility="collapsed",
         width="stretch",
     )
-    demo_ids = [c["id"] for c in demo_groups[st.session_state.demo_group or "brief"]]
+    demo_ids = [c["id"] for c in demo_groups[st.session_state.demo_group or "showcase"]]
     if st.session_state.get("demo_choice") not in demo_ids:
-        st.session_state.demo_choice = None
+        # The showcase group is ready to load; the other groups start with no choice.
+        st.session_state.demo_choice = (
+            demo_ids[0] if (st.session_state.demo_group or "showcase") == "showcase" else None
+        )
     demo_id = st.selectbox(
         t("sidebar.demo"),
         demo_ids,
