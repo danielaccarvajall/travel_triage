@@ -744,7 +744,13 @@
   "assess.isolation_not_needed": "Non nécessaire pour les infections ci-dessous : elles ne se transmettent pas de personne à personne au Royaume-Uni. Précautions standard.",
   "assess.isolation_why": "Pourquoi : {criteria}.",
   "amr.layer": "Résistance antimicrobienne connue",
-  "amr.legend": "Hachures violettes : pays de la table de référence des résistances. Cliquez pour voir les notes, chacune avec l’année de sa source. Données de référence, pas en temps réel. Les rapports d’épidémie sont dessinés par-dessus.",
-  "amr.legend_short": "Résistance connue (données de référence, année de la source indiquée ; pas en temps réel)",
-  "reason.exposure_needed": "Ne s’attrape que par une exposition précise ({exposures}) et aucune n’a été enregistrée, donc écartée. Posez la question."
+  "amr.legend": "Hachures violettes : pays de la table de référence des résistances, où le traitement peut échouer ou un test peut manquer l’infection. Survolez-le pour un résumé ; cliquez pour les notes, que faire, la source et l’année. Données de référence, pas en temps réel. Les rapports d’épidémie sont dessinés par-dessus.",
+  "amr.legend_short": "Hachures violettes : résistance connue (le traitement peut échouer ou un test peut la manquer). Survolez pour un résumé, cliquez pour les détails. Données de référence avec l’année de la source, pas en temps réel",
+  "reason.exposure_needed": "Ne s’attrape que par une exposition précise ({exposures}) et aucune n’a été enregistrée, donc écartée. Posez la question.",
+  "map.pop_reports": "rapports d’épidémie ({n})",
+  "map.pop_resistance": "résistance connue ({n})",
+  "map.pop_action": "que faire",
+  "map.pop_click": "cliquez pour les détails",
+  "map.amr_known": "résistance connue",
+  "map.reports_tip": "rapports d’épidémie"
 }

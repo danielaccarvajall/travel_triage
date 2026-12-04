@@ -229,6 +229,30 @@ def test_world_map_outlines_resistance_countries(ref):
     assert "tt-amr" not in plain
 
 
+def test_world_map_popups_are_structured_and_resistance_explains_itself(ref):
+    """The click popup of a country: a fixed header, known resistance first in its own block,
+    then every report grouped by disease (none cut), inside a body that scrolls. Hovering a
+    hatched country says what the resistance means, not only that there is one."""
+    from travel_triage.mapview import build_world_map
+
+    t = Translator("en")
+    reports = [alert("dengue", "BR", days, alert_id=days) for days in range(1, 9)] + [
+        alert("zika", "BR", 3, alert_id=99)
+    ]
+    html = build_world_map(reports, ref, t, tiles=False, dark=True).get_root().render()
+    assert ".tt-pop-body{max-height:290px;overflow-y:auto" in html
+    head = html.index("tt-pop-head")
+    resistance = html.index(t.cap("map.pop_resistance", n=1), head)
+    outbreaks = html.index(t.cap("map.pop_reports", n=9), head)
+    assert resistance < outbreaks  # resistance first, in its own block
+    assert html.count("dengue in BR") == 8  # every report, none hidden
+    assert "dengue <span class='tt-pop-muted'>(8)</span>" in html.replace("Dengue", "dengue")
+    # Hover: what the violet hatching means, per disease, and how to see more.
+    assert t.cap("map.amr_known") in html and t("amr.kind.drug") in html and t.cap("map.pop_click") in html
+    # A hatched country without reports: same layout, with what to do and a linked source.
+    assert t.cap("map.pop_action") in html and "who.int" in html
+
+
 @pytest.mark.parametrize("lang", ["en", "es", "ar"])
 def test_note_and_map_show_resistance(ref, lang):
     t = Translator(lang)

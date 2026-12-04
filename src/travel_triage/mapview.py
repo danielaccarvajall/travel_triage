@@ -68,6 +68,36 @@ DARK_CSS = (
     ".leaflet-control-attribution{background:rgba(10,28,46,.7)!important;color:#9FB3C8}"
     ".leaflet-control-attribution a{color:#7FD6CB}</style>"
 )
+# Popups and tooltips, on both map styles. One layout for every popup: a fixed header
+# (place, what is inside) and a body that scrolls inside the popup, so a country with
+# many reports never grows taller than the map. Text is at least 14.5px (legibility rule).
+POPUP_CSS = (
+    "<style>"
+    ".leaflet-tooltip{font:14.5px/1.4 'DM Sans',system-ui,sans-serif;color:#1B2A3A;width:max-content;max-width:340px;white-space:normal}"
+    ".leaflet-tooltip *{white-space:normal}"
+    ".tt-tip-amr{display:block;margin-top:3px;padding-left:7px;border-left:3px solid #6D3FB5}"
+    ".tt-tip-rep{display:block;margin-top:3px;padding-left:7px;border-left:3px solid #4B5B70}"
+    ".tt-tip-hint{display:block;margin-top:3px;color:#4B5B70}"
+    ".tt-pop{font:14.5px/1.4 'DM Sans',system-ui,sans-serif;color:#1B2A3A}"
+    ".tt-pop a{color:#1f5fa8}"
+    ".tt-pop-head{padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid #E6DFD3}"
+    ".tt-pop-head b{font-size:16px}"
+    ".tt-pop-sum{color:#4B5B70}"
+    ".tt-pop-body{max-height:290px;overflow-y:auto;padding-right:6px}"
+    ".tt-pop-sec{margin:0 0 10px}"
+    ".tt-pop-h{font-weight:700;margin:0 0 4px}"
+    ".tt-pop-amr{border-left:4px solid #6D3FB5;background:#F4EFFB;padding:6px 8px;border-radius:4px}"
+    ".tt-pop-amr .tt-pop-h{color:#6D3FB5}"
+    ".tt-pop-note{margin:0 0 7px}"
+    ".tt-pop-chip{display:inline-block;padding:0 7px;margin:1px 2px 1px 0;border-radius:10px;"
+    "background:#6D3FB5;color:#fff;font-weight:600}"
+    ".tt-pop-chip.o{background:#fff;color:#6D3FB5;border:1px solid #6D3FB5}"
+    ".tt-pop-muted{color:#4B5B70}"
+    ".tt-pop-dis{font-weight:700;margin:6px 0 2px}"
+    ".tt-pop-rep{margin:0 0 6px;padding-left:14px;position:relative}"
+    ".tt-pop-rep i{position:absolute;left:0;top:.45em;width:9px;height:9px;border-radius:50%}"
+    "</style>"
+)
 TILES_URL = ESRI.format("World_Light_Gray_Base")
 LABELS_URL = ESRI.format("World_Light_Gray_Reference")
 DARK_TILES_URL = ESRI.format("World_Dark_Gray_Base")
@@ -149,20 +179,100 @@ def alerts_for_map(
     return out
 
 
-def _popup(a: OutbreakAlert, place, t, country_name) -> str:
-    level = ""
+def _report_row(a: OutbreakAlert, place, t, country_name, show_place: bool) -> str:
+    """One report, three short lines: date and publisher; the linked title; how far to trust
+    it (publisher type, how the place was found, status, the source's own level)."""
+    colour = AUTHORITY_COLOURS.get(a.source_authority, "#888")
+    facts = [cap(t("authority." + a.source_authority))]
+    if show_place:
+        facts.append(place.display_label(country_name))
+    facts += [t("basis." + place.basis), f"{t('evidence.status').lower()}: {t('status.' + a.status)}"]
     if a.severity:
-        level = f"<br>{html.escape(t('evidence.level'))}: {html.escape(a.severity)}"
-        if a.level_scale:
-            level += f" <i>({html.escape(a.level_scale)})</i>"
+        level = f"{t('evidence.level').lower()}: {a.severity}"
+        facts.append(level + (f" ({a.level_scale})" if a.level_scale else ""))
     return (
-        f"<div dir='{t.direction}'>"
-        f"<b>{italic_html(html.escape(t.disease(a.disease_id, a.disease_name or '')))}</b><br>"
-        f"{html.escape(place.display_label(country_name))} · <i>{html.escape(cap(t('basis.' + place.basis)))}</i><br>"
-        f"{html.escape(a.source_label)} · {html.escape(cap(t('authority.' + a.source_authority)))}{level}<br>"
-        f"{t('map.published')}: {a.published or '?'} · {t('evidence.status')}: {html.escape(cap(t('status.' + a.status)))}<br>"
-        f"<a href='{html.escape(a.url)}' target='_blank' rel='noopener'>{html.escape(a.title[:120])}</a></div>"
+        f"<div class='tt-pop-rep'><i style='background:{colour}'></i>"
+        f"<b>{a.published or '?'}</b> · {html.escape(a.source_label)}<br>"
+        f"<a href='{html.escape(a.url)}' target='_blank' rel='noopener'>{html.escape(a.title[:120])}</a><br>"
+        f"<span class='tt-pop-muted'>{html.escape(' · '.join(facts))}</span></div>"
     )
+
+
+def _reports_section(
+    items: list[tuple[OutbreakAlert, object]], t, country_name, show_place: bool = False
+) -> str:
+    """Every report of one place, grouped by disease: the disease with the newest report
+    first, newest report first inside each disease. Nothing is cut: the popup body scrolls."""
+    groups: dict[str, list[tuple[OutbreakAlert, object]]] = {}
+    for a, p in {a.alert_id: (a, p) for a, p in items}.values():
+        groups.setdefault(a.disease_id or a.disease_name or "?", []).append((a, p))
+    for g in groups.values():
+        g.sort(
+            key=lambda ap: (ap[0].published or date.min, -AUTHORITY_RANK.get(ap[0].source_authority, 9)),
+            reverse=True,
+        )
+    order = sorted(groups.values(), key=lambda g: g[0][0].published or date.min, reverse=True)
+    body = "".join(
+        f"<div class='tt-pop-dis'>{italic_html(html.escape(t.disease(g[0][0].disease_id, g[0][0].disease_name or '')))}"
+        f" <span class='tt-pop-muted'>({len(g)})</span></div>"
+        + "".join(_report_row(a, p, t, country_name, show_place) for a, p in g)
+        for g in order
+    )
+    n = sum(len(g) for g in order)
+    return f"<div class='tt-pop-sec'><div class='tt-pop-h'>{html.escape(t.cap('map.pop_reports', n=n))}</div>{body}</div>"
+
+
+def _amr_section(notes, ref: Reference, t) -> str:
+    """Known resistance, as its own violet block: per note the disease, what it means (treatment
+    may fail / test may miss it), confirmed or suspected, the finding, what to do, source and year."""
+    rows = "".join(
+        f"<div class='tt-pop-note'><b>{italic_html(html.escape(t.disease(n.disease, ref.diseases[n.disease].name if n.disease in ref.diseases else n.disease)))}</b><br>"
+        f"<span class='tt-pop-chip'>{html.escape(cap(t('amr.kind.' + n.kind)))}</span>"
+        f"<span class='tt-pop-chip o'>{html.escape(cap(t('amr.status.' + n.status)))}</span><br>"
+        f"{italic_html(html.escape(t.amr_field(n, 'finding')))}<br>"
+        f"<b>{html.escape(t.cap('map.pop_action'))}:</b> {italic_html(html.escape(t.amr_field(n, 'action')))}<br>"
+        f"<a href='{html.escape(n.source_url)}' target='_blank' rel='noopener'>{html.escape(n.source)}, {n.year}</a></div>"
+        for n in notes
+    )
+    return (
+        f"<div class='tt-pop-sec tt-pop-amr'><div class='tt-pop-h'>{html.escape(t.cap('map.pop_resistance', n=len(notes)))}</div>"
+        f"{rows}<span class='tt-pop-muted'>{html.escape(t('amr.map_note'))}</span></div>"
+    )
+
+
+def _popup_html(title: str, sections: list[str], summary: list[str], t) -> str:
+    """Fixed header (place and what the popup holds) above a scrolling body."""
+    sub = f"<br><span class='tt-pop-sum'>{html.escape(' · '.join(summary))}</span>" if summary else ""
+    return (
+        f"<div class='tt-pop' dir='{t.direction}'><div class='tt-pop-head'><b>{html.escape(title)}</b>{sub}</div>"
+        f"<div class='tt-pop-body'>{''.join(sections)}</div></div>"
+    )
+
+
+def _amr_tooltip(notes, ref: Reference, t) -> str:
+    """Hover text for known resistance: one line per disease with what it means, e.g.
+    'Malaria (P. falciparum): treatment may fail · test may miss it'."""
+    kinds: dict[str, list[str]] = {}
+    for n in notes:
+        name = t.disease(n.disease, ref.diseases[n.disease].name if n.disease in ref.diseases else n.disease)
+        k = t("amr.kind." + n.kind)
+        if k not in kinds.setdefault(name, []):
+            kinds[name].append(k)
+    lines = "<br>".join(
+        f"{italic_html(html.escape(d))}: {html.escape(' · '.join(k))}" for d, k in kinds.items()
+    )
+    return f"<span class='tt-tip-amr'><b>{html.escape(t.cap('map.amr_known'))}</b><br>{lines}</span>"
+
+
+def _reports_tooltip(diseases, t) -> str:
+    return (
+        f"<span class='tt-tip-rep'><b>{html.escape(t.cap('map.reports_tip'))}</b><br>"
+        f"{italic_html(html.escape(', '.join(diseases)))}</span>"
+    )
+
+
+def _tooltip(title: str, t, extra: str = "") -> str:
+    return f"<b>{html.escape(title)}</b>{extra}<span class='tt-tip-hint'>{html.escape(t.cap('map.pop_click'))}</span>"
 
 
 def build_map(
@@ -188,6 +298,7 @@ def build_map(
     colours change: the same reports, places and symbols are drawn.
     """
     fmap = folium.Map(location=[20, 10], zoom_start=2, tiles=None, control_scale=True, world_copy_jump=True)
+    fmap.get_root().header.add_child(folium.Element(POPUP_CSS))
     if dark:
         fmap.get_root().header.add_child(folium.Element(DARK_CSS))
     base_tiles = None
@@ -283,14 +394,12 @@ def build_map(
         is_city = precision == "city"
         used = any(a.alert_id in flagged for a, _ in items)
         place_label = items[0][1].display_label(country_name)
-        unique = {a.alert_id: (a, p) for a, p in items}.values()
-        latest = sorted(unique, key=lambda ap: ap[0].published or date.min, reverse=True)
-        body = "<hr style='margin:4px 0'>".join(_popup(a, p, t, country_name) for a, p in latest[:5])
-        if len(latest) > 5:
-            body += f"<br><i>{html.escape(t('evidence.more', n=len(latest) - 5))}</i>"
         diseases = sorted({t.disease(a.disease_id, a.disease_name) for a, _ in items if a.disease_name})
-        tooltip = f"{place_label} ({t('basis.' + items[0][1].basis)}): {', '.join(diseases)}"
-        popup = folium.Popup(body, max_width=340)
+        body = _popup_html(
+            place_label, [_reports_section(items, t, country_name)], [cap(t("basis." + items[0][1].basis))], t
+        )
+        tooltip = _tooltip(place_label, t, _reports_tooltip(diseases, t))
+        popup = folium.Popup(body, max_width=380, min_width=320)
         if is_city:
             if dark:  # a soft halo so the points glow on the dark background
                 folium.CircleMarker(
@@ -337,17 +446,19 @@ def build_map(
         def country_place(a, cc=cc):
             return next(p for p in a.places if p.country_code == cc and p.precision == "country")
 
-        uniq = list({a.alert_id: a for a in items}.values())
-        body = "<hr style='margin:4px 0'>".join(
-            _popup(a, country_place(a), t, country_name)
-            for a in sorted(uniq, key=lambda a: a.published or date.min, reverse=True)[:6]
-        )
-        tooltip = f"{country_name(cc)}: {', '.join(diseases)}"
+        sections = [_reports_section([(a, country_place(a)) for a in items], t, country_name)]
+        tip_extra = _reports_tooltip(diseases, t)
         if cc in amr_countries:
             # The report shading sits on top of the resistance hatching here, so its popup
-            # carries the resistance notes too: one click shows both.
-            body += "<hr style='margin:6px 0'>" + amr_popup_html(cc, amr_countries[cc], ref, t, country_name)
-            tooltip += f" · {t('amr.title')}"
+            # carries the resistance notes too, first and in their own block: one click shows both.
+            sections.insert(0, _amr_section(amr_countries[cc], ref, t))
+            tip_extra = _amr_tooltip(amr_countries[cc], ref, t) + tip_extra
+        n_reports = len({a.alert_id for a in items})
+        summary = ([t.cap("map.pop_resistance", n=len(amr_countries[cc]))] if cc in amr_countries else []) + [
+            t.cap("map.pop_reports", n=n_reports)
+        ]
+        body = _popup_html(country_name(cc), sections, summary, t)
+        tooltip = _tooltip(country_name(cc), t, tip_extra)
         if cc in polygons:
             folium.GeoJson(
                 polygons[cc],
@@ -359,7 +470,7 @@ def build_map(
                     "fillOpacity": 0.12 if show_all else 0.22,
                 },
                 tooltip=tooltip,
-                popup=folium.Popup(body, max_width=340),
+                popup=folium.Popup(body, max_width=380, min_width=320),
             ).add_to(country_layer)
         else:  # small countries missing from the 1:110m borders file
             loc = next((s for s in patient.route if s.country_code == cc and s.lat is not None), None)
@@ -373,7 +484,7 @@ def build_map(
                     fill=True,
                     fill_opacity=0.25,
                     tooltip=tooltip,
-                    popup=folium.Popup(body, max_width=340),
+                    popup=folium.Popup(body, max_width=380, min_width=320),
                 ).add_to(country_layer)
     country_layer.add_to(fmap)
     precise_layer.add_to(fmap)
@@ -382,18 +493,14 @@ def build_map(
     route_layer = folium.FeatureGroup(name=t("map.layer_route"))
     # Resistance notes (amr.py) of the flagged diseases, by stop: a violet ring on the stop
     # and the notes in its popup, so known resistance is seen where the patient was.
-    amr_by_stop: dict[int, list[str]] = {}
+    amr_by_stop: dict[int, list] = {}
     for d in assessment.diseases:
         if d.level == Level.NOT_FLAGGED:
             continue
-        name = t.disease(d.disease.id, d.disease.name)
         for r in getattr(d, "resistance", []):
             for idx in r.stop_indices:
-                amr_by_stop.setdefault(idx, []).append(
-                    f"<b>{html.escape(name)}</b> · {html.escape(t('amr.kind.' + r.note.kind))}: "
-                    f"{html.escape(t.amr_field(r.note, 'finding'))} "
-                    f"<i>({html.escape(r.note.source)}, {r.note.year})</i>"
-                )
+                if r.note not in amr_by_stop.setdefault(idx, []):
+                    amr_by_stop[idx].append(r.note)
     points = []
     for i, s in enumerate(patient.route, start=1):
         if s.lat is None:
@@ -407,17 +514,24 @@ def build_map(
         ring = f"0 0 0 4px {AMR_COLOUR}," if notes else ""
         popup = (
             folium.Popup(
-                f"<b>{i}. {label}</b><br><b style='color:{AMR_COLOUR}'>{html.escape(t('amr.title'))}</b><br>"
-                + "<br>".join(notes)
-                + f"<br><span style='color:#4B5B70'>{html.escape(t('amr.map_note'))}</span>",
-                max_width=360,
+                _popup_html(
+                    f"{i}. {s.place or country_name(s.country_code)}", [_amr_section(notes, ref, t)], [], t
+                ),
+                max_width=380,
+                min_width=320,
             )
             if notes
             else None
         )
         folium.Marker(
             [s.lat, s.lon],
-            tooltip=f"{i}. {label} ({kind}) {dates}" + (f" · {html.escape(t('amr.title'))}" if notes else ""),
+            tooltip=f"<b>{i}. {label}</b> ({kind}) {dates}"
+            + (
+                _amr_tooltip(notes, ref, t)
+                + f"<span class='tt-tip-hint'>{html.escape(t.cap('map.pop_click'))}</span>"
+                if notes
+                else ""
+            ),
             popup=popup,
             icon=folium.DivIcon(
                 html=(
@@ -509,17 +623,10 @@ def amr_by_country(notes) -> dict[str, list]:
 
 
 def amr_popup_html(cc: str, notes, ref: Reference, t, country_name) -> str:
-    """The resistance notes of one country, for a popup: disease, kind, status, finding, source and year."""
-    items = "".join(
-        f"<li style='margin:.25rem 0'><b>{html.escape(t.disease(n.disease, ref.diseases[n.disease].name))}</b>"
-        f" · {html.escape(t('amr.kind.' + n.kind))} · {html.escape(t('amr.status.' + n.status))}<br>"
-        f"{html.escape(t.amr_field(n, 'finding'))} <i>({html.escape(n.source)}, {n.year})</i></li>"
-        for n in notes
-    )
-    return (
-        f"<b style='color:{AMR_COLOUR}'>{html.escape(t('amr.title'))}</b> · "
-        f"<b>{html.escape(country_name(cc))}</b><ul style='padding-left:1rem;margin:.3rem 0'>{items}</ul>"
-        f"<span style='color:#4B5B70'>{html.escape(t('amr.map_note'))}</span>"
+    """The resistance notes of one country, for a popup: disease, kind, status, finding, what
+    to do, source and year."""
+    return _popup_html(
+        country_name(cc), [_amr_section(notes, ref, t)], [t.cap("map.pop_resistance", n=len(notes))], t
     )
 
 
@@ -556,8 +663,8 @@ def add_amr_layer(fmap, world: dict, ref: Reference, t, country_name, dark: bool
                 "opacity": 0.6,
             },
             highlight_function=lambda _f: {"weight": 1.6, "opacity": 1},
-            tooltip=f"{html.escape(country_name(cc))} · {html.escape(t('amr.title'))}",
-            popup=folium.Popup(amr_popup_html(cc, notes, ref, t, country_name), max_width=380),
+            tooltip=_tooltip(country_name(cc), t, _amr_tooltip(notes, ref, t)),
+            popup=folium.Popup(amr_popup_html(cc, notes, ref, t, country_name), max_width=380, min_width=320),
         ).add_to(layer)
     layer.add_to(fmap)
 

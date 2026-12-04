@@ -675,7 +675,13 @@
   "assess.isolation_not_needed": "Not needed for the infections listed below: they do not spread from person to person in the UK. Standard precautions.",
   "assess.isolation_why": "Why: {criteria}.",
   "amr.layer": "Known antimicrobial resistance",
-  "amr.legend": "Violet hatching: a country in the resistance reference table. Click it for the notes, each with the year of its source. Reference data, not real time. Outbreak reports are drawn on top.",
-  "amr.legend_short": "Known resistance (reference data, source year shown; not real time)",
-  "reason.exposure_needed": "Caught only through a specific exposure ({exposures}), and none was recorded, so set aside. Ask about it."
+  "amr.legend": "Violet hatching: a country in the resistance reference table, where treatment may fail or a test may miss the infection. Hover it for a summary; click it for the notes, what to do, source and year. Reference data, not real time. Outbreak reports are drawn on top.",
+  "amr.legend_short": "Violet hatching: known resistance (treatment may fail or a test may miss it). Hover for a summary, click for details. Reference data with source year, not real time",
+  "reason.exposure_needed": "Caught only through a specific exposure ({exposures}), and none was recorded, so set aside. Ask about it.",
+  "map.pop_reports": "outbreak reports ({n})",
+  "map.pop_resistance": "known resistance ({n})",
+  "map.pop_action": "what to do",
+  "map.pop_click": "click for details",
+  "map.amr_known": "known resistance",
+  "map.reports_tip": "outbreak reports"
 }

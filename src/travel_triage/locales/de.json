@@ -744,7 +744,13 @@
   "assess.isolation_not_needed": "Für die unten aufgeführten Infektionen nicht nötig: Sie werden im Vereinigten Königreich nicht von Mensch zu Mensch übertragen. Standardhygiene.",
   "assess.isolation_why": "Grund: {criteria}.",
   "amr.layer": "Bekannte antimikrobielle Resistenz",
-  "amr.legend": "Violette Schraffur: Land in der Resistenz-Referenztabelle. Klicken für die Hinweise, jeweils mit dem Jahr der Quelle. Referenzdaten, keine Echtzeit. Ausbruchsberichte liegen darüber.",
-  "amr.legend_short": "Bekannte Resistenz (Referenzdaten mit Quelljahr; keine Echtzeit)",
-  "reason.exposure_needed": "Wird nur über eine bestimmte Exposition übertragen ({exposures}), und keine wurde erfasst, daher zurückgestellt. Danach fragen."
+  "amr.legend": "Violette Schraffur: Land in der Resistenz-Referenztabelle, in dem die Behandlung versagen oder ein Test die Infektion übersehen kann. Darüberfahren für eine Zusammenfassung; klicken für die Hinweise, was zu tun ist, Quelle und Jahr. Referenzdaten, keine Echtzeit. Ausbruchsberichte liegen darüber.",
+  "amr.legend_short": "Violette Schraffur: bekannte Resistenz (Behandlung kann versagen oder ein Test sie übersehen). Darüberfahren für eine Zusammenfassung, klicken für Details. Referenzdaten mit Quelljahr, keine Echtzeit",
+  "reason.exposure_needed": "Wird nur über eine bestimmte Exposition übertragen ({exposures}), und keine wurde erfasst, daher zurückgestellt. Danach fragen.",
+  "map.pop_reports": "Ausbruchsberichte ({n})",
+  "map.pop_resistance": "bekannte Resistenz ({n})",
+  "map.pop_action": "was tun",
+  "map.pop_click": "für Details klicken",
+  "map.amr_known": "bekannte Resistenz",
+  "map.reports_tip": "Ausbruchsberichte"
 }
