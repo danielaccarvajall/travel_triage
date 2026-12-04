@@ -2,6 +2,27 @@
   "_comment": "SYNTHETIC patients for demonstration only. Dates are days before the assessment date, so the cases stay current as the alert database updates.",
   "cases": [
     {
+      "id": "ebola_hcw",
+      "title": "Nurse back from Goma and Rwanda, stopover in Addis Ababa (malaria, haemorrhagic fever risk)",
+      "summary": "29-year-old nurse who worked in a treatment centre in Goma, then visited bat caves in Musanze (Rwanda) before flying home via Addis Ababa. Fever 7 days after leaving Rwanda. Shows the route map, resistance note, isolation, GP record checks and audit trail in one case.",
+      "patient": {
+        "age": 29, "sex": "female", "pregnant": false,
+        "medical_history": "Healthy. Took atovaquone-proguanil throughout. Taking ibuprofen for aches since yesterday. Bloods at the GP out-of-hours service yesterday.",
+        "symptoms": ["fever", "fatigue", "myalgia", "diarrhoea", "vomiting", "sore_throat"],
+        "onset_days_ago": 2,
+        "route": [
+          {"country": "CD", "place": "Goma", "kind": "stay", "arrived_days_ago": 40, "left_days_ago": 14},
+          {"country": "RW", "place": "Musanze", "kind": "stay", "arrived_days_ago": 14, "left_days_ago": 9},
+          {"country": "ET", "place": "Addis Ababa", "kind": "transit", "arrived_days_ago": 9, "left_days_ago": 9, "left_airport": false}
+        ],
+        "transits_asked": true,
+        "vaccines": ["yellow_fever", "hav"], "vaccines_asked": true,
+        "malaria_prophylaxis": "yes",
+        "exposures": ["healthcare", "sick_contacts", "mosquito", "bats_caves"], "exposures_asked": true
+      },
+      "gp_record": "ebola_hcw"
+    },
+    {
       "id": "sierra_leone_malaria_lassa",
       "title": "Malaria test positive after a funeral in Sierra Leone (malaria and Lassa fever)",
       "summary": "41-year-old woman back from her mother's funeral in a village near Kenema. The malaria rapid test is positive, but Lassa fever must still be considered and the patient isolated.",
@@ -57,25 +78,6 @@
         "vaccines": ["yellow_fever"], "vaccines_asked": true,
         "malaria_prophylaxis": "no",
         "exposures": ["vfr"], "exposures_asked": true
-      }
-    },
-    {
-      "id": "ebola_hcw",
-      "title": "Healthcare worker back from North Kivu (viral haemorrhagic fever risk)",
-      "summary": "29-year-old nurse who worked in a treatment centre in Goma; fever 8 days after leaving.",
-      "patient": {
-        "age": 29, "sex": "female", "pregnant": false,
-        "medical_history": "Healthy. Took atovaquone-proguanil throughout.",
-        "symptoms": ["fever", "fatigue", "myalgia", "diarrhoea", "vomiting", "sore_throat"],
-        "onset_days_ago": 2,
-        "route": [
-          {"country": "CD", "place": "Goma", "kind": "stay", "arrived_days_ago": 40, "left_days_ago": 10},
-          {"country": "ET", "place": "Addis Ababa", "kind": "transit", "arrived_days_ago": 10, "left_days_ago": 10, "left_airport": false}
-        ],
-        "transits_asked": true,
-        "vaccines": ["yellow_fever", "hav"], "vaccines_asked": true,
-        "malaria_prophylaxis": "yes",
-        "exposures": ["healthcare", "sick_contacts", "mosquito"], "exposures_asked": true
       }
     },
     {
