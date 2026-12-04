@@ -570,6 +570,8 @@
   "timeline.other_stops": "अन्य ठहराव ({n})",
   "timeline.typical": "सामान्य ऊष्मायन अवधि: {value}",
   "timeline.typical_days": "सामान्य ऊष्मायन अवधि (दिन): {value}",
+  "timeline.showing_key": "Tier 1 और Tier 2 दिखाए गए हैं ({total} में से {shown} रोग)। Tier 3 पूरी सूची में है।",
+  "timeline.show_all": "सभी समयरेखाएँ देखें ({n})",
   "world.publisher_type": "प्रकाशक का प्रकार",
   "world.reporting_orgs": "रिपोर्ट देने वाले संगठन",
   "world.regions": "रिपोर्ट में शामिल क्षेत्र",

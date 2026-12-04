@@ -570,6 +570,8 @@
   "timeline.other_stops": "Pozostałe przystanki ({n})",
   "timeline.typical": "Typowy okres wylęgania: {value}",
   "timeline.typical_days": "Typowy okres wylęgania (dni): {value}",
+  "timeline.showing_key": "Pokazano Tier 1 i Tier 2 ({shown} z {total} chorób). Tier 3 jest na pełnej liście.",
+  "timeline.show_all": "Zobacz wszystkie osie czasu ({n})",
   "world.publisher_type": "Rodzaj źródła",
   "world.reporting_orgs": "Organizacje zgłaszające",
   "world.regions": "Zgłoszone regiony",

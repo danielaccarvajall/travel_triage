@@ -940,6 +940,14 @@ table.tt-gp-labs { width: 100%; border-collapse: collapse; font-size: .93rem; li
 .tt-tl-group.tier2::before { background: var(--tt-amber); box-shadow: 0 0 0 3px var(--tt-amber-50); }
 .tt-tl-group-n { font-size: .82rem; font-weight: 700; color: var(--tt-muted); background: #E6ECF3; border-radius: 999px; padding: 0 .5rem; }
 .tt-tl-group + .tt-tl-row { border-top: 0; }
+/* Tier 3 rows (always after the last group heading) are lighter and lower, so the eye goes to
+   Tier 1 and 2 first. Same content, same bars; only weight, spacing and bar thickness change. */
+.tt-tl-group.tier3 ~ .tt-tl-row { padding-block: .15rem; }
+.tt-tl-group.tier3 ~ .tt-tl-row .tt-tl-name { font-weight: 600; color: #3D4A5C; font-size: .95rem; }
+.tt-tl-group.tier3 ~ .tt-tl-row .tt-tl-track { height: 1.5rem; }
+.tt-tl-group.tier3 ~ .tt-tl-row .tt-tl-inc, .tt-tl-group.tier3 ~ .tt-tl-row .tt-tl-margin { top: .22rem; height: .45rem; }
+.tt-tl-group.tier3 ~ .tt-tl-row .tt-tl-exp { top: .8rem; height: .45rem; }
+.tt-tl-group.tier3 ~ .tt-tl-row .tt-tl-cell .tt-tl-verdict { font-weight: 600; }
 /* Timing verdict at each stop. Narrow screens: an inline list, each with its stop name. */
 .tt-tl-cells { display: flex; flex-wrap: wrap; gap: .15rem .7rem; font-size: .9rem; color: #4B5B70; }
 .tt-tl-cell { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 .35rem; min-width: 0; }
@@ -955,7 +963,7 @@ table.tt-gp-labs { width: 100%; border-collapse: collapse; font-size: .93rem; li
    The exposure interval is a property of the stop, so it sits once in the stop's header. */
 .st-key-timeline_full { container-type: inline-size; }
 @container (min-width: 900px) {
-  .tt-tl-row { grid-template-columns: minmax(16rem, 1.3fr) minmax(calc(var(--tt-stops) * 5.75rem), calc(var(--tt-stops) * 6.75rem)) minmax(18rem, 1.25fr);
+  .tt-tl-row { grid-template-columns: minmax(16rem, 1.3fr) minmax(calc(var(--tt-stops) * 6.75rem), calc(var(--tt-stops) * 8rem)) minmax(18rem, 1.25fr);
     gap: .1rem 1.1rem; align-items: center; padding: .3rem 0; }
   .tt-tl-row.tt-tl-axis { align-items: end; }
   .tt-tl-axis .tt-tl-label, .tt-tl-axis .tt-tl-facts { display: flex; }
@@ -964,6 +972,8 @@ table.tt-gp-labs { width: 100%; border-collapse: collapse; font-size: .93rem; li
   .tt-tl-cells { display: grid; grid-template-columns: repeat(var(--tt-stops), minmax(0, 1fr)); gap: .1rem .6rem; }
   .tt-tl-cells-title { display: block; grid-column: 1 / -1; font-size: .86rem; color: var(--tt-text); }
   .tt-tl-cell.none .tt-tl-dash { padding-inline-start: .5rem; }
+  .tt-tl-cell.head { font-size: .85rem; line-height: 1.3; }
+  .tt-tl-cell.head .tt-tl-sub { font-size: .85rem; }
   /* incubation in words, typical period and references share one wrapping line under the name */
   .tt-tl-row:not(.tt-tl-axis) .tt-tl-label { display: block; }
   .tt-tl-row:not(.tt-tl-axis) .tt-tl-name { display: block; }

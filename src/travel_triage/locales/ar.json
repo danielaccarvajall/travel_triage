@@ -570,6 +570,8 @@
   "timeline.other_stops": "محطات أخرى ({n})",
   "timeline.typical": "فترة الحضانة المعتادة: {value}",
   "timeline.typical_days": "فترة الحضانة المعتادة (بالأيام): {value}",
+  "timeline.showing_key": "يُعرض Tier 1 وTier 2 ‏({shown} من {total} مرضًا). يوجد Tier 3 في القائمة الكاملة.",
+  "timeline.show_all": "عرض كل الجداول الزمنية ({n})",
   "world.publisher_type": "نوع الجهة الناشرة",
   "world.reporting_orgs": "الجهات المبلّغة",
   "world.regions": "المناطق الواردة في البلاغات",

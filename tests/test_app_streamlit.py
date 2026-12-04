@@ -543,3 +543,26 @@ def test_same_day_box_answers_isolation_once():
     assert "Isolate now" in box and "tt-noiso" not in box
     # Matched risks use the full page width, below both panes.
     assert any("tt-card" in m.value for m in at.markdown)
+
+
+def test_card_shows_tier_1_and_2_timelines_and_a_window_with_all_of_them():
+    at = _app()
+    _load_demo(at, "ebola_hcw")
+    at.button(key="assess").click().run()
+    assert not at.exception
+    text = " ".join(m.value for m in at.markdown)
+    assert "tt-tl-group tier1" in text and "tt-tl-group tier3" not in text
+    shown = text.count("class='tt-tl-row'")
+    assert shown > 0
+    caption = " ".join(c.value for c in at.caption)
+    assert "Showing Tier 1 and Tier 2" in caption
+    button = at.button(key="timeline_all")
+    assert button.label.startswith("See all timelines (")
+    total = int(button.label.split("(")[1].rstrip(")"))
+    assert total > shown
+
+    button.click().run()
+    assert not at.exception
+    text = " ".join(m.value for m in at.markdown)
+    assert "tt-tl-group tier3" in text  # the window lists every row, Tier 3 included
+    assert text.count("class='tt-tl-row'") == shown + total

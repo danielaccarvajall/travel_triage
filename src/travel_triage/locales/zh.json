@@ -570,6 +570,8 @@
   "timeline.other_stops": "其他停留地点（{n}）",
   "timeline.typical": "典型潜伏期：{value}",
   "timeline.typical_days": "典型潜伏期（天）：{value}",
+  "timeline.showing_key": "显示 Tier 1 和 Tier 2（{total} 种疾病中的 {shown} 种）。Tier 3 见完整列表。",
+  "timeline.show_all": "查看全部时间线（{n}）",
   "world.publisher_type": "发布方类型",
   "world.reporting_orgs": "报告机构",
   "world.regions": "报告涉及地区",
