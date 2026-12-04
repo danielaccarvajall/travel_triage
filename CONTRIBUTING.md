@@ -27,7 +27,7 @@ streamlit run streamlit_app.py
 2. Make the change, with a test. Every bug fix gets a test that failed before the fix.
 3. Run `ruff format .`, `ruff check .` and `pytest -q`.
 4. Push the branch and open a pull request. Explain **what** changed and **why** in plain words.
-5. CI must be green (lint + tests) and one person must review before merging. Use **Squash and merge** so each change is one commit on `main`.
+5. CI must be green (lint, tests and collector-tests) and one person must review before merging. Use **Squash and merge** so each change is one commit on `main`.
 
 `main` is protected: nobody pushes to it directly, except the scheduled data job, which only updates `data/alerts.db` and `data/alerts.geojson`.
 
@@ -53,6 +53,7 @@ streamlit run streamlit_app.py
 
 - `pytest -q` runs the offline suite. Source parsers are tested against saved real responses in `tests/fixtures/sources/`.
 - `pytest -m live` contacts the real websites. It runs every Monday in GitHub Actions and opens an issue if a source changed its format. When that happens, save a fresh copy of the page into `tests/fixtures/sources/`, update the parser and its test.
+- **Name a test file `test_app_*.py` if it imports anything from the app** (for example `travel_triage.mapview`, Streamlit or Folium). The hourly data collection installs only the collector and skips files with that prefix; any other name makes the collection fail and stop saving new data. The `collector-tests` CI job checks this on every pull request.
 
 ## 6. When something breaks
 

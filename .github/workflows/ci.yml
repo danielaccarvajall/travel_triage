@@ -1,7 +1,8 @@
 # Checks every pull request (and every push to main) before it can be merged:
 #   lint:  ruff finds likely bugs and checks the code is formatted
 #   tests: the offline test suite (live website checks run weekly, separately)
-# With branch protection on main, both jobs must pass before merging.
+#   collector-tests: the tests the hourly collection runs, without the app packages
+# With branch protection on main, all three jobs must pass before merging.
 name: CI
 
 on:
@@ -49,3 +50,24 @@ jobs:
           pip install -e ".[dev,app]"
           python -m spacy download en_core_web_sm
       - run: pytest -q
+
+  # The hourly collection (collect.yml) installs only the collector, without
+  # the app's extra packages (streamlit, folium, ...), and runs every test
+  # file whose name does not start with test_app_. If a test that needs the
+  # app's packages is named differently, that run fails and no new data is
+  # saved. This job repeats exactly that setup, so the mistake is caught on
+  # the pull request instead of stopping data collection after the merge.
+  collector-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: |
+          pip install -e ".[dev]"
+          python -m spacy download en_core_web_sm
+      - name: Collector tests (same command as the hourly collection)
+        run: pytest -q --ignore-glob='tests/test_app_*'
