@@ -4,8 +4,8 @@
     {
       "id": "ebola_hcw",
       "showcase": true,
-      "title": "Nurse back from Goma and the Colombian Amazon (Leticia), stopover in Addis Ababa (malaria, haemorrhagic fever risk, dengue)",
-      "summary": "29-year-old nurse who worked in a treatment centre in Goma and visited a bat cave near the city, then flew via Addis Ababa (stayed airside) to Leticia, in the Colombian Amazon, for 11 days. Fever 2 days after leaving Leticia and 14 days after leaving Goma, still inside the 21-day haemorrhagic fever window. Shows the route map across two continents, isolation, Tier 1 and Tier 2 cards, a resistance note, GP record checks and audit trail in one case.",
+      "title": "Nurse back from Goma and Leticia (Colombia), stopover in Addis Ababa",
+      "summary": "29-year-old nurse. Goma, DR Congo (treatment centre, bat cave) → Addis Ababa (airport only) → Leticia, Colombian Amazon. Fever for 2 days.",
       "patient": {
         "age": 29, "sex": "female", "pregnant": false,
         "medical_history": "Healthy. Took atovaquone-proguanil throughout. Taking ibuprofen for aches since yesterday. Bloods at the GP out-of-hours service yesterday.",
