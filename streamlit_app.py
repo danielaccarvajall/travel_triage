@@ -2580,21 +2580,6 @@ if patient is not None:
         if not high:
             st.success(t("assess.none_high"), icon=":material/check_circle:")
 
-        # ---- travel and incubation timeline ------------------------------------------------------
-        rows = timeline_rows(patient, assessment)
-        if patient.route or rows:
-            section(
-                "calendar-time",
-                t("timeline.title"),
-                "teal",
-                "",
-                t("timeline.hint") if rows else "",
-                anchor="tt-timeline",
-            )
-            st.markdown(calendar_html(patient, t, esc, localized_country), unsafe_allow_html=True)
-            if rows:
-                st.markdown(timeline_html(rows, t, esc), unsafe_allow_html=True)
-
         # ---- 6. ask the patient (nurse prompts) ----------------------------------------------------
         section("message-question", t("assess.followups"), "amber", "6", t("assess.followups_hint"))
         items = "".join(
@@ -2656,6 +2641,24 @@ if patient is not None:
                 anchor="tt-not-flagged",
             )
             st.markdown(not_flagged_html(nf, t), unsafe_allow_html=True)
+
+    # ---- travel and incubation timeline: full page width, below both panes ------------------------
+    # One compact row per flagged disease (three columns: disease | facts | bars), grouped by
+    # tier. In the right pane it made the card very long while the left pane ended early.
+    rows = timeline_rows(patient, assessment)
+    if patient.route or rows:
+        with st.container(key="timeline_full"):
+            section(
+                "calendar-time",
+                t("timeline.title"),
+                "teal",
+                "",
+                t("timeline.hint") if rows else "",
+                anchor="tt-timeline",
+            )
+            st.markdown(calendar_html(patient, t, esc, localized_country), unsafe_allow_html=True)
+            if rows:
+                st.markdown(timeline_html(rows, t, esc), unsafe_allow_html=True)
 
     # ---- 7. map --------------------------------------------------------------------------------------
     section("map-2", t("map.header"), "teal", "8", t("map.hint"), anchor="tt-map")
