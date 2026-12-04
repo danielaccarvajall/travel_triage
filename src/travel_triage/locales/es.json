@@ -8,6 +8,7 @@
   "sidebar.demo": "Pacientes demo (ficticios)",
   "sidebar.demo_none": "— introducir un paciente nuevo —",
   "sidebar.demo_group": "Qué pacientes demo",
+  "sidebar.demo_group_showcase": "Demo principal",
   "sidebar.demo_group_brief": "Brief ({n})",
   "sidebar.demo_group_more": "Otros casos ({n})",
   "sidebar.demo_load": "Cargar demo",

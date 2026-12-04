@@ -384,6 +384,7 @@
   "sidebar.data": "Freschezza dei dati",
   "sidebar.demo": "Pazienti demo (sintetici)",
   "sidebar.demo_group": "Quali pazienti demo",
+  "sidebar.demo_group_showcase": "Demo principale",
   "sidebar.demo_group_brief": "Breve ({n})",
   "sidebar.demo_group_more": "Altri casi ({n})",
   "sidebar.demo_load": "Demo di caricamento",
