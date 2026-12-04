@@ -30,9 +30,9 @@ from .reference import Disease
 from .rules import Assessment, DiseaseAssessment, Level, StopFinding, fill_missing_dates, timing_date_bounds
 
 AXIS_MAX_DAYS = 50 * 365
+# Axis labels. No "1 week": on a log axis it sits too close to "21 days" and the labels overlap.
 TICKS = (
     (1, 1, "day"),
-    (7, 1, "week"),
     (21, 21, "day"),
     (91, 3, "month"),
     (365, 1, "year"),
