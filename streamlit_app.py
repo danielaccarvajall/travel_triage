@@ -27,13 +27,17 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 from babel.dates import format_date
+from streamlit_searchbox import st_searchbox
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 
 from outbreak_collector.config import load_settings  # noqa: E402
 from outbreak_collector.enrich.diseases import DiseaseMatcher  # noqa: E402
 from outbreak_collector.health import check_health  # noqa: E402
-from travel_triage import freetext  # noqa: E402
+from travel_triage import (
+    freetext,  # noqa: E402
+    route_table,  # noqa: E402
+)
 from travel_triage.alerts import load_alerts  # noqa: E402
 from travel_triage.demo import load_brief_scenarios, load_demo_cases, to_patient  # noqa: E402
 from travel_triage.fhir import load_record  # noqa: E402
@@ -50,7 +54,7 @@ from travel_triage.mapview import (  # noqa: E402
     filter_alerts,
 )
 from travel_triage.patient import Patient, Stop, StopKind  # noqa: E402
-from travel_triage.places import default_gazetteer, key  # noqa: E402
+from travel_triage.places import PlaceOption, default_gazetteer, key  # noqa: E402
 from travel_triage.reference import CONFIG_DIR, default_reference  # noqa: E402
 from travel_triage.report import (  # noqa: E402
     audit_text,
@@ -60,6 +64,7 @@ from travel_triage.report import (  # noqa: E402
     to_pdf,
     to_text,
 )
+from travel_triage.route_table import as_date, empty_route, table_from_stops  # noqa: E402
 from travel_triage.rules import (  # noqa: E402
     AUTHORITY_RANK,
     DiseaseAssessment,
@@ -178,16 +183,6 @@ SHORT_SOURCE = {"who_don": "WHO", "cdc_notices": "CDC", "ecdc": "ECDC", "fcdo": 
 # session state: the form
 # --------------------------------------------------------------------------
 
-ROUTE_COLUMNS = ["country", "place", "kind", "arrived", "left", "left_airport"]
-
-
-def empty_route() -> pd.DataFrame:
-    df = pd.DataFrame({c: pd.Series(dtype="object") for c in ROUTE_COLUMNS})
-    df["arrived"] = pd.Series(dtype="object")
-    df["left"] = pd.Series(dtype="object")
-    return df
-
-
 DEFAULTS = dict(
     age=None,
     sex=None,
@@ -242,18 +237,7 @@ def load_patient_into_form(p: Patient) -> None:
         seen_on=p.seen_on,
         gp_record=p.record.id.removesuffix("-gp-record") if p.record else None,
     )
-    rows = [
-        {
-            "country": s.country_code,
-            "place": s.place,
-            "kind": s.kind.value,
-            "arrived": s.arrived,
-            "left": s.left,
-            "left_airport": {True: "yes", False: "no", None: ""}[s.left_airport],
-        }
-        for s in p.route
-    ]
-    st.session_state.route_df = pd.DataFrame(rows, columns=ROUTE_COLUMNS) if rows else empty_route()
+    st.session_state.route_df = table_from_stops(p.route)
     st.session_state.route_version += 1  # forces the table widget to reload
     st.session_state.submitted = None
     st.session_state.problems = []
@@ -335,21 +319,6 @@ def go_to(view: str) -> None:
     st.session_state.view = view
 
 
-def _as_date(v) -> date | None:
-    if v is None or (isinstance(v, float) and pd.isna(v)) or v is pd.NaT:
-        return None
-    if isinstance(v, pd.Timestamp):
-        return v.date()
-    if isinstance(v, datetime):
-        return v.date()
-    if isinstance(v, date):
-        return v
-    try:
-        return date.fromisoformat(str(v)[:10])
-    except ValueError:
-        return None
-
-
 def route_from_table(df: pd.DataFrame) -> list[Stop]:
     stops = []
     for _, r in df.iterrows():
@@ -358,16 +327,18 @@ def route_from_table(df: pd.DataFrame) -> list[Stop]:
             continue
         place = r.get("place")
         place = "" if place is None or (isinstance(place, float) and pd.isna(place)) else str(place).strip()
-        kind = StopKind.TRANSIT if r.get("kind") == "transit" else StopKind.STAY
-        left_airport = {"yes": True, "no": False}.get(r.get("left_airport") or "")
+        # A row whose Type is not chosen yet is read as a stay here; read_form reports it
+        # as missing, so it never reaches an assessment that way.
+        kind = route_table.parse_kind(r.get("kind")) or StopKind.STAY
+        left_airport = route_table.parse_left_airport(r.get("left_airport"))
         stops.append(
             gaz.locate(
                 Stop(
                     code,
                     place,
                     kind,
-                    _as_date(r.get("arrived")),
-                    _as_date(r.get("left")),
+                    as_date(r.get("arrived")),
+                    as_date(r.get("left")),
                     left_airport if kind == StopKind.TRANSIT else None,
                 )
             )
@@ -1810,7 +1781,15 @@ def req(label: str) -> str:
 # is being filled in, and turns red only when "Assess risk" found answers missing in it.
 STEP_CODES = {
     1: {"age", "sex", "pregnant", "symptoms", "onset"},
-    2: {"route_country", "route", "route_dates", "route_order", "left_airport", "transits_asked"},
+    2: {
+        "route_country",
+        "route",
+        "route_kind",
+        "route_dates",
+        "route_order",
+        "left_airport",
+        "transits_asked",
+    },
     3: {"vaccines_asked", "prophylaxis", "exposures_asked"},
 }
 STEPS = (
@@ -1929,9 +1908,157 @@ with left:
         st.markdown(case_summary_html(st.session_state.submitted), unsafe_allow_html=True)
     intake_wrap = st.container(key="intake_wrap")
 
-with intake_wrap:
-    # The form: nothing is assessed until "Assess risk" is pressed.
-    with st.form("intake", border=False, enter_to_submit=False):
+# ---- the travel table ---------------------------------------------------------------------------------
+# One row per place. Type has no default and "Left airport?" follows it (see route_table.py), and
+# a quick search above the table adds a town, region or country with one pick.
+
+
+def place_option_label(option: PlaceOption) -> str:
+    precision = t.cap(f"route.precision.{option.kind}")
+    return f"{option.name} ({option.where}) · {precision}" if option.where else f"{option.name} · {precision}"
+
+
+def search_places(term: str) -> list[tuple[str, PlaceOption]]:
+    """Search the local gazetteer only: what is typed here never leaves the server."""
+    return [(place_option_label(o), o) for o in gaz.search(term, lang)]
+
+
+def on_quick_place(option) -> None:
+    """Add the place picked in the quick search as a new row, keeping every edit in the table."""
+    if not isinstance(option, PlaceOption):
+        return
+    current = route_table.apply_editor_changes(
+        st.session_state.route_df, st.session_state.get(f"route_editor_{st.session_state.route_version}")
+    )
+    st.session_state.route_df = route_table.append_place(route_table.normalise(current), option)
+    st.session_state.route_version += 1
+
+
+def precision_html(table: pd.DataFrame) -> str:
+    """How precisely each row will be placed on the map, read from the local gazetteer.
+
+    A row with only a country matches alerts for the whole country, so it is marked for the
+    clinician to add a town or region when the patient knows one.
+    """
+    items = []
+    for _, r in table.iterrows():
+        code = gaz.country_code(r.get("country"), lang)
+        if not code:
+            continue
+        place = r.get("place") if isinstance(r.get("place"), str) else ""
+        country = localized_country(code)
+        hit = gaz.find(code, place) if place.strip() else None
+        if hit:
+            kind = hit.kind if hit.kind in ("city", "admin1") else "site"
+            items.append(
+                f"<li><b>{esc(place.strip())}</b>, {esc(country)}: {esc(t('route.precision.' + kind))}</li>"
+            )
+        elif place.strip():
+            items.append(
+                f"<li class='warn'><b>{esc(place.strip())}</b>, {esc(country)}: "
+                f"{esc(t('route.precision_not_found'))}</li>"
+            )
+        else:
+            items.append(
+                f"<li class='warn'><b>{esc(country)}</b>: {esc(t('route.precision.country'))}. "
+                f"{esc(t('route.precision_add_place'))}</li>"
+            )
+    if not items:
+        return ""
+    return (
+        f"<div class='tt-precision'><span>{esc(t('route.precision_title'))}</span>"
+        f"<ul>{''.join(items)}</ul></div>"
+    )
+
+
+def travel_table() -> pd.DataFrame:
+    """The quick place search, the table and the map precision of each row. Returns the table."""
+    # The label is drawn by the page, not inside the search box, so it uses the page's fonts.
+    st.markdown(
+        f"<div class='tt-search-label'>{esc(t('route.search_label'))}</div>",
+        unsafe_allow_html=True,
+        help=t("route.search_help"),
+    )
+    st_searchbox(
+        search_places,
+        key="place_search",
+        placeholder=t("route.search_placeholder"),
+        clear_on_submit=True,
+        submit_function=on_quick_place,
+        rerun_scope="fragment",
+        debounce=200,
+    )
+    # A changed Type changes what "Left airport?" should hold: fix the row before drawing the
+    # table (a new table widget, so the fixed values show), with every other edit kept.
+    current = route_table.apply_editor_changes(
+        st.session_state.route_df, st.session_state.get(f"route_editor_{st.session_state.route_version}")
+    )
+    if route_table.needs_fix(current):
+        st.session_state.route_df = route_table.normalise(current)
+        st.session_state.route_version += 1
+    route_df = st.session_state.route_df.copy()
+    route_df["country"] = route_df["country"].map(lambda value: gaz.country_code(value, lang))
+    airport_labels = {
+        route_table.AIRPORT_NA: t("route.airport_na"),
+        route_table.AIRPORT_ASK: t("route.airport_ask"),
+        "yes": t("yesno.yes"),
+        "no": t("yesno.no"),
+    }
+    edited = st.data_editor(
+        route_df,
+        num_rows="dynamic",
+        hide_index=True,
+        width="stretch",
+        key=f"route_editor_{st.session_state.route_version}",
+        column_config={
+            "country": st.column_config.SelectboxColumn(
+                req(t("route.country")),
+                options=[code for code, _ in gaz.country_options(lang)],
+                format_func=localized_country,
+                width="medium",
+            ),
+            "place": st.column_config.TextColumn(
+                t("route.place"), width="medium", max_chars=100, default="", help=t("route.place_help")
+            ),
+            "kind": st.column_config.SelectboxColumn(
+                req(t("route.kind")),
+                options=route_table.KIND_OPTIONS,
+                default=route_table.KIND_UNSET,
+                help=t("route.kind_help"),
+                format_func=lambda v: t.cap(
+                    "route.kind_choose" if v == route_table.KIND_UNSET else f"route.{v}"
+                ),
+            ),
+            "arrived": st.column_config.DateColumn(req(t("route.arrived")), format="DD/MM/YYYY"),
+            "left": st.column_config.DateColumn(req(t("route.left")), format="DD/MM/YYYY"),
+            "left_airport": st.column_config.SelectboxColumn(
+                req(t("route.left_airport")),
+                options=route_table.AIRPORT_OPTIONS,
+                default=route_table.AIRPORT_NA,
+                help=t("route.left_airport_help"),
+                format_func=lambda v: airport_labels.get(v, v),
+            ),
+        },
+    )
+    # The table as the server last received it: what "Assess risk" reads, and the table's
+    # starting point when the clinician comes back from another view (see keep_route_table).
+    st.session_state.route_last = edited.reset_index(drop=True)
+    summary = precision_html(edited)
+    if summary:
+        st.markdown(summary, unsafe_allow_html=True)
+    return edited
+
+
+@st.fragment
+def intake() -> None:
+    """The intake form. Nothing is assessed until "Assess risk" is pressed.
+
+    It is a fragment rather than an ``st.form``: an answer reruns only this part of the page,
+    so the travel table can react while it is filled in (quick place search, the "Left
+    airport?" cell following the Type, the map precision of each row), and the results pane
+    is not redrawn on every keystroke.
+    """
+    with st.container(key="intake_form"):
         # ---- 1. patient ----------------------------------------------------------------------
         section("user", t("patient.header"), "navy", "1", t("app.privacy_short"), anchor="tt-patient")
         with st.container(border=True, key="card_patient"):
@@ -1978,37 +2105,7 @@ with intake_wrap:
         # ---- 2. travel ------------------------------------------------------------------------
         section("plane", t("route.header"), "teal", "2", t("route.help"), anchor="tt-travel")
         with st.container(border=True, key="card_travel"):
-            route_df = st.session_state.route_df.copy()
-            route_df["country"] = route_df["country"].map(lambda value: gaz.country_code(value, lang))
-            edited = st.data_editor(
-                route_df,
-                num_rows="dynamic",
-                hide_index=True,
-                width="stretch",
-                key=f"route_editor_{st.session_state.route_version}",
-                column_config={
-                    "country": st.column_config.SelectboxColumn(
-                        req(t("route.country")),
-                        options=[code for code, _ in gaz.country_options(lang)],
-                        format_func=localized_country,
-                        width="medium",
-                    ),
-                    "place": st.column_config.TextColumn(t("route.place"), width="medium", max_chars=100),
-                    "kind": st.column_config.SelectboxColumn(
-                        t("route.kind"),
-                        options=["stay", "transit"],
-                        default="stay",
-                        format_func=lambda v: t.cap(f"route.{v}"),
-                    ),
-                    "arrived": st.column_config.DateColumn(req(t("route.arrived")), format="DD/MM/YYYY"),
-                    "left": st.column_config.DateColumn(req(t("route.left")), format="DD/MM/YYYY"),
-                    "left_airport": st.column_config.SelectboxColumn(
-                        t("route.left_airport"),
-                        options=["", "yes", "no"],
-                        format_func=lambda v: {"yes": t("yesno.yes"), "no": t("yesno.no")}.get(v or "", "—"),
-                    ),
-                },
-            )
+            travel_table()
             st.checkbox(req(t("route.transits_asked")), key="transits_asked")
 
         # ---- 3. prevention and exposures ----------------------------------------------------------
@@ -2052,16 +2149,19 @@ with intake_wrap:
             t("form.required_note"),
             anchor="tt-assess",
         )
-        pressed = st.form_submit_button(
+        if st.button(
             t("form.submit"), type="primary", width="stretch", icon=":material/fact_check:", key="assess"
-        )
+        ):
+            st.session_state.assess_pressed = True
+            st.rerun()  # the whole page: results, stepper and errors
 
-# ---- on submit: check required fields, then keep the patient in session memory only ---------------------
-# The table as the server last received it. It becomes the table's starting
-# point only when the clinician leaves this view (see keep_route_table). Rebuilding
-# the table on every "Assess risk" would throw away a cell edit that the browser
-# had not sent yet, such as a "No" chosen just before pressing the button.
-st.session_state.route_last = edited.reset_index(drop=True)
+
+with intake_wrap:
+    intake()
+
+# ---- on "Assess risk": check required fields, then keep the patient in session memory only ---------
+pressed = st.session_state.pop("assess_pressed", False)
+edited = st.session_state.route_last
 
 
 def read_form(table: pd.DataFrame) -> tuple[Patient, list]:
@@ -2073,6 +2173,12 @@ def read_form(table: pd.DataFrame) -> tuple[Patient, list]:
         if not gaz.country_code(r.get("country"), lang)
         and any(not pd.isna(r.get(c)) and r.get(c) not in ("", None) for c in ("place", "arrived", "left"))
     )
+    no_kind = [
+        (r.get("place") if isinstance(r.get("place"), str) else "").strip() or localized_country(code)
+        for _, r in table.iterrows()
+        if (code := gaz.country_code(r.get("country"), lang))
+        and route_table.parse_kind(r.get("kind")) is None
+    ]
     sex = st.session_state.sex
     patient = Patient(
         age=st.session_state.age,
@@ -2108,6 +2214,7 @@ def read_form(table: pd.DataFrame) -> tuple[Patient, list]:
         sex_chosen=sex is not None,
         prophylaxis_chosen=st.session_state.prophylaxis is not None,
         rows_without_country=no_country,
+        rows_without_kind=no_kind,
         stop_name=lambda s: s.place or localized_country(s.country_code),
     )
     return patient, problems
@@ -2187,7 +2294,7 @@ def inline_transit_form(table: pd.DataFrame, *, review: bool = False) -> None:
         return
     updated = edited_route.copy()
     for position, answer in answers.items():
-        updated.at[position, "left_airport"] = "" if answer == "unknown" else answer
+        updated.at[position, "left_airport"] = route_table.AIRPORT_ASK if answer == "unknown" else answer
     st.session_state.update(route_df=updated, route_last=updated)
     st.session_state.route_version += 1
     complete = submit_intake(updated)

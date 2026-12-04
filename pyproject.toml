@@ -24,7 +24,7 @@ dev = ["pytest>=8", "ruff>=0.6"]
 # requirements.txt instead, which lists the same packages.
 # numpy>=2 and pyarrow are pinned because Streamlit's tables need pyarrow, and
 # recent pyarrow fails to import with an older numpy 1.x left in the environment.
-app = ["streamlit>=1.46", "folium>=0.17", "streamlit-folium>=0.22", "fpdf2>=2.9", "uharfbuzz>=0.39", "pandas>=2.2",
+app = ["streamlit>=1.46", "folium>=0.17", "streamlit-folium>=0.22", "streamlit-searchbox>=0.1.24", "fpdf2>=2.9", "uharfbuzz>=0.39", "pandas>=2.2",
        "numpy>=2.0", "pyarrow>=16"]
 postgres = ["psycopg[binary]>=3.1"]
 

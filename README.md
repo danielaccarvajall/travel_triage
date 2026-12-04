@@ -43,6 +43,7 @@ The register is updated manually. Its entries stay separate from outbreak counts
 
 **1. The intake form** has four steps: the patient (age, sex, pregnancy, history, symptoms, onset date), travel (every place with dates, including airport-only transits), prevention and exposures, and the risk assessment.
 - A step bar shows which steps are complete and how many answers each one still needs.
+- In the travel table, **Quick add a place** finds a town, region or country as you type (from the place list stored with the app, so nothing typed leaves the server) and adds it as a row. **Type** (stay or transit) is required; **Left airport?** shows N/A for stays and must be answered for transits. Under the table, **Map precision** shows whether each row is placed at a town, a region or only the whole country.
 - **Assess risk** checks required fields. If the airport-exit answer is missing, the app asks about that stop directly below the missing-information message. Choose **Yes** or **No** and select **Apply and reassess** to update the itinerary and rerun the assessment once all required information is complete. An unknown answer leaves the question open.
 
 ![The travel step of the guided demo, with the Cairo transit](docs/images/form.jpg)
