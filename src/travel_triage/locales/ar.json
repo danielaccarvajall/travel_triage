@@ -384,6 +384,7 @@
   "sidebar.data": "طازجة البيانات",
   "sidebar.demo": "المرضى الذين تم إظهارهم (الاصطناعية)",
   "sidebar.demo_group": "أي مرضى تجريبي",
+  "sidebar.demo_group_showcase": "العرض الرئيسي",
   "sidebar.demo_group_brief": "المختصرة ({n})",
   "sidebar.demo_group_more": "المزيد من الحالات ({n})",
   "sidebar.demo_load": "إثبات الحمل",

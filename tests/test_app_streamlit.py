@@ -19,7 +19,7 @@ def _app():
 
 
 def _load_demo(at, case_id):
-    group = "brief" if case_id.startswith("brief_") else "more"
+    group = "brief" if case_id.startswith("brief_") else "showcase" if case_id == "ebola_hcw" else "more"
     at.session_state["demo_group"] = group
     at.run()
     at.sidebar.selectbox(key="demo_choice").set_value(case_id).run()
@@ -339,12 +339,19 @@ def test_after_assess_the_left_pane_shows_the_case_and_edit_brings_the_form_back
     assert at.session_state["age"] == 61  # answers kept
 
 
+def test_main_demo_is_selected_when_the_app_opens():
+    at = _app()
+    assert at.session_state["demo_group"] == "showcase"
+    assert at.sidebar.selectbox(key="demo_choice").value == "ebola_hcw"
+
+
 def test_demo_placeholder_from_old_session_recovers_on_language_change():
     pytest.importorskip("streamlit_folium")
     from streamlit.testing.v1 import AppTest
 
     at = AppTest.from_file(str(APP), default_timeout=120)
     at.session_state["demo_choice"] = "— enter a new patient —"
+    at.session_state["demo_group"] = "brief"  # groups other than the main demo start empty
     at.session_state["lang"] = "de"
     at.run()
     assert not at.exception

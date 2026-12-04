@@ -1,8 +1,9 @@
 {
-  "_comment": "SYNTHETIC patients for demonstration only. Dates are days before the assessment date, so the cases stay current as the alert database updates.",
+  "_comment": "SYNTHETIC patients for demonstration only. `showcase: true` puts a case in its own 'Main demo' group, first in the sidebar and selected when the app opens. Dates are days before the assessment date, so the cases stay current as the alert database updates.",
   "cases": [
     {
       "id": "ebola_hcw",
+      "showcase": true,
       "title": "Nurse back from Goma and Rwanda, stopover in Addis Ababa (malaria, haemorrhagic fever risk)",
       "summary": "29-year-old nurse who worked in a treatment centre in Goma, then visited bat caves in Musanze (Rwanda) before flying home via Addis Ababa. Fever 7 days after leaving Rwanda. Shows the route map, resistance note, isolation, GP record checks and audit trail in one case.",
       "patient": {
