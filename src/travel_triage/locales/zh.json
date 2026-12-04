@@ -385,6 +385,7 @@
   "sidebar.demo": "试验患者 (合成)",
   "sidebar.demo_group": "哪些示范患者",
   "sidebar.demo_group_showcase": "主要演示",
+  "sidebar.show_all_demos": "显示所有演示患者",
   "sidebar.demo_group_brief": "简短 ({n})",
   "sidebar.demo_group_more": "更多案件{n})",
   "sidebar.demo_load": "装载演示",

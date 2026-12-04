@@ -385,6 +385,7 @@
   "sidebar.demo": "Patients démographiques (synthétiques)",
   "sidebar.demo_group": "Quels patients démographiques",
   "sidebar.demo_group_showcase": "Démo principale",
+  "sidebar.show_all_demos": "Afficher tous les patients de démonstration",
   "sidebar.demo_group_brief": "Brève ({n})",
   "sidebar.demo_group_more": "Plus de cas ({n})",
   "sidebar.demo_load": "Démo de chargement",

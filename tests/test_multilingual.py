@@ -159,6 +159,8 @@ def test_switching_language_keeps_route_codes_and_localizes_assessment():
     at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=120).run()
     assert at.selectbox(key="lang").value == "en"
     at.radio(key="view").set_value("assess").run()
+    at.session_state["show_all_demos"] = True  # extra cases: Advanced settings only
+    at.run()  # the group list changes first, then a group can be chosen
     at.session_state["demo_group"] = "more"
     at.run()
     at.sidebar.selectbox(key="demo_choice").set_value("dengue_delayed").run()

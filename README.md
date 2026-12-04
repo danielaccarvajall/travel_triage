@@ -111,10 +111,13 @@ The medication classes, laboratory thresholds and rules are plain data in `confi
 
 ### Demo patients (all synthetic)
 
-The sidebar offers three groups:
+The sidebar offers two groups:
 - **Main demo**, selected when the app opens: the showcase case described below, ready to load.
 - **Reference scenarios (5)**, each with a synthetic GP record in `data/fhir/`: fever after visiting family in Lagos (malaria and a Lassa fever screen); fever, rash and joint pain after Thailand (dengue, avoid NSAIDs); weight loss and a large spleen 9 months after hiking in Spain and Greece (visceral leishmaniasis); abdominal pain and sepsis after starting steroids, 4 years after living in rural Bangladesh (*Strongyloides*); and a **negative control**, cold symptoms after a weekend in Paris, which should stay quiet. `tests/test_brief_scenarios.py` checks the expected result of each one on every change.
-- **More cases (6)**: other situations. The **showcase case** (in its own group above) is a nurse back from Goma (DR Congo) and the bat caves of Musanze (Rwanda), flying home through Addis Ababa; one case shows the route map with a stopover, falciparum malaria in Tier 1 with the artemisinin resistance note for Rwanda, "isolate now" from the haemorrhagic fever screen, the incubation timeline, and GP record checks (low platelets, ibuprofen) with their audit lines. The other cases: malaria and Lassa fever after a funeral in Sierra Leone, missed dengue after Thailand and Bali, the Lagos route with a Cairo stopover (the airport-exit answer is left open so you can try **Apply and reassess**), a cough four months after Spain, fever after swimming in Lake Malawi, and pneumonia after Umrah.
+
+The **showcase case** (Main demo) is a nurse back from Goma (DR Congo) and the bat caves of Musanze (Rwanda), flying home through Addis Ababa; one case shows the route map with a stopover, falciparum malaria in Tier 1 with the artemisinin resistance note for Rwanda, "isolate now" from the haemorrhagic fever screen, the incubation timeline, and GP record checks (low platelets, ibuprofen) with their audit lines.
+
+Six more cases are hidden from the sidebar to keep the demo simple; tick **Show all demo patients** in **Advanced settings** to list them under **More cases**: malaria and Lassa fever after a funeral in Sierra Leone, missed dengue after Thailand and Bali, the Lagos route with a Cairo stopover (the airport-exit answer is left open so you can try **Apply and reassess**), a cough four months after Spain, fever after swimming in Lake Malawi, and pneumonia after Umrah.
 
 Dates are stored as "days before today", so the demos keep matching the live alert data.
 
@@ -225,7 +228,7 @@ pip install -e ".[dev,app]"
 streamlit run streamlit_app.py
 ```
 
-**Try it.** Start the guided demo or load the Lagos case with the Cairo stopover from **More cases** to try the inline follow-up. On **Overview**, expand **Signals to verify** below the latest reports to open the three public reports.
+**Try it.** Start the guided demo or load the Lagos case with the Cairo stopover from **More cases** (tick **Show all demo patients** in **Advanced settings**) to try the inline follow-up. On **Overview**, expand **Signals to verify** below the latest reports to open the three public reports.
 
 **Tests** run offline, with the virtual environment active: `pytest -q`. To run the collector yourself, see [docs/collector.md](docs/collector.md#usage).
 

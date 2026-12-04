@@ -20,6 +20,9 @@ def _app():
 
 def _load_demo(at, case_id):
     group = "brief" if case_id.startswith("brief_") else "showcase" if case_id == "ebola_hcw" else "more"
+    if group == "more":
+        at.session_state["show_all_demos"] = True  # extra cases: Advanced settings only
+        at.run()  # the group list changes first, then a group can be chosen
     at.session_state["demo_group"] = group
     at.run()
     at.sidebar.selectbox(key="demo_choice").set_value(case_id).run()
@@ -343,6 +346,14 @@ def test_main_demo_is_selected_when_the_app_opens():
     at = _app()
     assert at.session_state["demo_group"] == "showcase"
     assert at.sidebar.selectbox(key="demo_choice").value == "ebola_hcw"
+
+
+def test_extra_cases_are_hidden_unless_asked_for():
+    at = _app()
+    groups = at.sidebar.get("segmented_control")[0].options
+    assert len(groups) == 2 and not any("More cases" in g for g in groups)
+    at.sidebar.checkbox(key="show_all_demos").check().run()
+    assert any("More cases" in g for g in at.sidebar.get("segmented_control")[0].options)
 
 
 def test_demo_placeholder_from_old_session_recovers_on_language_change():
