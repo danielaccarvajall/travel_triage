@@ -226,6 +226,36 @@ RECORDS = {
         lab(p, 2, "eosinophils", 0.7, 400),
         travel(p, 1, "BD", "Bangladesh", 1825, 1460, "Lived with family in a rural village for a year."),
     ],
+    # The showcase demo (config/demo_cases.json): antimalarial prophylaxis was taken (it
+    # lowers the risk but does not rule malaria out), an over-the-counter NSAID, and
+    # out-of-hours bloods yesterday with low platelets and white cells.
+    "ebola_hcw": lambda p: [
+        patient(p, 29, "female"),
+        immunization(p, 1, "Yellow fever (certificate, 2019)", 2600),
+        immunization(p, 2, "Hepatitis A", 60),
+        medication(
+            p,
+            1,
+            "Atovaquone 250 mg / proguanil 100 mg tablets",
+            "1 tablet daily, from 2 days before travel until 7 days after leaving",
+            "oral",
+            42,
+            status="completed",
+            source="GP prescription (travel)",
+        ),
+        medication(
+            p,
+            2,
+            "Ibuprofen 400 mg tablets",
+            "400 mg three times a day",
+            "oral",
+            1,
+            source="Patient report (over the counter)",
+        ),
+        lab(p, 1, "platelets", 88, 1),
+        lab(p, 2, "wbc", 2.9, 1),
+        lab(p, 3, "haemoglobin_f", 128, 1),
+    ],
     "brief_5_control": lambda p: [
         patient(p, 40, "male"),
         immunization(p, 1, "MMR (dose 1)", 14000),

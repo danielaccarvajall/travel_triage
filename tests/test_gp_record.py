@@ -22,7 +22,7 @@ def ref():
 
 def test_every_record_is_a_fhir_r4_bundle():
     files = sorted(FHIR_DIR.glob("*.json"))
-    assert len(files) == 5
+    assert len(files) == 6  # the five brief scenarios + the showcase demo (ebola_hcw)
     allowed = {"Patient", "Condition", "MedicationStatement", "Immunization", "Observation"}
     for path in files:
         bundle = json.loads(path.read_text(encoding="utf-8"))

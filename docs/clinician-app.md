@@ -47,7 +47,7 @@ Dates are stored as "days before today" so the demos keep matching the live aler
 |---|---|
 | Fever and rash after Thailand and Bali | dengue missed in primary care (given ibuprofen); Zika alert in Indonesia, pregnancy question |
 | Fever after visiting family in Lagos, stopover in Cairo | **incomplete on purpose**: Assess risk lists what is missing ("did they leave the airport in Cairo?", exposures). Once filled in: potential exposure to falciparum malaria (act today) with no prophylaxis; yellow fever lowered by vaccination |
-| Healthcare worker back from North Kivu | potential exposure to Ebola from WHO/CDC reports + exposure, "isolate first" red flag; airport transit in Addis Ababa |
+| Showcase: nurse back from Goma and Rwanda, stopover in Addis Ababa | falciparum malaria Tier 1 with the Rwanda artemisinin resistance note; bat caves in a Marburg area, so "isolate now"; GP record checks (low platelets, ibuprofen) with audit lines; airside transit in Addis Ababa; Ebola card when a North Kivu report is in the database |
 | Cough four months after Spain | everything set aside by timing, "consider causes unrelated to travel" |
 | Fever weeks after swimming in Lake Malawi | **incomplete on purpose** (Zanzibar departure date, vaccine check). Once filled in: potential exposure to schistosomiasis (Katayama); Ebola in Kenya excluded by timing |
 | Pneumonia after Umrah | potential exposure to MERS from outbreak reports + camel contact |
