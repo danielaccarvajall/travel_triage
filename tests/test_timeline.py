@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import re
 from dataclasses import replace
 
 from app_helpers import TODAY, ago, patient, stop
@@ -96,7 +97,7 @@ def test_single_date_fallback_and_localized_calendar():
     assert "Dates du voyage" in calendar and "Inconnue" in calendar
 
 
-def test_other_relevant_stops_expand_under_one_disease_row():
+def test_each_linked_stop_gets_a_column_with_its_own_verdict():
     p = patient(
         [
             stop("TH", 45, 40, "Earlier stay"),
@@ -112,11 +113,22 @@ def test_other_relevant_stops_expand_under_one_disease_row():
 
     rendered = timeline_html([dengue], Translator("en"), html.escape)
     assert rendered.count("class='tt-tl-row'") == 1
-    assert "<details class='tt-tl-other'><summary>Additional stops (2)" in rendered
+    assert "<details" not in rendered  # nothing folded away
+    # One column per linked stop, in route order, with its exposure interval stated once.
+    heads = re.findall(
+        r"<div class='tt-tl-cell head'><span><i class='tt-tl-key exp'></i><b>(.*?)</b>", rendered
+    )
+    assert heads == ["<bdi>1</bdi> · Earlier stay", "<bdi>2</bdi> · Main stay", "<bdi>3</bdi> · Later stay"]
     assert "Earlier stay" in rendered and "Later stay" in rendered
     assert "No match found" in rendered
     assert "Unrelated stop" not in rendered
-    assert rendered.count("class='tt-tl-track'") == 3
+    # A verdict per stop; the stop the bars show is outlined; one chart track for the row.
+    assert rendered.count("class='tt-tl-track'") == 1
+    assert (
+        "class='tt-tl-verdict too_late'" in rendered
+        and rendered.count("class='tt-tl-verdict compatible'") == 2
+    )
+    assert rendered.count("class='tt-tl-cell shown'") == 1
 
 
 def test_timeline_shows_typical_period_and_reference_links_where_available():
@@ -137,8 +149,12 @@ def test_each_row_states_the_verdict_and_both_intervals_in_words():
     dengue = next(r for r in rows_for("brief_2_thailand_dengue") if r.disease_id == "dengue")
     out = timeline_html([dengue], Translator("en"), html.escape)
     assert "class='tt-tl-verdict compatible'>Timing fits<" in out
-    assert "<b>Patient&#x27;s possible exposure:</b>" in out and "before onset" in out
-    assert "<b>Disease incubation (reference):</b>" in out
+    assert (
+        "<b class='tt-tl-fact-label'>Patient&#x27;s possible exposure:</b>" in out and "before onset" in out
+    )
+    assert "<b class='tt-tl-fact-label'>Disease incubation (reference):</b>" in out
+    # The header row names the columns once, for the wide layout.
+    assert "<b>Patient&#x27;s possible exposure</b>" in out and "<b>Disease incubation (reference)</b>" in out
     # The legend is read before the rows.
     assert out.index("tt-tl-legend") < out.index("class='tt-tl-row'")
 
@@ -165,3 +181,26 @@ def test_overlap_band_matches_the_engine_for_every_brief_scenario():
             rendered = timeline_html([replace(row, other_stops=())], Translator("en"), html.escape)
             has_band = "class='tt-tl-overlap'" in rendered
             assert has_band == (row.timing == "compatible"), (case_id, row.disease_id)
+
+
+def test_rows_are_grouped_by_tier_with_a_count():
+    rows = rows_for("brief_1_lagos_vfr")
+    out = timeline_html(rows, Translator("en"), html.escape)
+    tiers = sorted({r.tier for r in rows})
+    for n in tiers:
+        count = sum(r.tier == n for r in rows)
+        assert f"<div class='tt-tl-group tier{n}'>Tier {n} · " in out
+        assert f"<span class='tt-tl-group-n'>{count}</span>" in out
+    # Groups follow the tier order, and every row appears once.
+    positions = [out.index(f"tt-tl-group tier{n}'") for n in tiers]
+    assert positions == sorted(positions)
+    assert out.count("class='tt-tl-row'") == len(rows)
+
+
+def test_stops_a_disease_is_not_linked_to_show_a_dash_in_the_shared_columns():
+    rows = rows_for("brief_1_lagos_vfr")
+    out = timeline_html(rows, Translator("en"), html.escape)
+    n_stops = int(re.search(r"--tt-stops:(\d+)", out).group(1))
+    assert len(re.findall(r"class='tt-tl-cell(?: [a-z]+)?'", out)) == n_stops * (
+        len(rows) + 1
+    )  # every row plus the header
