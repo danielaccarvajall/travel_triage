@@ -925,7 +925,7 @@ table.tt-gp-labs { width: 100%; border-collapse: collapse; font-size: .93rem; li
 .tt-tl-inferred { display: inline-block; color: var(--tt-muted); font-size: .8rem; }
 .tt-tl-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: .15rem; padding: .45rem 0 .4rem; border-top: 1px solid #EEF1F5; }
 .tt-tl-row.tt-tl-axis { border-top: 0; padding: 0 0 .2rem; }
-.tt-tl-axis .tt-tl-label, .tt-tl-axis .tt-tl-facts { display: none; }
+.tt-tl-axis .tt-tl-label, .tt-tl-axis .tt-tl-facts, .tt-tl-axis .tt-tl-cells { display: none; }
 .tt-tl-label { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
 .tt-tl-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .4rem; }
 .tt-tl-name { font-weight: 700; color: var(--tt-text); font-size: .95rem; }
@@ -961,12 +961,14 @@ table.tt-gp-labs { width: 100%; border-collapse: collapse; font-size: .93rem; li
 .tt-tl-cells-title { display: none; }
 /* Full page width: a compact table. Columns: disease | incubation | one per stop | bars.
    The exposure interval is a property of the stop, so it sits once in the stop's header. */
-.st-key-timeline_full { container-type: inline-size; }
-@container (min-width: 900px) {
-  .tt-tl-row { grid-template-columns: minmax(16rem, 1.3fr) minmax(calc(var(--tt-stops) * 6.75rem), calc(var(--tt-stops) * 8rem)) minmax(18rem, 1.25fr);
+.st-key-timeline_full { container: tt-timeline-full / inline-size; }
+/* Only in the "See all timelines" window: the card keeps the simple per-disease rows. */
+@container tt-timeline-full (min-width: 900px) {
+  .tt-tl-row { grid-template-columns: minmax(16rem, 1.1fr) minmax(calc(var(--tt-stops) * 6.75rem), calc(var(--tt-stops) * 8rem)) minmax(20rem, 1.6fr);
     gap: .1rem 1.1rem; align-items: center; padding: .3rem 0; }
   .tt-tl-row.tt-tl-axis { align-items: end; }
   .tt-tl-axis .tt-tl-label, .tt-tl-axis .tt-tl-facts { display: flex; }
+  .tt-tl-axis .tt-tl-cells { display: grid; }
   .tt-tl-axis .tt-tl-facts { font-size: .86rem; }
   .tt-tl-fact-label, .tt-tl-fact.narrow, .tt-tl-cell-stop { display: none; }
   .tt-tl-cells { display: grid; grid-template-columns: repeat(var(--tt-stops), minmax(0, 1fr)); gap: .1rem .6rem; }
