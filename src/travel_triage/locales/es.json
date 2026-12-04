@@ -9,6 +9,7 @@
   "sidebar.demo_none": "— introducir un paciente nuevo —",
   "sidebar.demo_group": "Qué pacientes demo",
   "sidebar.demo_group_showcase": "Demo principal",
+  "sidebar.show_all_demos": "Mostrar todos los pacientes de demostración",
   "sidebar.demo_group_brief": "Brief ({n})",
   "sidebar.demo_group_more": "Otros casos ({n})",
   "sidebar.demo_load": "Cargar demo",

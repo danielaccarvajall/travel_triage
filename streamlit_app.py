@@ -975,8 +975,12 @@ _more_cases = load_demo_cases()
 demo_groups = {
     "showcase": [c for c in _more_cases if c.get("showcase")],
     "brief": load_brief_scenarios(),
-    "more": [c for c in _more_cases if not c.get("showcase")],
 }
+# The other cases (earlier diseases, the stopover prompt) stay out of the sidebar so a demo
+# offers fewer choices. "Show all demo patients" in Advanced settings lists them again (the
+# tests use it); the guided demo uses its own case either way.
+if st.session_state.get("show_all_demos"):
+    demo_groups["more"] = [c for c in _more_cases if not c.get("showcase")]
 demo_cases = {c["id"]: c for cases in demo_groups.values() for c in cases}
 st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
@@ -1083,6 +1087,7 @@ with st.sidebar:
     b2.button(t("sidebar.clear"), on_click=on_clear, width="stretch")
 
     with st.expander(t("sidebar.settings"), icon=":material/tune:"):
+        st.checkbox(t("sidebar.show_all_demos"), key="show_all_demos")
         margin = st.slider(
             t("sidebar.margin"),
             0,

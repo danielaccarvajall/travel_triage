@@ -385,6 +385,7 @@
   "sidebar.demo": "डेमो रोगी (संश्लेषित)",
   "sidebar.demo_group": "किस डेमो रोगियों",
   "sidebar.demo_group_showcase": "मुख्य डेमो",
+  "sidebar.show_all_demos": "सभी डेमो मरीज़ दिखाएँ",
   "sidebar.demo_group_brief": "संक्षिप्त ({n})",
   "sidebar.demo_group_more": "अधिक मामले ({n})",
   "sidebar.demo_load": "लोड डेमो",
