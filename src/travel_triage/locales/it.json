@@ -570,6 +570,8 @@
   "timeline.other_stops": "Altre tappe ({n})",
   "timeline.typical": "Incubazione tipica: {value}",
   "timeline.typical_days": "Incubazione tipica (giorni): {value}",
+  "timeline.showing_key": "Sono mostrati Tier 1 e Tier 2 ({shown} di {total} malattie). Il Tier 3 è nell'elenco completo.",
+  "timeline.show_all": "Vedi tutte le linee temporali ({n})",
   "world.publisher_type": "Tipo di fonte",
   "world.reporting_orgs": "Organizzazioni che segnalano",
   "world.regions": "Regioni segnalate",

@@ -570,6 +570,8 @@
   "timeline.other_stops": "Autres étapes ({n})",
   "timeline.typical": "Incubation habituelle : {value}",
   "timeline.typical_days": "Incubation habituelle (jours) : {value}",
+  "timeline.showing_key": "Tier 1 et Tier 2 affichés ({shown} maladies sur {total}). Le Tier 3 figure dans la liste complète.",
+  "timeline.show_all": "Voir toutes les chronologies ({n})",
   "world.publisher_type": "Type de source",
   "world.reporting_orgs": "Organismes déclarants",
   "world.regions": "Régions signalées",

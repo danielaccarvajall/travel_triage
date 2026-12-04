@@ -2487,6 +2487,15 @@ with right:
             unsafe_allow_html=True,
         )
 
+
+@st.dialog(t("timeline.title"), width=1300)
+def timeline_dialog(rows) -> None:
+    """Every timeline row, Tier 3 included, as a wide table in a window."""
+    st.caption(t("timeline.hint"))
+    with st.container(key="timeline_full"):
+        st.markdown(timeline_html(rows, t, esc), unsafe_allow_html=True)
+
+
 if patient is not None:
 
     def tier_head(n: int) -> str:
@@ -2580,6 +2589,36 @@ if patient is not None:
         if not high:
             st.success(t("assess.none_high"), icon=":material/check_circle:")
 
+        # ---- travel and incubation timeline ------------------------------------------------------
+        # In the card: the travel dates and the rows that matter most (Tier 1 and 2). Every row,
+        # Tier 3 included, opens in a wide window from the button (Daniela, 4 Dec 2026: the full
+        # list in the page was too long and the key rows got lost).
+        rows = timeline_rows(patient, assessment)
+        if patient.route or rows:
+            section(
+                "calendar-time",
+                t("timeline.title"),
+                "teal",
+                "",
+                t("timeline.hint") if rows else "",
+                anchor="tt-timeline",
+            )
+            st.markdown(calendar_html(patient, t, esc, localized_country), unsafe_allow_html=True)
+            key_rows = [r for r in rows if r.tier in (1, 2)]
+            if key_rows:
+                with st.container(key="timeline_card"):
+                    st.markdown(timeline_html(key_rows, t, esc), unsafe_allow_html=True)
+            if rows:
+                if len(key_rows) < len(rows):
+                    st.caption(t("timeline.showing_key", shown=len(key_rows), total=len(rows)))
+                if st.button(
+                    t("timeline.show_all", n=len(rows)),
+                    icon=":material/open_in_full:",
+                    key="timeline_all",
+                    width="stretch",
+                ):
+                    timeline_dialog(rows)
+
         # ---- 6. ask the patient (nurse prompts) ----------------------------------------------------
         section("message-question", t("assess.followups"), "amber", "6", t("assess.followups_hint"))
         items = "".join(
@@ -2641,24 +2680,6 @@ if patient is not None:
                 anchor="tt-not-flagged",
             )
             st.markdown(not_flagged_html(nf, t), unsafe_allow_html=True)
-
-    # ---- travel and incubation timeline: full page width, below both panes ------------------------
-    # One compact row per flagged disease (three columns: disease | facts | bars), grouped by
-    # tier. In the right pane it made the card very long while the left pane ended early.
-    rows = timeline_rows(patient, assessment)
-    if patient.route or rows:
-        with st.container(key="timeline_full"):
-            section(
-                "calendar-time",
-                t("timeline.title"),
-                "teal",
-                "",
-                t("timeline.hint") if rows else "",
-                anchor="tt-timeline",
-            )
-            st.markdown(calendar_html(patient, t, esc, localized_country), unsafe_allow_html=True)
-            if rows:
-                st.markdown(timeline_html(rows, t, esc), unsafe_allow_html=True)
 
     # ---- 7. map --------------------------------------------------------------------------------------
     section("map-2", t("map.header"), "teal", "8", t("map.hint"), anchor="tt-map")
