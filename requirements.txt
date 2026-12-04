@@ -4,6 +4,7 @@
 streamlit>=1.46
 folium>=0.17
 streamlit-folium>=0.22
+streamlit-searchbox>=0.1.24
 fpdf2>=2.9
 uharfbuzz>=0.39
 Babel>=2.14

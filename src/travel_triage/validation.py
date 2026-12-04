@@ -21,6 +21,7 @@ def form_problems(
     sex_chosen: bool,
     prophylaxis_chosen: bool,
     rows_without_country: int = 0,
+    rows_without_kind: list[str] | tuple = (),
     stop_name: Callable[[Stop], str] = lambda s: s.place or s.country_code,
 ) -> list[tuple[str, dict]]:
     """Everything that blocks the assessment, in the order of the form."""
@@ -45,6 +46,9 @@ def form_problems(
         out.append(("route_country", {"n": rows_without_country}))
     if not p.route:
         out.append(("route", {}))
+    if rows_without_kind:
+        # Type has no default: a forgotten transit would otherwise be read as a stay.
+        out.append(("route_kind", {"places": list(rows_without_kind)}))
     no_dates = [stop_name(s) for s in p.route if s.arrived is None or s.left is None]
     if no_dates:
         out.append(("route_dates", {"places": no_dates}))

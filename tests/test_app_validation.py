@@ -64,3 +64,10 @@ def test_route_dates_order_and_transits():
     assert problems["route_dates"] == {"places": ["Cairo"]}
     assert problems["route_order"] == {"places": ["London"]}
     assert "left_airport" in problems and problems["route_country"] == {"n": 1}
+
+
+def test_type_not_chosen_blocks_the_assessment():
+    p = complete()
+    problems = dict(form_problems(p, sex_chosen=True, prophylaxis_chosen=True, rows_without_kind=["Musanze"]))
+    assert problems["route_kind"] == {"places": ["Musanze"]}
+    assert codes(p, rows_without_kind=[]) == []

@@ -36,7 +36,7 @@ html { font-size: 17px; }
 /* headings, navigation and numbers: Plus Jakarta Sans */
 h1, h2, h3, .tt-banner h1, .tt-section h2, .tt-pagehead h1, .tt-dark-head h2, .tt-brand-name, .tt-name, .tt-group,
 .tt-kpi-value, .tt-tile .n, .tt-stepi-t b, .tt-tour h3, .tt-case-row b, .st-key-topnav [data-testid="stRadioOption"] p,
-[data-testid="stFormSubmitButton"] button p { font-family: "Plus Jakarta Sans", "DM Sans", "Segoe UI", Arial, sans-serif !important; }
+[data-testid="stFormSubmitButton"] button p, .st-key-assess button p { font-family: "Plus Jakarta Sans", "DM Sans", "Segoe UI", Arial, sans-serif !important; }
 body, .stApp { color: var(--tt-text); -webkit-font-smoothing: antialiased; }
 p, li, .stMarkdown { line-height: 1.55; }
 a { color: var(--tt-teal); }
@@ -115,10 +115,10 @@ button:focus-visible { box-shadow: var(--tt-ring) !important; outline: none !imp
 .stButton button:disabled, .stDownloadButton button:disabled { background: #EEF2F6 !important; border-color: #E2E8F0 !important;
   color: #94A3B8 !important; box-shadow: none !important; cursor: not-allowed; }
 /* the "Assess risk" button */
-[data-testid="stFormSubmitButton"] button { min-height: 3.3rem; padding: .7rem 1.4rem !important; border-radius: 12px !important;
+[data-testid="stFormSubmitButton"] button, .st-key-assess button { min-height: 3.3rem; padding: .7rem 1.4rem !important; border-radius: 12px !important;
   background: linear-gradient(180deg, #0A8C9A, var(--tt-teal)) !important; box-shadow: 0 6px 18px rgba(8,127,140,.30) !important; }
-[data-testid="stFormSubmitButton"] button:hover { background: linear-gradient(180deg, var(--tt-teal), var(--tt-teal-d)) !important; }
-[data-testid="stFormSubmitButton"] button p { white-space: nowrap; overflow: visible; font-size: 1.1rem !important; font-weight: 700; }
+[data-testid="stFormSubmitButton"] button:hover, .st-key-assess button:hover { background: linear-gradient(180deg, var(--tt-teal), var(--tt-teal-d)) !important; }
+[data-testid="stFormSubmitButton"] button p, .st-key-assess button p { white-space: nowrap; overflow: visible; font-size: 1.1rem !important; font-weight: 700; }
 .st-key-inline_transit_followup [data-testid="stFormSubmitButton"] button {
   background: var(--tt-teal-d) !important; color: #fff !important; padding: .55rem 1rem !important; min-height: 2.6rem; max-width: 100%;
 }
@@ -1056,3 +1056,12 @@ table.tt-gp-labs { table-layout: auto; overflow-wrap: break-word; }
   background: repeating-linear-gradient(-45deg, #6D3FB5 0 1.4px, transparent 1.4px 5px); }
 .tt-dark-legend i.tt-amr-key { border-radius: 2px; width: 1rem; height: .7rem; border-color: rgba(183,154,240,.7);
   background: repeating-linear-gradient(-45deg, #B79AF0 0 1.4px, transparent 1.4px 5px); }
+
+/* travel table: how precisely each row is placed on the map (town, region or whole country) */
+.tt-precision { display: flex; flex-wrap: wrap; gap: .25rem .6rem; align-items: baseline; margin: .1rem 0 .4rem;
+  font-size: .92rem; color: var(--tt-muted); line-height: 1.5; }
+.tt-precision > span { font-weight: 700; color: var(--tt-text); }
+.tt-precision ul { display: flex; flex-wrap: wrap; gap: .25rem .5rem; list-style: none; margin: 0; padding: 0; }
+.tt-precision li { background: var(--tt-teal-50); border-radius: 8px; padding: .1rem .55rem; margin: 0; color: var(--tt-text); }
+.tt-precision li.warn { background: var(--tt-amber-50); color: var(--tt-amber-d); }
+.tt-search-label { font-weight: 600; font-size: .95rem; color: var(--tt-text); margin-bottom: -.6rem; }

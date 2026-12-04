@@ -7,6 +7,7 @@ keeps that on the server running the app.
 
 from __future__ import annotations
 
+import bisect
 import csv
 import difflib
 import gzip
@@ -57,6 +58,17 @@ def _one_edit(a: str, b: str) -> bool:
         a, b = b, a
     i = next((i for i in range(len(a)) if a[i] != b[i]), len(a))
     return a[i:] == b[i + 1 :]
+
+
+@dataclass(frozen=True)
+class PlaceOption:
+    """One answer of the quick place search: what to show, and what goes in the travel table."""
+
+    name: str  # "Goma", or the country's name for a whole-country answer
+    where: str  # "North Kivu, Democratic Republic of the Congo"; "" for a country
+    country_code: str
+    place: str  # the "City / region" cell; "" = the whole country
+    kind: str  # "city", "admin1" or "country": the map precision this choice gives
 
 
 @dataclass(frozen=True)
@@ -235,6 +247,61 @@ class Gazetteer:
             if alternatives:
                 return alternatives[0]
         return None
+
+    def _search_index(self) -> list[tuple[str, Place]]:
+        """Every town and region name (official, plain-letter and translated), sorted for prefix search."""
+        if not hasattr(self, "_index"):
+            rows = {(n, p) for (_, n), places in self._by_name.items() for p in places}
+            rows |= {(n, p) for (_, n), places in self._alternatives.items() for p in places}
+            self._index = sorted(rows, key=lambda r: (r[0], -r[1].population))
+            self._index_keys = [n for n, _ in self._index]
+        return self._index
+
+    def search(self, query: str, lang: str = "en", limit: int = 8) -> list[PlaceOption]:
+        """Towns, regions and countries whose name starts with ``query``, best first.
+
+        Used by the quick "add a place" box. "goma" finds Goma (North Kivu); "san jose, costa"
+        keeps only places whose region or country starts with "costa". Exact names come
+        first, then larger places. Countries are offered too, for when no town is known.
+        """
+        parts = [key(x) for x in re.split(r"[,，、،]", query or "") if key(x)]
+        if not parts or len(parts[0]) < 2:
+            return []
+        head, extra = parts[0], parts[1:]
+        index = self._search_index()
+        start = bisect.bisect_left(self._index_keys, head)
+        hits: dict[tuple, tuple[bool, Place]] = {}
+        for n, p in index[start : start + 3000]:
+            if not n.startswith(head):
+                break
+            if extra and not all(
+                key(p.admin1).startswith(x) or key(self.country_name(p.country_code, lang)).startswith(x)
+                for x in extra
+            ):
+                continue
+            ident = (p.kind, p.country_code, p.lat, p.lon)
+            exact = n == head
+            if ident not in hits or (exact and not hits[ident][0]):
+                hits[ident] = (exact, p)
+            elif not p.name.isascii() and hits[ident][1].name.isascii():
+                hits[ident] = (hits[ident][0], p)  # "San José", not its plain-letter copy "San Jose"
+        # A town before the region of the same name: it pins the map more precisely.
+        ranked = sorted(hits.values(), key=lambda h: (not h[0], -h[1].population))
+        towns = {(p.country_code, key(p.name)) for _, p in ranked if p.kind == "city"}
+        ranked.sort(key=lambda h: h[1].kind == "admin1" and (h[1].country_code, key(h[1].name)) in towns)
+
+        out: list[PlaceOption] = []
+        for code, name in self.country_options(lang):
+            if key(name).startswith(head) and not extra:
+                out.append(PlaceOption(name, "", code, "", "country"))
+        for _, p in ranked[: max(limit - len(out), 0)]:
+            name = self.display_name(p, lang) if (p, lang) in self._display else p.name
+            same_name = self._by_name.get((p.country_code, key(name)), [])
+            region = p.admin1 if p.admin1 and key(p.admin1) != key(name) else ""
+            place = f"{name}, {region}" if region and len(same_name) > 1 else name
+            where = ", ".join(x for x in (region, self.country_name(p.country_code, lang)) if x)
+            out.append(PlaceOption(name, where, p.country_code, place, p.kind))
+        return out[:limit]
 
     def locate(self, stop: Stop) -> Stop:
         """Fill in lat/lon on a stop (city/region if found, else country centre)."""
