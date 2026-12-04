@@ -744,7 +744,13 @@
   "assess.isolation_not_needed": "Non necessario per le infezioni elencate sotto: nel Regno Unito non si trasmettono da persona a persona. Precauzioni standard.",
   "assess.isolation_why": "Perché: {criteria}.",
   "amr.layer": "Resistenza antimicrobica nota",
-  "amr.legend": "Tratteggio viola: paese della tabella di riferimento delle resistenze. Fare clic per le note, ciascuna con l’anno della sua fonte. Dati di riferimento, non in tempo reale. I rapporti sui focolai sono disegnati sopra.",
-  "amr.legend_short": "Resistenza nota (dati di riferimento, con l’anno della fonte; non in tempo reale)",
-  "reason.exposure_needed": "Si contrae solo con un’esposizione specifica ({exposures}) e nessuna è stata registrata, quindi messa da parte. Chiedere."
+  "amr.legend": "Tratteggio viola: paese della tabella di riferimento delle resistenze, dove il trattamento può fallire o un test può non rilevare l’infezione. Passare il mouse per un riepilogo; fare clic per le note, cosa fare, la fonte e l’anno. Dati di riferimento, non in tempo reale. I rapporti sui focolai sono disegnati sopra.",
+  "amr.legend_short": "Tratteggio viola: resistenza nota (il trattamento può fallire o un test può non rilevarla). Passare il mouse per un riepilogo, fare clic per i dettagli. Dati di riferimento con l’anno della fonte, non in tempo reale",
+  "reason.exposure_needed": "Si contrae solo con un’esposizione specifica ({exposures}) e nessuna è stata registrata, quindi messa da parte. Chiedere.",
+  "map.pop_reports": "rapporti sui focolai ({n})",
+  "map.pop_resistance": "resistenza nota ({n})",
+  "map.pop_action": "cosa fare",
+  "map.pop_click": "fare clic per i dettagli",
+  "map.amr_known": "resistenza nota",
+  "map.reports_tip": "rapporti sui focolai"
 }

@@ -744,7 +744,13 @@
   "assess.isolation_not_needed": "Niepotrzebna przy infekcjach wymienionych poniżej: w Wielkiej Brytanii nie przenoszą się z człowieka na człowieka. Standardowe środki ostrożności.",
   "assess.isolation_why": "Powód: {criteria}.",
   "amr.layer": "Znana oporność na środki przeciwdrobnoustrojowe",
-  "amr.legend": "Fioletowe kreskowanie: kraj z tabeli referencyjnej oporności. Kliknij, aby zobaczyć uwagi, każdą z rokiem jej źródła. Dane referencyjne, nie w czasie rzeczywistym. Raporty o ogniskach są rysowane na wierzchu.",
-  "amr.legend_short": "Znana oporność (dane referencyjne z rokiem źródła; nie w czasie rzeczywistym)",
-  "reason.exposure_needed": "Zakażenie tylko przez określoną ekspozycję ({exposures}), a żadnej nie odnotowano, więc odłożono. Zapytaj o nią."
+  "amr.legend": "Fioletowe kreskowanie: kraj z tabeli referencyjnej oporności, gdzie leczenie może zawieść lub test może nie wykryć zakażenia. Najedź, aby zobaczyć podsumowanie; kliknij, aby zobaczyć uwagi, co zrobić, źródło i rok. Dane referencyjne, nie w czasie rzeczywistym. Raporty o ogniskach są rysowane na wierzchu.",
+  "amr.legend_short": "Fioletowe kreskowanie: znana oporność (leczenie może zawieść lub test może jej nie wykryć). Najedź, aby zobaczyć podsumowanie, kliknij po szczegóły. Dane referencyjne z rokiem źródła, nie w czasie rzeczywistym",
+  "reason.exposure_needed": "Zakażenie tylko przez określoną ekspozycję ({exposures}), a żadnej nie odnotowano, więc odłożono. Zapytaj o nią.",
+  "map.pop_reports": "raporty o ogniskach ({n})",
+  "map.pop_resistance": "znana oporność ({n})",
+  "map.pop_action": "co zrobić",
+  "map.pop_click": "kliknij, aby zobaczyć szczegóły",
+  "map.amr_known": "znana oporność",
+  "map.reports_tip": "raporty o ogniskach"
 }

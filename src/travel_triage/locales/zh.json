@@ -744,7 +744,13 @@
   "assess.isolation_not_needed": "下列感染无需隔离：在英国不会人传人。采取标准预防措施。",
   "assess.isolation_why": "原因：{criteria}。",
   "amr.layer": "已知抗菌药物耐药",
-  "amr.legend": "紫色斜线：耐药参考表中的国家。点击查看提示，每条都标注其来源年份。参考数据，并非实时。疫情报告绘制在其上方。",
-  "amr.legend_short": "已知耐药（参考数据，标注来源年份；并非实时）",
-  "reason.exposure_needed": "仅通过特定暴露感染（{exposures}），但未记录任何此类暴露，因此暂不考虑。请询问。"
+  "amr.legend": "紫色斜线：耐药参考表中的国家，在那里治疗可能失败或检测可能漏诊感染。悬停查看摘要；点击查看提示、应对措施、来源和年份。参考数据，并非实时。疫情报告绘制在其上方。",
+  "amr.legend_short": "紫色斜线：已知耐药（治疗可能失败或检测可能漏诊）。悬停查看摘要，点击查看详情。参考数据，标注来源年份，并非实时",
+  "reason.exposure_needed": "仅通过特定暴露感染（{exposures}），但未记录任何此类暴露，因此暂不考虑。请询问。",
+  "map.pop_reports": "疫情报告（{n}）",
+  "map.pop_resistance": "已知耐药（{n}）",
+  "map.pop_action": "应对措施",
+  "map.pop_click": "点击查看详情",
+  "map.amr_known": "已知耐药",
+  "map.reports_tip": "疫情报告"
 }

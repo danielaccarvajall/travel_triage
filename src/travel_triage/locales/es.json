@@ -744,7 +744,13 @@
   "assess.isolation_not_needed": "No es necesario para las infecciones de abajo: no se transmiten de persona a persona en el Reino Unido. Precauciones estándar.",
   "assess.isolation_why": "Motivo: {criteria}.",
   "amr.layer": "Resistencia antimicrobiana conocida",
-  "amr.legend": "Rayado violeta: país de la tabla de referencia de resistencias. Haga clic para ver las notas, cada una con el año de su fuente. Datos de referencia, no en tiempo real. Los informes de brotes se dibujan encima.",
-  "amr.legend_short": "Resistencia conocida (datos de referencia, con el año de la fuente; no en tiempo real)",
-  "reason.exposure_needed": "Solo se contrae por una exposición concreta ({exposures}) y no se registró ninguna, así que se descarta. Pregunte por ella."
+  "amr.legend": "Rayado violeta: país de la tabla de referencia de resistencias, donde el tratamiento puede fallar o una prueba puede no detectar la infección. Pase el ratón para ver un resumen; haga clic para ver las notas, qué hacer, la fuente y el año. Datos de referencia, no en tiempo real. Los informes de brotes se dibujan encima.",
+  "amr.legend_short": "Rayado violeta: resistencia conocida (el tratamiento puede fallar o una prueba puede no detectarla). Pase el ratón para un resumen, haga clic para los detalles. Datos de referencia con el año de la fuente, no en tiempo real",
+  "reason.exposure_needed": "Solo se contrae por una exposición concreta ({exposures}) y no se registró ninguna, así que se descarta. Pregunte por ella.",
+  "map.pop_reports": "informes de brotes ({n})",
+  "map.pop_resistance": "resistencia conocida ({n})",
+  "map.pop_action": "qué hacer",
+  "map.pop_click": "haga clic para ver los detalles",
+  "map.amr_known": "resistencia conocida",
+  "map.reports_tip": "informes de brotes"
 }
