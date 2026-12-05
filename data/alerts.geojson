@@ -26160,46 +26160,6 @@
     "title": "Broader transmission of mpox due to clade Ib MPXV – Global situation",
     "event_key": "mpox:CD"
    }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     2.87409045856256,
-     47.27738543802262
-    ]
-   },
-   "properties": {
-    "alert_id": 131,
-    "source": "ecdc",
-    "source_type": "official",
-    "source_authority": "official_agency",
-    "alert_kind": "outbreak_report",
-    "disease_id": "mers",
-    "disease_name": "MERS",
-    "alert_level": null,
-    "alert_level_scale": null,
-    "country_code": "FR",
-    "country_name": "France",
-    "admin1": null,
-    "city": null,
-    "precision": "country",
-    "method": "title",
-    "location_basis": "found_in_text",
-    "coords_approximate": 1,
-    "published_at": "2025-12-05 16:43:12.000000",
-    "source_updated_at": null,
-    "first_seen_at": "2026-11-25 09:02:31.211348",
-    "last_seen_at": "2026-12-05 16:41:08.875144",
-    "status": "unknown",
-    "status_reason": "The source does not state whether this is still active.",
-    "ends_at": null,
-    "listed_by_source": 1,
-    "url": "https://www.ecdc.europa.eu/en/news-events/cases-middle-east-respiratory-syndrome-coronavirus-mers-cov-travellers",
-    "title": "Two cases of Middle East respiratory syndrome (MERS) in travellers returning to France from the Arabian Peninsula",
-    "event_key": "mers:FR"
-   }
   }
  ]
 }
