@@ -6,6 +6,8 @@
 
 A clinician in Accident and Emergency (A&E) or general practice sees an unwell returning traveller. They enter the route and symptoms during the consultation. Travel Triage checks them against official outbreak reports, collected automatically several times a day, against endemic areas, and against the patient's GP record (medications, blood results, past travel). It returns a **Travel Triage Card**: what to act on today, what to keep in the differential diagnosis, and why, with every flag traced back to its evidence.
 
+**Live demo:** <https://travel-triage.streamlit.app> (synthetic patients only; the first load can take a minute while the free server wakes up).
+
 > **Clinical decision support only.** The app prompts clinicians; it does not diagnose or decide. Only synthetic patients are used in this repository.
 
 ![Overview page](docs/images/overview.jpg)
@@ -44,6 +46,7 @@ The register is updated manually. Its entries stay separate from outbreak counts
 **1. The intake form** has four steps: the patient (age, sex, pregnancy, history, symptoms, onset date), travel (every place with dates, including airport-only transits), prevention and exposures, and the risk assessment.
 - A step bar shows which steps are complete and how many answers each one still needs.
 - In the travel table, **Quick add a place** finds a town, region or country as you type (from the place list stored with the app, so nothing typed leaves the server) and adds it as a row. **Type** (stay or transit) is required; **Left airport?** shows N/A for stays and must be answered for transits. Under the table, **Map precision** shows whether each row is placed at a town, a region or only the whole country.
+- **Free text is read too.** If the clinician writes "low platelets", "on prednisolone" or "no vaccines" in *Relevant medical history* or *Other symptoms*, a **Found in the free text** panel offers those findings. Nothing is used by the rules until the clinician selects **Add selected and reassess**; **Keep as text only** leaves the text as a note. It is read inside the app with English word lists and negation rules ("no rash"), not a language model, so nothing is sent anywhere. [How the free text is read](docs/free-text.md)
 - **Assess risk** checks required fields. If the airport-exit answer is missing, the app asks about that stop directly below the missing-information message. Choose **Yes** or **No** and select **Apply and reassess** to update the itinerary and rerun the assessment once all required information is complete. An unknown answer leaves the question open.
 
 ![The travel step of the guided demo, with the Cairo transit](docs/images/form.jpg)
@@ -61,10 +64,11 @@ The register is updated manually. Its entries stay separate from outbreak counts
 
 ![The Travel Triage Card next to the case summary](docs/images/results.jpg)
 
-The **travel and incubation timeline** has two parts on the same card.
+The **travel and incubation timeline** answers one question per disease: *could the patient have caught it on this trip, given when the symptoms started?*
 
-- **Travel dates** shows the arrival and departure for each stay or transit in itinerary order alongside the patient's symptom onset date. It marks missing dates and dates inferred from neighbouring stops.
-- **Incubation chart** compares the possible exposure-to-onset window for each flagged disease with its reference incubation range, the timing margin and the 21-day travel screen. The logarithmic scale spans 1 day to 50 years. Expand **Additional stops** to compare other relevant stops for the same disease. Typical incubation, source links and provisional labels appear where available.
+- **Travel dates** lists each stay or transit in itinerary order next to the symptom onset date, and marks missing dates and dates inferred from a neighbouring stop.
+- **Incubation chart**: each row has two lanes on a logarithmic scale from 1 day to 50 years. The amber lane is the disease's published incubation period (plus the timing margin the rules use); the teal lane is the patient's possible exposure, from leaving a place to symptom onset. Where they overlap, a green band shows that the timing fits. A chip on each row gives the verdict in words (*Timing fits*, *Too soon for incubation*, *Longer ago than incubation*), and the 21-day travel screen is drawn as a dotted line.
+- To keep the card short, it shows the Tier 1 and Tier 2 diseases. **See all timelines** opens the full table: every flagged disease against every stop, grouped by tier.
 
 **Tiers.** Each result is placed in one of three tiers, so the most urgent actions are read first:
 
@@ -165,7 +169,7 @@ If any source is out of date, a warning banner appears.
 
 ```mermaid
 flowchart LR
-    S["Official sources<br/>WHO · CDC · ECDC · PAHO<br/>UKHSA · NaTHNaC · UK FCDO"] -->|"about every 6 h<br/>(GitHub Actions)"| C["Part A: collector<br/>disease + place extraction"]
+    S["Official sources<br/>WHO · CDC · ECDC · PAHO<br/>UKHSA · NaTHNaC · UK FCDO"] -->|"about every hour<br/>(GitHub Actions)"| C["Part A: collector<br/>disease + place extraction"]
     C --> D[("data/alerts.db<br/>SQLite")]
     D --> R["Risk engine<br/>rules + endemic areas<br/>+ record checks"]
     D --> V["Outbreak dashboard"]
@@ -235,7 +239,7 @@ streamlit run streamlit_app.py
 
 **Deploy for free** on Streamlit Community Cloud:
 1. Go to <https://share.streamlit.io> and choose *Create app*.
-2. Select this repository and the file `streamlit_app.py`. Use the `stress-test` branch for a separate preview of these features or `main` for the default branch.
+2. Select this repository, the `main` branch and the file `streamlit_app.py`.
 
 The deployed app reads `data/alerts.db` and `config/outbreak_signals.json` from its selected branch.
 
