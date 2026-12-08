@@ -32,7 +32,9 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          pytest -m live -v 2>&1 | tee live.log
+          # Run only the live test file: the app tests need extra packages
+          # (pandas, folium) that this job does not install.
+          pytest -m live -v tests/test_live_sources.py 2>&1 | tee live.log
       - name: Open or close the issue
         env:
           GH_TOKEN: ${{ github.token }}
