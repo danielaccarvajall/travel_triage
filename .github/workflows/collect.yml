@@ -47,7 +47,14 @@ jobs:
       cancel-in-progress: false
     timeout-minutes: 30
     steps:
+      # Check out the newest commit of the branch, not the commit that started
+      # the run. A run can wait in the queue while the previous collection finishes and
+      # saves new data; starting from the older commit would then make both
+      # runs change the same database file, and git cannot merge the two.
+      # That happened on 7 and 16 Dec 2026 ("Merge conflict in data/alerts.db").
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-python@v7
         with:
@@ -106,6 +113,9 @@ jobs:
             # and try again, instead of losing the whole run.
             for attempt in 1 2 3 4; do
               git pull --rebase origin main && git push && exit 0
+              # A failed rebase leaves git half-way; undo it so the next
+              # attempt starts clean instead of failing with "unmerged files".
+              git rebase --abort 2>/dev/null || true
               echo "Push attempt $attempt failed; retrying"; sleep $((attempt * 10))
             done
             exit 1
